@@ -50,20 +50,24 @@ export function AnalysisPanel({
   return (
     <>
       <div className="controls">
-        <button className="btn" onClick={onAnalyse} disabled={!modelReady || !videoReady || busy}>
+        <button
+          className="btn btn-primary"
+          onClick={onAnalyse}
+          disabled={!modelReady || !videoReady || busy}
+        >
           {buttonLabel(modelReady, videoReady, progress)}
         </button>
 
-        {busy ? (
-          <div className="meter" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
-            <div className="meter-fill" style={{ width: `${progress * 100}%` }} />
-          </div>
-        ) : (
-          <button className="btn-quiet" onClick={onChangeVideo}>
-            Choose a different video
-          </button>
-        )}
+        <button className="btn btn-secondary" onClick={onChangeVideo} disabled={busy}>
+          Choose another video
+        </button>
       </div>
+
+      {busy && (
+        <div className="meter" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+          <div className="meter-fill" style={{ width: `${progress * 100}%` }} />
+        </div>
+      )}
 
       {error && (
         <p className="notice">

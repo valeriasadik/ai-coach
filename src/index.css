@@ -4,6 +4,10 @@
   One rule governs the whole page: there is exactly one dark area, and it is
   the measurement window. Everything else is a quiet pale panel, so the eye
   goes to the thing being measured rather than to the chrome around it.
+
+  Two accents, each with one job:
+    yellow  - what you can do, and the joints in the overlay
+    blue    - what the machine is doing: status, progress, secondary action
 */
 
 :root {
@@ -11,13 +15,16 @@
   --panel-raised: #f6f8fc;
   --ink: #10172e;
   --ink-soft: #5a6484;
-  --signal: #00d2e0;
+
+  --primary: #ffd400;
+  --secondary: #2541ff;
   --warn: #c2410c;
 
   --hairline: #cfd6e4;
 
   --step: 8px;
-  --measure: 760px;
+  --measure: 720px;
+  --radius: 10px;
 
   --font-ui: 'Archivo', system-ui, sans-serif;
   --font-num: 'IBM Plex Mono', ui-monospace, monospace;
@@ -53,21 +60,22 @@ body {
 .app {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: calc(var(--step) * 4) calc(var(--step) * 3) calc(var(--step) * 10);
+  padding: calc(var(--step) * 5) calc(var(--step) * 3) calc(var(--step) * 10);
+  text-align: center;
 }
 
 .masthead {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--step);
-  padding-bottom: calc(var(--step) * 2);
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--step) * 0.5);
+  padding-bottom: calc(var(--step) * 2.5);
   border-bottom: 1px solid var(--hairline);
 }
 
 .masthead h1 {
   margin: 0;
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -77,6 +85,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--step) * 0.75);
+  margin: 0;
   font-size: 13px;
   color: var(--ink-soft);
 }
@@ -90,7 +99,7 @@ body {
 }
 
 .status[data-state='ready']::before {
-  background: var(--signal);
+  background: var(--secondary);
 }
 
 .status[data-state='failed']::before {
@@ -98,9 +107,10 @@ body {
 }
 
 .lede {
-  max-width: 48ch;
-  margin: calc(var(--step) * 3) 0 calc(var(--step) * 3);
+  max-width: 46ch;
+  margin: calc(var(--step) * 3.5) auto calc(var(--step) * 4);
   color: var(--ink-soft);
+  text-wrap: balance;
 }
 
 /* ---------- the measurement window ---------- */
@@ -118,6 +128,7 @@ body {
   margin-inline: auto;
   background: #000;
   border: 1px solid var(--ink);
+  border-radius: var(--radius);
   overflow: hidden;
 }
 
@@ -145,11 +156,10 @@ body {
   justify-content: center;
   gap: var(--step);
   width: 100%;
-  min-height: 320px;
+  min-height: 300px;
   padding: calc(var(--step) * 4);
   background: var(--ink);
   color: var(--panel);
-  text-align: center;
   cursor: pointer;
 }
 
@@ -180,60 +190,73 @@ body {
 
 .controls {
   display: flex;
-  align-items: center;
+  justify-content: center;
   gap: calc(var(--step) * 2);
-  margin-top: calc(var(--step) * 2);
+  margin-top: calc(var(--step) * 3);
   flex-wrap: wrap;
 }
 
 .btn {
   font: inherit;
   font-weight: 600;
+  min-width: 190px;
   padding: calc(var(--step) * 1.5) calc(var(--step) * 3);
-  border: 1px solid var(--ink);
-  background: var(--signal);
-  color: var(--ink);
+  border: 2px solid transparent;
+  border-radius: calc(var(--radius) - 2px);
   cursor: pointer;
-}
-
-.btn:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--signal);
 }
 
 .btn:disabled {
-  background: transparent;
-  color: var(--ink-soft);
-  border-color: var(--hairline);
   cursor: not-allowed;
 }
 
-.btn-quiet {
-  font: inherit;
-  font-size: 14px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink-soft);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+/* What you came here to do. */
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
-.btn-quiet:hover {
-  color: var(--ink);
+.btn-primary:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--primary);
+}
+
+.btn-primary:disabled {
+  background: transparent;
+  border-color: var(--hairline);
+  color: var(--ink-soft);
+}
+
+/* Available, but not what the page is for. */
+.btn-secondary {
+  background: var(--panel-raised);
+  border-color: var(--secondary);
+  color: var(--secondary);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--secondary);
+  color: #fff;
+}
+
+.btn-secondary:disabled {
+  border-color: var(--hairline);
+  color: var(--ink-soft);
 }
 
 /* Progress is a rule that fills, not a card. */
 .meter {
-  flex: 1 1 180px;
+  width: 100%;
+  max-width: 420px;
   height: 2px;
+  margin: calc(var(--step) * 3) auto 0;
   background: var(--hairline);
 }
 
 .meter-fill {
   height: 100%;
-  background: var(--signal);
+  background: var(--secondary);
   transition: width 120ms linear;
 }
 
@@ -248,11 +271,13 @@ body {
 .readouts {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: calc(var(--step) * 5);
-  margin-top: calc(var(--step) * 4);
+  margin-top: calc(var(--step) * 5);
   padding: calc(var(--step) * 3);
   background: var(--panel-raised);
   border-top: 2px solid var(--ink);
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 
 .readout-value {
@@ -275,25 +300,33 @@ body {
 
 .advice {
   flex-basis: 100%;
-  margin: 0;
+  max-width: 48ch;
+  margin: 0 auto;
   color: var(--warn);
   font-size: 14px;
 }
 
 .notice {
-  margin-top: calc(var(--step) * 2);
+  max-width: 48ch;
+  margin: calc(var(--step) * 3) auto 0;
   padding: calc(var(--step) * 1.5) calc(var(--step) * 2);
   border-left: 3px solid var(--warn);
+  border-radius: 0 var(--radius) var(--radius) 0;
   background: var(--panel-raised);
-  color: var(--ink);
   font-size: 14px;
+  text-align: left;
 }
 
 /* ---------- narrow screens ---------- */
 
 @media (max-width: 560px) {
   .app {
-    padding: calc(var(--step) * 3) var(--step) calc(var(--step) * 8);
+    padding: calc(var(--step) * 4) var(--step) calc(var(--step) * 8);
+  }
+
+  .btn {
+    min-width: 0;
+    flex: 1 1 100%;
   }
 
   .readouts {
