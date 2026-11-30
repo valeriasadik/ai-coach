@@ -41,10 +41,20 @@ function angle(a: Landmark, b: Landmark, c: Landmark) {
 /**
  * Setting currentTime does NOT make the frame appear immediately. Without
  * waiting for 'seeked' you analyse whatever frame was showing before.
+ * The timeout is a safety net: a seek that never completes would otherwise
+ * freeze the whole analysis for ever.
  */
-function seekTo(video: HTMLVideoElement, time: number) {
+function seekTo(video: HTMLVideoElement, time: number, timeoutMs = 3000) {
   return new Promise<void>((resolve) => {
-    video.addEventListener('seeked', () => resolve(), { once: true })
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      video.removeEventListener('seeked', finish)
+      resolve()
+    }
+    video.addEventListener('seeked', finish, { once: true })
+    setTimeout(finish, timeoutMs)
     video.currentTime = time
   })
 }
@@ -52,13 +62,32 @@ function seekTo(video: HTMLVideoElement, time: number) {
 export default function App() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [modelReady, setModelReady] = useState(false)
+  const [videoReady, setVideoReady] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
   const [samples, setSamples] = useState<FrameSample[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rafRef = useRef<number>(0)
+
+  // MediaPipe in VIDEO mode refuses a timestamp that is not greater than the
+  // last one it saw, and throws if you give it one. Two things call the model:
+  // the drawing loop while the video plays, and the analysis walk. Both go
+  // through the clock below, which maps video time onto a stream that can
+  // never move backwards - replaying or re-analysing just shifts the offset.
+  const clockRef = useRef(0)
+  const offsetRef = useRef(0)
+
+  function timestampFor(videoTimeSeconds: number) {
+    const raw = videoTimeSeconds * 1000
+    if (raw + offsetRef.current <= clockRef.current) {
+      offsetRef.current = clockRef.current - raw + 1
+    }
+    clockRef.current = raw + offsetRef.current
+    return clockRef.current
+  }
 
   // Loading the model is a side effect: it talks to the outside world.
   // [] means "once, after the first render".
@@ -93,11 +122,24 @@ export default function App() {
     }
   }, [])
 
+  function clearCanvas() {
+    const canvas = canvasRef.current
+    const ctx = canvas?.getContext('2d')
+    if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
+  }
+
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     if (!file) return
     if (videoUrl) URL.revokeObjectURL(videoUrl)
+
+    // A new clip means everything about the old one is stale.
+    stopLoop()
+    clearCanvas()
     setSamples(null)
+    setError(null)
+    setProgress(null)
+    setVideoReady(false)
     setVideoUrl(URL.createObjectURL(file))
   }
 
@@ -110,6 +152,7 @@ export default function App() {
     const video = videoRef.current
     const canvas = canvasRef.current
     if (!video || !canvas) return
+    if (progress !== null) return // the analysis owns the model right now
 
     const ctx = canvas.getContext('2d')
     if (!ctx) return
@@ -126,7 +169,7 @@ export default function App() {
           canvas.height = video.videoHeight
         }
 
-        const result = landmarker.detectForVideo(video, performance.now())
+        const result = landmarker.detectForVideo(video, timestampFor(video.currentTime))
         ctx.clearRect(0, 0, canvas.width, canvas.height)
 
         const points = result.landmarks[0]
@@ -151,42 +194,56 @@ export default function App() {
     if (!video || !landmarker) return
     if (progress !== null) return // already running
 
-    // The draw loop also calls detectForVideo, with wall-clock timestamps.
-    // Two callers interleaving different clocks breaks the model's tracking,
-    // so the loop has to stop before we walk the video deliberately.
+    // A clip whose metadata has not loaded has a duration of NaN, and the
+    // loop below would simply never run.
+    if (!Number.isFinite(video.duration) || video.duration <= 0) {
+      setError('The video is still loading. Try again in a second.')
+      return
+    }
+
+    // The drawing loop also calls the model. Stop it so only one caller
+    // feeds the timestamp stream, and wipe the skeleton it left behind.
     stopLoop()
     video.pause()
+    clearCanvas()
 
     const STEP = 0.1 // seconds between samples -> ~10 samples per second
     const collected: FrameSample[] = []
 
+    setError(null)
+    setSamples(null)
     setProgress(0)
 
-    for (let t = 0; t < video.duration - 0.05; t += STEP) {
-      await seekTo(video, t)
+    try {
+      for (let t = 0; t < video.duration - 0.05; t += STEP) {
+        await seekTo(video, t)
 
-      // The VIDEO's own timestamp, not performance.now(). Still always
-      // increasing, because we walk forwards, but now it means something.
-      const result = landmarker.detectForVideo(video, t * 1000)
-      const points = result.landmarks[0]
-      const world = result.worldLandmarks[0]
+        const result = landmarker.detectForVideo(video, timestampFor(t))
+        const points = result.landmarks[0]
+        const world = result.worldLandmarks[0]
 
-      if (points && world) {
-        const side = nearSide(points)
-        collected.push({
-          t: Number(t.toFixed(2)),
-          hipY: points[side.hip].y,
-          kneeAngle: angle(world[side.hip], world[side.knee], world[side.ankle]),
-          confidence: side.confidence,
-        })
+        if (points && world) {
+          const side = nearSide(points)
+          collected.push({
+            t: Number(t.toFixed(2)),
+            hipY: points[side.hip].y,
+            kneeAngle: angle(world[side.hip], world[side.knee], world[side.ankle]),
+            confidence: side.confidence,
+          })
+        }
+
+        setProgress(t / video.duration)
       }
 
-      setProgress(t / video.duration)
+      setSamples(collected)
+      console.log('samples:', collected)
+    } catch (err) {
+      // Without this the button stays stuck on "Analysing..." for ever.
+      console.error(err)
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setProgress(null)
     }
-
-    setProgress(null)
-    setSamples(collected)
-    console.log('samples:', collected)
   }
 
   const summary =
@@ -199,12 +256,14 @@ export default function App() {
         }
       : null
 
+  const busy = progress !== null
+
   return (
     <main style={{ padding: 24, fontFamily: 'system-ui', maxWidth: 640 }}>
       <h1>AI Coach</h1>
       <p>Pick a side-view video of a squat.</p>
 
-      <input type="file" accept="video/*" onChange={handleFileChange} />
+      <input type="file" accept="video/*" onChange={handleFileChange} disabled={busy} />
 
       {videoUrl && (
         <>
@@ -214,6 +273,7 @@ export default function App() {
               src={videoUrl}
               controls
               playsInline
+              onLoadedMetadata={() => setVideoReady(true)}
               onPlay={startLoop}
               onPause={stopLoop}
               onEnded={stopLoop}
@@ -233,15 +293,23 @@ export default function App() {
 
           <button
             onClick={analyseWholeVideo}
-            disabled={!modelReady || progress !== null}
+            disabled={!modelReady || !videoReady || busy}
             style={{ marginTop: 12 }}
           >
-            {progress !== null
-              ? 'Analysing... ' + Math.round(progress * 100) + '%'
-              : modelReady
-                ? 'Analyse the whole video'
-                : 'Loading model...'}
+            {busy
+              ? 'Analysing... ' + Math.round((progress ?? 0) * 100) + '%'
+              : !modelReady
+                ? 'Loading model...'
+                : !videoReady
+                  ? 'Loading video...'
+                  : 'Analyse the whole video'}
           </button>
+
+          {error && (
+            <p style={{ marginTop: 12, color: '#b00020' }}>
+              <strong>Error:</strong> {error}
+            </p>
+          )}
 
           {summary && (
             <section style={{ marginTop: 16, fontVariantNumeric: 'tabular-nums' }}>
