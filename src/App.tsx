@@ -6,9 +6,9 @@ import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 
 function modelStatus(ready: boolean, failed: boolean) {
-  if (failed) return { state: 'failed', label: 'Pose model unavailable' }
-  if (ready) return { state: 'ready', label: 'Pose model ready' }
-  return { state: 'loading', label: 'Loading pose model' }
+  if (failed) return { state: 'failed', label: 'pose model unavailable' }
+  if (ready) return { state: 'ready', label: 'pose model loaded, running on this device' }
+  return { state: 'loading', label: 'loading pose model...' }
 }
 
 export default function App() {
@@ -67,8 +67,13 @@ export default function App() {
 
       <p className="lede">
         Record a set of squats and this measures every rep, so you can see which ones changed.
-        The video stays on your phone.
       </p>
+
+      {/*
+        This is not a slogan. Pose detection runs in the browser and the video
+        is read from a local object URL, so no footage is ever uploaded.
+      */}
+      <p className="pledge">No footage leaves this device</p>
 
       <VideoStage
         src={videoUrl}

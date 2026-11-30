@@ -1,33 +1,32 @@
 /*
-  AI Coach - a measuring instrument pointed at a body.
+  AI COACH - retro cypherpunk.
 
-  One rule governs the whole page: there is exactly one dark area, and it is
-  the measurement window. Everything else is a quiet pale panel, so the eye
-  goes to the thing being measured rather than to the chrome around it.
+  The costume is earned rather than borrowed: this app genuinely never uploads
+  anything. Pose detection runs on-device, the video is read from a local
+  object URL, and no byte of footage reaches a server. Privacy by architecture
+  instead of by policy is the cypherpunk claim, so the interface is allowed to
+  make it in a terminal's voice.
 
-  Two accents, each with one job:
-    yellow  - what you can do, and the joints in the overlay
-    blue    - what the machine is doing: status, progress, secondary action
+  Two phosphors, as a real tube had:
+    amber (P3) - the measurement, and the action you take
+    green (P1) - the machine reporting on itself
 */
 
 :root {
-  --panel: #e8ebf2;
-  --panel-raised: #f6f8fc;
-  --ink: #10172e;
-  --ink-soft: #5a6484;
+  --void: #060a08;
+  --surface: #0c120f;
+  --grid: #1b2620;
 
-  --primary: #ffd400;
-  --secondary: #2541ff;
-  --warn: #c2410c;
-
-  --hairline: #cfd6e4;
+  --phosphor: #ffb000;
+  --phosphor-soft: #c08a1e;
+  --green: #4af626;
+  --alert: #ff4438;
 
   --step: 8px;
   --measure: 720px;
-  --radius: 10px;
 
-  --font-ui: 'Archivo', system-ui, sans-serif;
-  --font-num: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-crt: 'VT323', ui-monospace, monospace;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 *,
@@ -42,22 +41,40 @@ html {
 
 body {
   margin: 0;
-  background: var(--panel);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 16px;
-  line-height: 1.55;
+  background: var(--void);
+  color: var(--phosphor);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Scanlines. Static, never animated, and behind everything. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
 :where(button, input, a):focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--green);
   outline-offset: 3px;
 }
 
 /* ---------- shell ---------- */
 
 .app {
+  position: relative;
+  z-index: 1;
   max-width: var(--measure);
   margin: 0 auto;
   padding: calc(var(--step) * 5) calc(var(--step) * 3) calc(var(--step) * 10);
@@ -68,67 +85,71 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--step) * 0.5);
-  padding-bottom: calc(var(--step) * 2.5);
-  border-bottom: 1px solid var(--hairline);
+  padding-bottom: calc(var(--step) * 2);
+  border-bottom: 1px dashed var(--grid);
 }
 
 .masthead h1 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-family: var(--font-crt);
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 18px rgba(255, 176, 0, 0.45);
 }
 
-/* Live state of the model, not a decorative badge. */
+/* The machine reporting on itself, so it speaks in green. */
 .status {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--step) * 0.75);
-  margin: 0;
+  margin: calc(var(--step) * 1.5) 0 0;
   font-size: 13px;
-  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+  color: var(--phosphor-soft);
 }
 
 .status::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ink-soft);
+  content: '> ';
+  color: var(--green);
 }
 
-.status[data-state='ready']::before {
-  background: var(--secondary);
+.status[data-state='ready'] {
+  color: var(--green);
+}
+
+.status[data-state='failed'] {
+  color: var(--alert);
 }
 
 .status[data-state='failed']::before {
-  background: var(--warn);
+  color: var(--alert);
 }
 
 .lede {
   max-width: 46ch;
-  margin: calc(var(--step) * 3.5) auto calc(var(--step) * 4);
-  color: var(--ink-soft);
+  margin: calc(var(--step) * 4) auto calc(var(--step) * 2);
+  color: var(--phosphor-soft);
   text-wrap: balance;
+}
+
+/* The one claim that earns the whole aesthetic. */
+.pledge {
+  margin: 0 auto calc(var(--step) * 4);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green);
 }
 
 /* ---------- the measurement window ---------- */
 
-/*
-  Phone footage is portrait, so at full column width it would be taller than
-  the screen and push the controls out of sight. The window is capped by
-  height and shrinks to fit whatever it holds - which also keeps the canvas
-  exactly on top of the video, since the two boxes stay identical.
-*/
 .stage {
   position: relative;
   width: fit-content;
   max-width: 100%;
   margin-inline: auto;
   background: #000;
-  border: 1px solid var(--ink);
-  border-radius: var(--radius);
+  border: 1px solid var(--phosphor-soft);
+  box-shadow: 0 0 0 1px var(--void), 0 0 28px rgba(255, 176, 0, 0.12);
   overflow: hidden;
 }
 
@@ -136,7 +157,7 @@ body {
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: 62vh;
+  max-height: 60vh;
 }
 
 .stage canvas {
@@ -154,29 +175,49 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--step);
+  gap: calc(var(--step) * 1.5);
   width: 100%;
   min-height: 300px;
   padding: calc(var(--step) * 4);
-  background: var(--ink);
-  color: var(--panel);
+  background: var(--surface);
   cursor: pointer;
 }
 
 .stage-empty:hover,
 .stage-empty:focus-within {
-  background: #18204a;
+  background: #121a16;
 }
 
 .stage-empty strong {
-  font-size: 18px;
-  font-weight: 600;
+  font-family: var(--font-crt);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--phosphor);
+}
+
+.stage-empty strong::after {
+  content: '_';
+  color: var(--green);
+  animation: blink 1.1s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-empty strong::after {
+    animation: none;
+  }
 }
 
 .stage-empty span {
-  max-width: 34ch;
-  font-size: 14px;
-  color: #9aa6c8;
+  max-width: 36ch;
+  font-size: 13px;
+  color: var(--phosphor-soft);
 }
 
 .stage-empty input {
@@ -197,66 +238,64 @@ body {
 }
 
 .btn {
-  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 14px;
   font-weight: 600;
-  min-width: 190px;
-  padding: calc(var(--step) * 1.5) calc(var(--step) * 3);
-  border: 2px solid transparent;
-  border-radius: calc(var(--radius) - 2px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  min-width: 210px;
+  padding: calc(var(--step) * 1.5) calc(var(--step) * 2.5);
+  border: 1px solid;
+  border-radius: 2px;
+  background: transparent;
   cursor: pointer;
 }
 
 .btn:disabled {
+  border-color: var(--grid);
+  color: #4a5a52;
+  background: transparent;
   cursor: not-allowed;
+  text-shadow: none;
 }
 
-/* What you came here to do. */
+/* What you came here to do, lit like the phosphor it is. */
 .btn-primary {
-  background: var(--primary);
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--phosphor);
+  background: var(--phosphor);
+  color: var(--void);
+  box-shadow: 0 0 20px rgba(255, 176, 0, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--primary);
-}
-
-.btn-primary:disabled {
   background: transparent;
-  border-color: var(--hairline);
-  color: var(--ink-soft);
+  color: var(--phosphor);
 }
 
 /* Available, but not what the page is for. */
 .btn-secondary {
-  background: var(--panel-raised);
-  border-color: var(--secondary);
-  color: var(--secondary);
+  border-color: var(--green);
+  color: var(--green);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--secondary);
-  color: #fff;
-}
-
-.btn-secondary:disabled {
-  border-color: var(--hairline);
-  color: var(--ink-soft);
+  background: var(--green);
+  color: var(--void);
 }
 
 /* Progress is a rule that fills, not a card. */
 .meter {
   width: 100%;
-  max-width: 420px;
+  max-width: 440px;
   height: 2px;
   margin: calc(var(--step) * 3) auto 0;
-  background: var(--hairline);
+  background: var(--grid);
 }
 
 .meter-fill {
   height: 100%;
-  background: var(--secondary);
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
   transition: width 120ms linear;
 }
 
@@ -268,52 +307,65 @@ body {
 
 /* ---------- readouts ---------- */
 
+/*
+  A key/value dump, left aligned inside a centred block. Three centred columns
+  read as marketing; a terminal prints its numbers in a column you can scan.
+*/
 .readouts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--step) * 5);
+  display: inline-block;
   margin-top: calc(var(--step) * 5);
-  padding: calc(var(--step) * 3);
-  background: var(--panel-raised);
-  border-top: 2px solid var(--ink);
-  border-radius: 0 0 var(--radius) var(--radius);
+  padding: calc(var(--step) * 2.5) calc(var(--step) * 3);
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-left: 2px solid var(--phosphor);
+  text-align: left;
 }
 
-.readout-value {
-  font-family: var(--font-num);
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+.readout {
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--step) * 4);
+  padding: calc(var(--step) * 0.5) 0;
   font-variant-numeric: tabular-nums;
 }
 
+.readout + .readout {
+  border-top: 1px dashed var(--grid);
+}
+
 .readout-label {
-  margin-top: 2px;
   font-size: 13px;
-  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--phosphor-soft);
+}
+
+.readout-value {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--phosphor);
 }
 
 .readout[data-trust='low'] .readout-value {
-  color: var(--warn);
+  color: var(--alert);
 }
 
 .advice {
-  flex-basis: 100%;
-  max-width: 48ch;
-  margin: 0 auto;
-  color: var(--warn);
-  font-size: 14px;
+  max-width: 46ch;
+  margin: calc(var(--step) * 2) auto 0;
+  font-size: 13px;
+  color: var(--alert);
 }
 
 .notice {
-  max-width: 48ch;
+  max-width: 52ch;
   margin: calc(var(--step) * 3) auto 0;
   padding: calc(var(--step) * 1.5) calc(var(--step) * 2);
-  border-left: 3px solid var(--warn);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  background: var(--panel-raised);
-  font-size: 14px;
+  border: 1px solid var(--alert);
+  border-left-width: 3px;
+  background: var(--surface);
+  color: var(--alert);
+  font-size: 13px;
   text-align: left;
 }
 
@@ -324,16 +376,16 @@ body {
     padding: calc(var(--step) * 4) var(--step) calc(var(--step) * 8);
   }
 
+  .masthead h1 {
+    font-size: 42px;
+  }
+
   .btn {
     min-width: 0;
     flex: 1 1 100%;
   }
 
   .readouts {
-    gap: calc(var(--step) * 3);
-  }
-
-  .readout-value {
-    font-size: 24px;
+    display: block;
   }
 }

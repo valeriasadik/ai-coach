@@ -59,7 +59,7 @@ export function AnalysisPanel({
         </button>
 
         <button className="btn btn-secondary" onClick={onChangeVideo} disabled={busy}>
-          Choose another video
+          Load another video
         </button>
       </div>
 
@@ -69,28 +69,26 @@ export function AnalysisPanel({
         </div>
       )}
 
-      {error && (
-        <p className="notice">
-          The analysis stopped: {error}. Reload the page and try again.
-        </p>
-      )}
+      {error && <p className="notice">Analysis halted: {error}. Reload and run it again.</p>}
 
       {summary && (
-        <section className="readouts">
-          <div className="readout">
-            <div className="readout-value">{summary.count}</div>
-            <div className="readout-label">frames measured</div>
-          </div>
+        <>
+          <section className="readouts">
+            <div className="readout">
+              <span className="readout-label">Frames measured</span>
+              <span className="readout-value">{summary.count}</span>
+            </div>
 
-          <div className="readout">
-            <div className="readout-value">{summary.deepestKnee.toFixed(1)}&deg;</div>
-            <div className="readout-label">deepest knee bend</div>
-          </div>
+            <div className="readout">
+              <span className="readout-label">Deepest knee bend</span>
+              <span className="readout-value">{summary.deepestKnee.toFixed(1)}&deg;</span>
+            </div>
 
-          <div className="readout" data-trust={trusted ? 'ok' : 'low'}>
-            <div className="readout-value">{summary.confidence.toFixed(2)}</div>
-            <div className="readout-label">how well we could see you</div>
-          </div>
+            <div className="readout" data-trust={trusted ? 'ok' : 'low'}>
+              <span className="readout-label">How well we saw you</span>
+              <span className="readout-value">{summary.confidence.toFixed(2)}</span>
+            </div>
+          </section>
 
           {!trusted && (
             <p className="advice">
@@ -98,7 +96,7 @@ export function AnalysisPanel({
               further back, with your whole body in frame.
             </p>
           )}
-        </section>
+        </>
       )}
     </>
   )

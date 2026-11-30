@@ -29,7 +29,7 @@ export function VideoStage({
   if (!src) {
     return (
       <label className="stage stage-empty">
-        <strong>Choose a video of your set</strong>
+        <strong>Load a video of your set</strong>
         <span>Filmed from the side, with your whole body in frame from start to finish.</span>
         <input type="file" accept="video/*" onChange={onChooseVideo} disabled={disabled} />
       </label>
