@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { DrawingUtils, FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
-import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
+import type { Landmark, NormalizedLandmark } from '@mediapipe/tasks-vision'
 
 const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'
+
+/** One analysed frame. An array of these is the whole product. */
+type FrameSample = {
+  t: number // seconds into the video
+  hipY: number // 0-1, fraction of frame height. BIGGER = LOWER on screen
+  kneeAngle: number // degrees, measured in 3D world space
+  confidence: number // how well we can see the leg we measured
+}
 
 /**
  * The camera only ever sees one side of the body properly; the far leg is
@@ -20,14 +28,35 @@ function nearSide(points: NormalizedLandmark[]) {
     : { hip: 23, knee: 25, ankle: 27, confidence: left }
 }
 
+/** Angle at point b, formed by a-b-c, in degrees. Feed it worldLandmarks. */
+function angle(a: Landmark, b: Landmark, c: Landmark) {
+  const v1 = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }
+  const v2 = { x: c.x - b.x, y: c.y - b.y, z: c.z - b.z }
+  const dot = v1.x * v2.x + v1.y * v2.y + v1.z * v2.z
+  const m1 = Math.hypot(v1.x, v1.y, v1.z)
+  const m2 = Math.hypot(v2.x, v2.y, v2.z)
+  return (Math.acos(dot / (m1 * m2)) * 180) / Math.PI
+}
+
+/**
+ * Setting currentTime does NOT make the frame appear immediately. Without
+ * waiting for 'seeked' you analyse whatever frame was showing before.
+ */
+function seekTo(video: HTMLVideoElement, time: number) {
+  return new Promise<void>((resolve) => {
+    video.addEventListener('seeked', () => resolve(), { once: true })
+    video.currentTime = time
+  })
+}
+
 export default function App() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [modelReady, setModelReady] = useState(false)
+  const [progress, setProgress] = useState<number | null>(null)
+  const [samples, setSamples] = useState<FrameSample[] | null>(null)
 
   const videoRef = useRef<HTMLVideoElement>(null)
   const landmarkerRef = useRef<PoseLandmarker | null>(null)
-
-  // The canvas we draw the skeleton on, and the handle of the running loop.
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rafRef = useRef<number>(0)
 
@@ -68,28 +97,8 @@ export default function App() {
     const file = event.target.files?.[0]
     if (!file) return
     if (videoUrl) URL.revokeObjectURL(videoUrl)
+    setSamples(null)
     setVideoUrl(URL.createObjectURL(file))
-  }
-
-  function analyseCurrentFrame() {
-    const video = videoRef.current
-    const landmarker = landmarkerRef.current
-    if (!video || !landmarker) return
-    if (video.readyState < 2) return // no frame decoded yet
-
-    const result = landmarker.detectForVideo(video, performance.now())
-    const points = result.landmarks[0]
-
-    if (!points) {
-      console.log('No person found in this frame.')
-      return
-    }
-
-    const side = nearSide(points)
-    console.log('points:', points.length, '| near-side confidence:', side.confidence.toFixed(3))
-    console.log('knee :', points[side.knee])
-    console.log('hip  :', points[side.hip])
-    console.log('ankle:', points[side.ankle])
   }
 
   function stopLoop() {
@@ -112,7 +121,6 @@ export default function App() {
       // The model may still be downloading. Keep looping instead of giving up,
       // otherwise pressing play too early kills the skeleton forever.
       if (landmarker && video.readyState >= 2 && video.videoWidth > 0) {
-        // The canvas must match the video's real pixel size, not its CSS size.
         if (canvas.width !== video.videoWidth) {
           canvas.width = video.videoWidth
           canvas.height = video.videoHeight
@@ -135,6 +143,61 @@ export default function App() {
 
     frame()
   }
+
+  /** Walk the whole clip and turn it into numbers. */
+  async function analyseWholeVideo() {
+    const video = videoRef.current
+    const landmarker = landmarkerRef.current
+    if (!video || !landmarker) return
+    if (progress !== null) return // already running
+
+    // The draw loop also calls detectForVideo, with wall-clock timestamps.
+    // Two callers interleaving different clocks breaks the model's tracking,
+    // so the loop has to stop before we walk the video deliberately.
+    stopLoop()
+    video.pause()
+
+    const STEP = 0.1 // seconds between samples -> ~10 samples per second
+    const collected: FrameSample[] = []
+
+    setProgress(0)
+
+    for (let t = 0; t < video.duration - 0.05; t += STEP) {
+      await seekTo(video, t)
+
+      // The VIDEO's own timestamp, not performance.now(). Still always
+      // increasing, because we walk forwards, but now it means something.
+      const result = landmarker.detectForVideo(video, t * 1000)
+      const points = result.landmarks[0]
+      const world = result.worldLandmarks[0]
+
+      if (points && world) {
+        const side = nearSide(points)
+        collected.push({
+          t: Number(t.toFixed(2)),
+          hipY: points[side.hip].y,
+          kneeAngle: angle(world[side.hip], world[side.knee], world[side.ankle]),
+          confidence: side.confidence,
+        })
+      }
+
+      setProgress(t / video.duration)
+    }
+
+    setProgress(null)
+    setSamples(collected)
+    console.log('samples:', collected)
+  }
+
+  const summary =
+    samples && samples.length
+      ? {
+          count: samples.length,
+          minKnee: Math.min(...samples.map((s) => s.kneeAngle)),
+          maxKnee: Math.max(...samples.map((s) => s.kneeAngle)),
+          avgConfidence: samples.reduce((sum, s) => sum + s.confidence, 0) / samples.length,
+        }
+      : null
 
   return (
     <main style={{ padding: 24, fontFamily: 'system-ui', maxWidth: 640 }}>
@@ -168,9 +231,28 @@ export default function App() {
             />
           </div>
 
-          <button onClick={analyseCurrentFrame} disabled={!modelReady} style={{ marginTop: 12 }}>
-            {modelReady ? 'Analyse this frame' : 'Loading model…'}
+          <button
+            onClick={analyseWholeVideo}
+            disabled={!modelReady || progress !== null}
+            style={{ marginTop: 12 }}
+          >
+            {progress !== null
+              ? 'Analysing... ' + Math.round(progress * 100) + '%'
+              : modelReady
+                ? 'Analyse the whole video'
+                : 'Loading model...'}
           </button>
+
+          {summary && (
+            <section style={{ marginTop: 16, fontVariantNumeric: 'tabular-nums' }}>
+              <p>
+                <strong>{summary.count}</strong> samples, knee{' '}
+                <strong>{summary.minKnee.toFixed(1)}</strong>&deg; to{' '}
+                <strong>{summary.maxKnee.toFixed(1)}</strong>&deg;, confidence{' '}
+                <strong>{summary.avgConfidence.toFixed(3)}</strong>
+              </p>
+            </section>
+          )}
         </>
       )}
     </main>
