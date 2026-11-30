@@ -1,29 +1,43 @@
 type Props = {
-  src: string
+  src: string | null
   videoRef: React.RefObject<HTMLVideoElement | null>
   canvasRef: React.RefObject<HTMLCanvasElement | null>
+  onChooseVideo: (event: React.ChangeEvent<HTMLInputElement>) => void
   onLoadedMetadata: () => void
   onPlay: () => void
   onPause: () => void
+  disabled: boolean
 }
 
 /**
- * The video with the skeleton canvas laid exactly on top of it.
+ * The only dark area on the page: the video with the skeleton laid exactly on
+ * top of it.
  *
- * The canvas is sized by CSS to match the video box, while its pixel buffer is
- * set to the video's real resolution by the overlay hook. Those are two
- * different things and they have to be set in two different places.
+ * With no video chosen, the window itself is the file picker, so there is one
+ * target to aim at instead of a video-shaped hole next to a file button.
  */
 export function VideoStage({
   src,
   videoRef,
   canvasRef,
+  onChooseVideo,
   onLoadedMetadata,
   onPlay,
   onPause,
+  disabled,
 }: Props) {
+  if (!src) {
+    return (
+      <label className="stage stage-empty">
+        <strong>Choose a video of your set</strong>
+        <span>Filmed from the side, with your whole body in frame from start to finish.</span>
+        <input type="file" accept="video/*" onChange={onChooseVideo} disabled={disabled} />
+      </label>
+    )
+  }
+
   return (
-    <div style={{ position: 'relative', marginTop: 16 }}>
+    <div className="stage">
       <video
         ref={videoRef}
         src={src}
@@ -33,20 +47,13 @@ export function VideoStage({
         onPlay={onPlay}
         onPause={onPause}
         onEnded={onPause}
-        style={{ width: '100%', display: 'block', background: '#000' }}
       />
-      <canvas
-        ref={canvasRef}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          // Let clicks reach the video controls underneath. Without this,
-          // play and pause stop working and it looks like a React bug.
-          pointerEvents: 'none',
-        }}
-      />
+      {/*
+        The canvas is sized by CSS to match the video box, while its pixel
+        buffer is set to the video's real resolution by the overlay hook.
+        Two different things, set in two different places.
+      */}
+      <canvas ref={canvasRef} />
     </div>
   )
 }

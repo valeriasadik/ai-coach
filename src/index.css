@@ -1,111 +1,306 @@
+/*
+  AI Coach - a measuring instrument pointed at a body.
+
+  One rule governs the whole page: there is exactly one dark area, and it is
+  the measurement window. Everything else is a quiet pale panel, so the eye
+  goes to the thing being measured rather than to the chrome around it.
+*/
+
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --panel: #e8ebf2;
+  --panel-raised: #f6f8fc;
+  --ink: #10172e;
+  --ink-soft: #5a6484;
+  --signal: #00d2e0;
+  --warn: #c2410c;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --hairline: #cfd6e4;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  --step: 8px;
+  --measure: 760px;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --font-ui: 'Archivo', system-ui, sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+:where(button, input, a):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+/* ---------- shell ---------- */
+
+.app {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: calc(var(--step) * 4) calc(var(--step) * 3) calc(var(--step) * 10);
 }
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--step);
+  padding-bottom: calc(var(--step) * 2);
+  border-bottom: 1px solid var(--hairline);
 }
-p {
+
+.masthead h1 {
   margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
+/* Live state of the model, not a decorative badge. */
+.status {
   display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+  align-items: center;
+  gap: calc(var(--step) * 0.75);
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+.status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+
+.status[data-state='ready']::before {
+  background: var(--signal);
+}
+
+.status[data-state='failed']::before {
+  background: var(--warn);
+}
+
+.lede {
+  max-width: 48ch;
+  margin: calc(var(--step) * 3) 0 calc(var(--step) * 3);
+  color: var(--ink-soft);
+}
+
+/* ---------- the measurement window ---------- */
+
+/*
+  Phone footage is portrait, so at full column width it would be taller than
+  the screen and push the controls out of sight. The window is capped by
+  height and shrinks to fit whatever it holds - which also keeps the canvas
+  exactly on top of the video, since the two boxes stay identical.
+*/
+.stage {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  background: #000;
+  border: 1px solid var(--ink);
+  overflow: hidden;
+}
+
+.stage video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 62vh;
+}
+
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Clicks must reach the video controls underneath. */
+  pointer-events: none;
+}
+
+/* Empty state: the window itself is the file picker. */
+.stage-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--step);
+  width: 100%;
+  min-height: 320px;
+  padding: calc(var(--step) * 4);
+  background: var(--ink);
+  color: var(--panel);
+  text-align: center;
+  cursor: pointer;
+}
+
+.stage-empty:hover,
+.stage-empty:focus-within {
+  background: #18204a;
+}
+
+.stage-empty strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stage-empty span {
+  max-width: 34ch;
+  font-size: 14px;
+  color: #9aa6c8;
+}
+
+.stage-empty input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* ---------- controls ---------- */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--step) * 2);
+  margin-top: calc(var(--step) * 2);
+  flex-wrap: wrap;
+}
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: calc(var(--step) * 1.5) calc(var(--step) * 3);
+  border: 1px solid var(--ink);
+  background: var(--signal);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--signal);
+}
+
+.btn:disabled {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: var(--hairline);
+  cursor: not-allowed;
+}
+
+.btn-quiet {
+  font: inherit;
+  font-size: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.btn-quiet:hover {
+  color: var(--ink);
+}
+
+/* Progress is a rule that fills, not a card. */
+.meter {
+  flex: 1 1 180px;
+  height: 2px;
+  background: var(--hairline);
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--signal);
+  transition: width 120ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meter-fill {
+    transition: none;
+  }
+}
+
+/* ---------- readouts ---------- */
+
+.readouts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--step) * 5);
+  margin-top: calc(var(--step) * 4);
+  padding: calc(var(--step) * 3);
+  background: var(--panel-raised);
+  border-top: 2px solid var(--ink);
+}
+
+.readout-value {
+  font-family: var(--font-num);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout-label {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.readout[data-trust='low'] .readout-value {
+  color: var(--warn);
+}
+
+.advice {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--warn);
+  font-size: 14px;
+}
+
+.notice {
+  margin-top: calc(var(--step) * 2);
+  padding: calc(var(--step) * 1.5) calc(var(--step) * 2);
+  border-left: 3px solid var(--warn);
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 560px) {
+  .app {
+    padding: calc(var(--step) * 3) var(--step) calc(var(--step) * 8);
+  }
+
+  .readouts {
+    gap: calc(var(--step) * 3);
+  }
+
+  .readout-value {
+    font-size: 24px;
+  }
 }

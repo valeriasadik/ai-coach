@@ -5,6 +5,12 @@ import { usePoseLandmarker } from './hooks/usePoseLandmarker'
 import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 
+function modelStatus(ready: boolean, failed: boolean) {
+  if (failed) return { state: 'failed', label: 'Pose model unavailable' }
+  if (ready) return { state: 'ready', label: 'Pose model ready' }
+  return { state: 'loading', label: 'Loading pose model' }
+}
+
 export default function App() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [videoReady, setVideoReady] = useState(false)
@@ -30,57 +36,61 @@ export default function App() {
     prepare: prepareForAnalysis,
   })
 
-  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    // Everything about the previous clip is now stale.
+  function clearVideo() {
     if (videoUrl) URL.revokeObjectURL(videoUrl)
     overlay.stop()
     overlay.clear()
     analysis.reset()
     setVideoReady(false)
+    setVideoUrl(null)
+  }
+
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    // Everything about the previous clip is now stale.
+    clearVideo()
     setVideoUrl(URL.createObjectURL(file))
   }
 
-  return (
-    <main style={{ padding: 24, fontFamily: 'system-ui', maxWidth: 640 }}>
-      <h1>AI Coach</h1>
-      <p>Pick a side-view video of a squat.</p>
+  const status = modelStatus(modelReady, modelError !== null)
 
-      <input
-        type="file"
-        accept="video/*"
-        onChange={handleFileChange}
+  return (
+    <main className="app">
+      <header className="masthead">
+        <h1>AI Coach</h1>
+        <p className="status" data-state={status.state}>
+          {status.label}
+        </p>
+      </header>
+
+      <p className="lede">
+        Record a set of squats and this measures every rep, so you can see which ones changed.
+        The video stays on your phone.
+      </p>
+
+      <VideoStage
+        src={videoUrl}
+        videoRef={videoRef}
+        canvasRef={canvasRef}
+        onChooseVideo={handleFileChange}
+        onLoadedMetadata={() => setVideoReady(true)}
+        onPlay={overlay.start}
+        onPause={overlay.stop}
         disabled={analysis.isRunning}
       />
 
-      {modelError && (
-        <p style={{ marginTop: 12, color: '#b00020' }}>
-          <strong>Could not load the pose model:</strong> {modelError}
-        </p>
-      )}
-
       {videoUrl && (
-        <>
-          <VideoStage
-            src={videoUrl}
-            videoRef={videoRef}
-            canvasRef={canvasRef}
-            onLoadedMetadata={() => setVideoReady(true)}
-            onPlay={overlay.start}
-            onPause={overlay.stop}
-          />
-
-          <AnalysisPanel
-            onAnalyse={analysis.analyse}
-            modelReady={modelReady}
-            videoReady={videoReady}
-            progress={analysis.progress}
-            samples={analysis.samples}
-            error={analysis.error}
-          />
-        </>
+        <AnalysisPanel
+          onAnalyse={analysis.analyse}
+          onChangeVideo={clearVideo}
+          modelReady={modelReady}
+          videoReady={videoReady}
+          progress={analysis.progress}
+          samples={analysis.samples}
+          error={analysis.error}
+        />
       )}
     </main>
   )

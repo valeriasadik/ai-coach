@@ -1,7 +1,14 @@
 import type { FrameSample } from '../types'
 
+/**
+ * Below this, the joints we measured were guessed rather than seen, and the
+ * numbers are not worth showing without saying so.
+ */
+const TRUSTWORTHY_CONFIDENCE = 0.5
+
 type Props = {
   onAnalyse: () => void
+  onChangeVideo: () => void
   modelReady: boolean
   videoReady: boolean
   progress: number | null
@@ -10,10 +17,10 @@ type Props = {
 }
 
 function buttonLabel(modelReady: boolean, videoReady: boolean, progress: number | null): string {
-  if (progress !== null) return `Analysing... ${Math.round(progress * 100)}%`
-  if (!modelReady) return 'Loading model...'
-  if (!videoReady) return 'Loading video...'
-  return 'Analyse the whole video'
+  if (progress !== null) return `Analysing ${Math.round(progress * 100)}%`
+  if (!modelReady) return 'Loading the model'
+  if (!videoReady) return 'Loading the video'
+  return 'Analyse this video'
 }
 
 function summarise(samples: FrameSample[]) {
@@ -22,14 +29,14 @@ function summarise(samples: FrameSample[]) {
 
   return {
     count: samples.length,
-    minKnee: Math.min(...angles),
-    maxKnee: Math.max(...angles),
-    avgConfidence: confidences.reduce((sum, c) => sum + c, 0) / confidences.length,
+    deepestKnee: Math.min(...angles),
+    confidence: confidences.reduce((sum, c) => sum + c, 0) / confidences.length,
   }
 }
 
 export function AnalysisPanel({
   onAnalyse,
+  onChangeVideo,
   modelReady,
   videoReady,
   progress,
@@ -38,30 +45,56 @@ export function AnalysisPanel({
 }: Props) {
   const busy = progress !== null
   const summary = samples && samples.length > 0 ? summarise(samples) : null
+  const trusted = summary ? summary.confidence >= TRUSTWORTHY_CONFIDENCE : true
 
   return (
     <>
-      <button
-        onClick={onAnalyse}
-        disabled={!modelReady || !videoReady || busy}
-        style={{ marginTop: 12 }}
-      >
-        {buttonLabel(modelReady, videoReady, progress)}
-      </button>
+      <div className="controls">
+        <button className="btn" onClick={onAnalyse} disabled={!modelReady || !videoReady || busy}>
+          {buttonLabel(modelReady, videoReady, progress)}
+        </button>
+
+        {busy ? (
+          <div className="meter" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
+            <div className="meter-fill" style={{ width: `${progress * 100}%` }} />
+          </div>
+        ) : (
+          <button className="btn-quiet" onClick={onChangeVideo}>
+            Choose a different video
+          </button>
+        )}
+      </div>
 
       {error && (
-        <p style={{ marginTop: 12, color: '#b00020' }}>
-          <strong>Error:</strong> {error}
+        <p className="notice">
+          The analysis stopped: {error}. Reload the page and try again.
         </p>
       )}
 
       {summary && (
-        <p style={{ marginTop: 16, fontVariantNumeric: 'tabular-nums' }}>
-          <strong>{summary.count}</strong> samples, knee{' '}
-          <strong>{summary.minKnee.toFixed(1)}</strong>&deg; to{' '}
-          <strong>{summary.maxKnee.toFixed(1)}</strong>&deg;, confidence{' '}
-          <strong>{summary.avgConfidence.toFixed(3)}</strong>
-        </p>
+        <section className="readouts">
+          <div className="readout">
+            <div className="readout-value">{summary.count}</div>
+            <div className="readout-label">frames measured</div>
+          </div>
+
+          <div className="readout">
+            <div className="readout-value">{summary.deepestKnee.toFixed(1)}&deg;</div>
+            <div className="readout-label">deepest knee bend</div>
+          </div>
+
+          <div className="readout" data-trust={trusted ? 'ok' : 'low'}>
+            <div className="readout-value">{summary.confidence.toFixed(2)}</div>
+            <div className="readout-label">how well we could see you</div>
+          </div>
+
+          {!trusted && (
+            <p className="advice">
+              Half of those joints were guessed, not seen. Film again from the side, standing
+              further back, with your whole body in frame.
+            </p>
+          )}
+        </section>
       )}
     </>
   )
