@@ -1,32 +1,36 @@
 /*
-  AI COACH - retro cypherpunk.
+  AI COACH - neobrutalism.
 
-  The costume is earned rather than borrowed: this app genuinely never uploads
-  anything. Pose detection runs on-device, the video is read from a local
-  object URL, and no byte of footage reaches a server. Privacy by architecture
-  instead of by policy is the cypherpunk claim, so the interface is allowed to
-  make it in a terminal's voice.
+  Gym vocabulary rather than software vocabulary: black outlines, hard offset
+  shadows with no blur, flat loud colour. Yellow and black is the language of
+  loading plates, warning tape and machine guards, so the palette comes from
+  the room the product is used in.
 
-  Two phosphors, as a real tube had:
-    amber (P3) - the measurement, and the action you take
-    green (P1) - the machine reporting on itself
+  Two accents, each with one job:
+    yellow - the measurement, and the action you take
+    blue   - the machine reporting on itself: status, progress, secondary
 */
 
 :root {
-  --void: #060a08;
-  --surface: #0c120f;
-  --grid: #1b2620;
+  --bone: #f2f0e8;
+  --paper: #fffdf5;
+  --ink: #000000;
+  --ink-soft: #4a4a44;
 
-  --phosphor: #ffb000;
-  --phosphor-soft: #c08a1e;
-  --green: #4af626;
-  --alert: #ff4438;
+  --yellow: #ffd600;
+  --blue: #2b4bf2;
+  --red: #ff3b30;
+
+  --border: 3px solid var(--ink);
+  --shadow: 6px 6px 0 var(--ink);
+  --shadow-pressed: 2px 2px 0 var(--ink);
 
   --step: 8px;
-  --measure: 720px;
+  --measure: 760px;
 
-  --font-crt: 'VT323', ui-monospace, monospace;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-display: 'Archivo Black', system-ui, sans-serif;
+  --font-ui: 'Archivo', system-ui, sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, monospace;
 }
 
 *,
@@ -41,43 +45,25 @@ html {
 
 body {
   margin: 0;
-  background: var(--void);
-  color: var(--phosphor);
-  font-family: var(--font-mono);
-  font-size: 15px;
-  line-height: 1.6;
+  background: var(--bone);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Scanlines. Static, never animated, and behind everything. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.025) 0px,
-    rgba(255, 255, 255, 0.025) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-}
-
 :where(button, input, a):focus-visible {
-  outline: 2px solid var(--green);
+  outline: 3px solid var(--blue);
   outline-offset: 3px;
 }
 
 /* ---------- shell ---------- */
 
 .app {
-  position: relative;
-  z-index: 1;
   max-width: var(--measure);
   margin: 0 auto;
-  padding: calc(var(--step) * 5) calc(var(--step) * 3) calc(var(--step) * 10);
+  padding: calc(var(--step) * 6) calc(var(--step) * 3) calc(var(--step) * 10);
   text-align: center;
 }
 
@@ -85,59 +71,63 @@ body::before {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-bottom: calc(var(--step) * 2);
-  border-bottom: 1px dashed var(--grid);
+  gap: calc(var(--step) * 1.5);
 }
 
 .masthead h1 {
   margin: 0;
-  font-family: var(--font-crt);
-  font-size: 56px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 18px rgba(255, 176, 0, 0.45);
+  font-family: var(--font-display);
+  font-size: clamp(44px, 11vw, 76px);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
 }
 
-/* The machine reporting on itself, so it speaks in green. */
+/* The machine reporting on itself: a hard-edged tag, not a soft pill. */
 .status {
-  margin: calc(var(--step) * 1.5) 0 0;
+  display: inline-block;
+  margin: 0;
+  padding: calc(var(--step) * 0.5) calc(var(--step) * 1.5);
+  border: var(--border);
+  box-shadow: var(--shadow-pressed);
+  background: var(--paper);
   font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--phosphor-soft);
-}
-
-.status::before {
-  content: '> ';
-  color: var(--green);
 }
 
 .status[data-state='ready'] {
-  color: var(--green);
+  background: var(--blue);
+  color: var(--paper);
 }
 
 .status[data-state='failed'] {
-  color: var(--alert);
-}
-
-.status[data-state='failed']::before {
-  color: var(--alert);
+  background: var(--red);
+  color: var(--ink);
 }
 
 .lede {
-  max-width: 46ch;
+  max-width: 40ch;
   margin: calc(var(--step) * 4) auto calc(var(--step) * 2);
-  color: var(--phosphor-soft);
+  font-size: 18px;
+  font-weight: 600;
   text-wrap: balance;
 }
 
-/* The one claim that earns the whole aesthetic. */
+/* The one claim the architecture actually guarantees. */
 .pledge {
-  margin: 0 auto calc(var(--step) * 4);
+  display: inline-block;
+  margin: 0 auto calc(var(--step) * 5);
+  padding: calc(var(--step) * 0.75) calc(var(--step) * 2);
+  border: var(--border);
+  box-shadow: var(--shadow-pressed);
+  background: var(--yellow);
   font-size: 13px;
-  letter-spacing: 0.1em;
+  font-weight: 700;
   text-transform: uppercase;
-  color: var(--green);
+  letter-spacing: 0.06em;
+  transform: rotate(-1.2deg);
 }
 
 /* ---------- the measurement window ---------- */
@@ -147,9 +137,9 @@ body::before {
   width: fit-content;
   max-width: 100%;
   margin-inline: auto;
-  background: #000;
-  border: 1px solid var(--phosphor-soft);
-  box-shadow: 0 0 0 1px var(--void), 0 0 28px rgba(255, 176, 0, 0.12);
+  background: var(--ink);
+  border: var(--border);
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 
@@ -157,7 +147,7 @@ body::before {
   display: block;
   width: auto;
   max-width: 100%;
-  max-height: 60vh;
+  max-height: 58vh;
 }
 
 .stage canvas {
@@ -179,45 +169,27 @@ body::before {
   width: 100%;
   min-height: 300px;
   padding: calc(var(--step) * 4);
-  background: var(--surface);
+  background: var(--yellow);
+  color: var(--ink);
   cursor: pointer;
 }
 
 .stage-empty:hover,
 .stage-empty:focus-within {
-  background: #121a16;
+  background: var(--paper);
 }
 
 .stage-empty strong {
-  font-family: var(--font-crt);
-  font-size: 30px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: var(--phosphor);
-}
-
-.stage-empty strong::after {
-  content: '_';
-  color: var(--green);
-  animation: blink 1.1s steps(1, end) infinite;
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stage-empty strong::after {
-    animation: none;
-  }
+  font-family: var(--font-display);
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.05;
+  text-transform: uppercase;
 }
 
 .stage-empty span {
-  max-width: 36ch;
-  font-size: 13px;
-  color: var(--phosphor-soft);
+  max-width: 34ch;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .stage-empty input {
@@ -232,70 +204,75 @@ body::before {
 .controls {
   display: flex;
   justify-content: center;
-  gap: calc(var(--step) * 2);
-  margin-top: calc(var(--step) * 3);
+  gap: calc(var(--step) * 2.5);
+  margin-top: calc(var(--step) * 4);
   flex-wrap: wrap;
 }
 
 .btn {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  min-width: 210px;
-  padding: calc(var(--step) * 1.5) calc(var(--step) * 2.5);
-  border: 1px solid;
-  border-radius: 2px;
-  background: transparent;
+  min-width: 215px;
+  padding: calc(var(--step) * 1.75) calc(var(--step) * 3);
+  border: var(--border);
+  box-shadow: var(--shadow);
   cursor: pointer;
+  transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+}
+
+/* The button physically moves under the press. Motion that answers an action. */
+.btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: var(--shadow-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
 }
 
 .btn:disabled {
-  border-color: var(--grid);
-  color: #4a5a52;
-  background: transparent;
+  background: var(--bone);
+  color: var(--ink-soft);
+  box-shadow: none;
   cursor: not-allowed;
-  text-shadow: none;
 }
 
-/* What you came here to do, lit like the phosphor it is. */
+/* What you came here to do. */
 .btn-primary {
-  border-color: var(--phosphor);
-  background: var(--phosphor);
-  color: var(--void);
-  box-shadow: 0 0 20px rgba(255, 176, 0, 0.3);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: transparent;
-  color: var(--phosphor);
+  background: var(--yellow);
+  color: var(--ink);
 }
 
 /* Available, but not what the page is for. */
 .btn-secondary {
-  border-color: var(--green);
-  color: var(--green);
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--green);
-  color: var(--void);
+  background: var(--blue);
+  color: var(--paper);
 }
 
-/* Progress is a rule that fills, not a card. */
+/* Progress is a bar with a border, not a hairline. */
 .meter {
   width: 100%;
   max-width: 440px;
-  height: 2px;
+  height: 18px;
   margin: calc(var(--step) * 3) auto 0;
-  background: var(--grid);
+  padding: 2px;
+  border: var(--border);
+  background: var(--paper);
 }
 
 .meter-fill {
   height: 100%;
-  background: var(--green);
-  box-shadow: 0 0 10px var(--green);
+  background: var(--blue);
   transition: width 120ms linear;
 }
 
@@ -308,76 +285,83 @@ body::before {
 /* ---------- readouts ---------- */
 
 /*
-  A key/value dump, left aligned inside a centred block. Three centred columns
-  read as marketing; a terminal prints its numbers in a column you can scan.
+  A key/value table, left aligned inside a centred block. Three centred
+  columns read as marketing; a column of numbers can be scanned.
 */
 .readouts {
   display: inline-block;
   margin-top: calc(var(--step) * 5);
-  padding: calc(var(--step) * 2.5) calc(var(--step) * 3);
-  background: var(--surface);
-  border: 1px solid var(--grid);
-  border-left: 2px solid var(--phosphor);
+  padding: calc(var(--step) * 2) calc(var(--step) * 3);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  background: var(--paper);
   text-align: left;
 }
 
 .readout {
   display: flex;
   justify-content: space-between;
-  gap: calc(var(--step) * 4);
-  padding: calc(var(--step) * 0.5) 0;
+  align-items: baseline;
+  gap: calc(var(--step) * 5);
+  padding: calc(var(--step) * 1.25) 0;
   font-variant-numeric: tabular-nums;
 }
 
 .readout + .readout {
-  border-top: 1px dashed var(--grid);
+  border-top: 2px solid var(--ink);
 }
 
 .readout-label {
   font-size: 13px;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--phosphor-soft);
 }
 
 .readout-value {
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--phosphor);
+  font-family: var(--font-num);
+  font-size: 26px;
+  font-weight: 600;
 }
 
 .readout[data-trust='low'] .readout-value {
-  color: var(--alert);
+  color: var(--red);
 }
 
 .advice {
-  max-width: 46ch;
-  margin: calc(var(--step) * 2) auto 0;
-  font-size: 13px;
-  color: var(--alert);
+  max-width: 44ch;
+  margin: calc(var(--step) * 2.5) auto 0;
+  padding: calc(var(--step) * 1.5) calc(var(--step) * 2);
+  border: var(--border);
+  box-shadow: var(--shadow-pressed);
+  background: var(--red);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .notice {
-  max-width: 52ch;
+  max-width: 48ch;
   margin: calc(var(--step) * 3) auto 0;
   padding: calc(var(--step) * 1.5) calc(var(--step) * 2);
-  border: 1px solid var(--alert);
-  border-left-width: 3px;
-  background: var(--surface);
-  color: var(--alert);
-  font-size: 13px;
+  border: var(--border);
+  box-shadow: var(--shadow-pressed);
+  background: var(--red);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
   text-align: left;
 }
 
 /* ---------- narrow screens ---------- */
 
 @media (max-width: 560px) {
-  .app {
-    padding: calc(var(--step) * 4) var(--step) calc(var(--step) * 8);
+  :root {
+    --shadow: 4px 4px 0 var(--ink);
   }
 
-  .masthead h1 {
-    font-size: 42px;
+  .app {
+    padding: calc(var(--step) * 4) calc(var(--step) * 2) calc(var(--step) * 8);
   }
 
   .btn {
@@ -387,5 +371,9 @@ body::before {
 
   .readouts {
     display: block;
+  }
+
+  .readout {
+    gap: calc(var(--step) * 2);
   }
 }

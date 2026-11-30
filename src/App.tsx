@@ -6,9 +6,9 @@ import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 
 function modelStatus(ready: boolean, failed: boolean) {
-  if (failed) return { state: 'failed', label: 'pose model unavailable' }
-  if (ready) return { state: 'ready', label: 'pose model loaded, running on this device' }
-  return { state: 'loading', label: 'loading pose model...' }
+  if (failed) return { state: 'failed', label: 'Pose model unavailable' }
+  if (ready) return { state: 'ready', label: 'Running on this device' }
+  return { state: 'loading', label: 'Loading pose model' }
 }
 
 export default function App() {

@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef } from 'react'
 import { DrawingUtils, PoseLandmarker } from '@mediapipe/tasks-vision'
 import type { MonotonicClock } from '../lib/monotonic-clock'
 
-// The same two phosphors as the interface: green for the machine's own
-// tracing, amber for the joints it is actually measuring. Both are bright
-// enough to hold up over gym footage.
-const SKELETON_COLOUR = '#4af626'
-const JOINT_COLOUR = '#ffb000'
+// Bones in white so they read over any gym floor; joints in the interface's
+// own yellow, so what is measured and the button that measures it are the
+// same colour wherever you look.
+const SKELETON_COLOUR = '#ffffff'
+const JOINT_COLOUR = '#ffd600'
 
 type Options = {
   videoRef: React.RefObject<HTMLVideoElement | null>
