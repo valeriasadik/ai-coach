@@ -19,15 +19,19 @@ export type MonotonicClock = {
 export function createMonotonicClock(): MonotonicClock {
   let last = 0
   let offset = 0
+  // Without this, the very first call at t = 0 looks like a timestamp that has
+  // already been used, and the clock shifts the whole timeline by 1 ms.
+  let started = false
 
   return {
     timestampFor(videoTimeSeconds: number): number {
       const raw = videoTimeSeconds * 1000
 
-      if (raw + offset <= last) {
+      if (started && raw + offset <= last) {
         offset = last - raw + 1
       }
 
+      started = true
       last = raw + offset
       return last
     },
