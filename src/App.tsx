@@ -7,7 +7,7 @@ import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 
 function modelStatus(ready: boolean, failed: boolean) {
   if (failed) return { state: 'failed', label: 'Pose model unavailable' }
-  if (ready) return { state: 'ready', label: 'Running on this device' }
+  if (ready) return { state: 'ready', label: 'Pose model ready' }
   return { state: 'loading', label: 'Loading pose model' }
 }
 

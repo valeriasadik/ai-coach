@@ -63,7 +63,7 @@ body {
 .app {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: calc(var(--step) * 6) calc(var(--step) * 3) calc(var(--step) * 10);
+  padding: calc(var(--step) * 5) calc(var(--step) * 3) calc(var(--step) * 10);
   text-align: center;
 }
 
@@ -87,11 +87,10 @@ body {
 .status {
   display: inline-block;
   margin: 0;
-  padding: calc(var(--step) * 0.5) calc(var(--step) * 1.5);
-  border: var(--border);
-  box-shadow: var(--shadow-pressed);
+  padding: 2px calc(var(--step) * 1.25);
+  border: 2px solid var(--ink);
   background: var(--paper);
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -108,21 +107,21 @@ body {
 }
 
 .lede {
-  max-width: 40ch;
-  margin: calc(var(--step) * 4) auto calc(var(--step) * 2);
-  font-size: 18px;
-  font-weight: 600;
+  max-width: 42ch;
+  margin: calc(var(--step) * 4) auto calc(var(--step) * 2.5);
+  font-size: 17px;
+  font-weight: 400;
   text-wrap: balance;
 }
 
 /* The one claim the architecture actually guarantees. */
 .pledge {
   display: inline-block;
-  margin: 0 auto calc(var(--step) * 5);
+  margin: 0 auto calc(var(--step) * 4);
   padding: calc(var(--step) * 0.75) calc(var(--step) * 2);
   border: var(--border);
   box-shadow: var(--shadow-pressed);
-  background: var(--yellow);
+  background: var(--paper);
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
