@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import Anthropic from '@anthropic-ai/sdk'
 
 /**
@@ -115,35 +116,57 @@ export function describe(payload: Payload): string {
     .join('\n')
 }
 
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
+type NodeRequest = IncomingMessage & { body?: unknown }
+
+function send(res: ServerResponse, status: number, body: unknown): void {
+  res.statusCode = status
+  res.setHeader('content-type', 'application/json')
+  res.end(JSON.stringify(body))
 }
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method !== 'POST') {
-    return json({ error: 'Use POST.' }, 405)
+/** Vercel may hand us a parsed body, or none at all. Handle both. */
+async function readBody(req: NodeRequest): Promise<unknown> {
+  if (req.body !== undefined && req.body !== null) {
+    if (typeof req.body === 'string') return JSON.parse(req.body)
+    return req.body
+  }
+
+  const chunks: Buffer[] = []
+  for await (const chunk of req) chunks.push(chunk as Buffer)
+
+  const raw = Buffer.concat(chunks).toString('utf8')
+  if (!raw) return null
+
+  return JSON.parse(raw)
+}
+
+/**
+ * Vercel's Node runtime calls this with (req, res), not with a Web Request.
+ * Getting that wrong does not produce an error: the handler throws before it
+ * writes anything, nothing ever responds, and the request hangs until the
+ * platform times it out. A hang is the signature of a handler that threw.
+ */
+export default async function handler(req: NodeRequest, res: ServerResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    return send(res, 405, { error: 'Use POST.' })
   }
 
   if (!process.env.ANTHROPIC_API_KEY) {
-    return json(
-      { error: 'The explanation service is not configured on this deployment.' },
-      503,
-    )
+    return send(res, 503, {
+      error: 'The explanation service is not configured on this deployment.',
+    })
   }
 
   let body: unknown
   try {
-    body = await request.json()
+    body = await readBody(req)
   } catch {
-    return json({ error: 'Send JSON.' }, 400)
+    return send(res, 400, { error: 'Send JSON.' })
   }
 
   const payload = parsePayload(body)
   if (!payload) {
-    return json({ error: 'That does not look like a analysed set.' }, 400)
+    return send(res, 400, { error: 'That does not look like an analysed set.' })
   }
 
   try {
@@ -160,7 +183,7 @@ export default async function handler(request: Request): Promise<Response> {
     })
 
     if (response.stop_reason === 'refusal') {
-      return json({ error: 'The model declined to answer.' }, 502)
+      return send(res, 502, { error: 'The model declined to answer.' })
     }
 
     const text = response.content
@@ -170,14 +193,14 @@ export default async function handler(request: Request): Promise<Response> {
       .trim()
 
     if (!text) {
-      return json({ error: 'The model returned nothing.' }, 502)
+      return send(res, 502, { error: 'The model returned nothing.' })
     }
 
-    return json({ text })
+    return send(res, 200, { text })
   } catch (error) {
     // Never hand the client an API error verbatim: it can carry account
     // details, and the person reading it cannot act on any of it.
     console.error('[explain]', error)
-    return json({ error: 'Could not write the explanation. Try again.' }, 502)
+    return send(res, 502, { error: 'Could not write the explanation. Try again.' })
   }
 }
