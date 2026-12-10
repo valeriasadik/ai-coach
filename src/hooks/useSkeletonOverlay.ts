@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { DrawingUtils, PoseLandmarker } from '@mediapipe/tasks-vision'
 import type { MonotonicClock } from '../lib/monotonic-clock'
+import { drawJointNumbers } from '../lib/overlay'
 
 // Bones in white so they read over any gym floor; joints in the interface's
 // own yellow, so what is measured and the button that measures it are the
@@ -82,6 +83,16 @@ export function useSkeletonOverlay({
             lineWidth: 3,
           })
           drawing.drawLandmarks(points, { color: JOINT_COLOUR, radius: 4 })
+
+          // Scale the labels off the frame height so a portrait phone clip
+          // and a landscape one look the same on screen.
+          const unit = canvas.height / 36
+          drawJointNumbers(ctx, points, {
+            radius: unit,
+            font: `700 ${Math.round(unit * 1.15)}px Archivo, system-ui, sans-serif`,
+            fill: JOINT_COLOUR,
+            text: '#000000',
+          })
         }
       }
 
