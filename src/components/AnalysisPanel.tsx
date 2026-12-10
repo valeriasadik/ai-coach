@@ -1,4 +1,5 @@
 import type { SetAnalysis } from '../lib/analysis'
+import { Explanation } from './Explanation'
 import { RepTable } from './RepTable'
 
 type Props = {
@@ -56,6 +57,8 @@ export function AnalysisPanel({
       {analysis && (
         <>
           <RepTable analysis={analysis} />
+
+          {analysis.reps.length > 0 && <Explanation analysis={analysis} />}
 
           {analysis.advice && <p className="advice">{analysis.advice}</p>}
 

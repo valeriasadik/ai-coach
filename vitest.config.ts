@@ -6,6 +6,6 @@ export default defineConfig({
     // so the tests need no browser and no jsdom. That is the point of the
     // split: the rules of the product can be checked in milliseconds.
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'api/**/*.test.ts'],
   },
 })

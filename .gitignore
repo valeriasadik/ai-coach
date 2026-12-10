@@ -28,3 +28,8 @@ public/wasm/
 
 # local test footage, not source
 public/dev/
+
+# Credentials. An API key in a public repo is scraped within minutes.
+.env
+.env.*
+!.env.example

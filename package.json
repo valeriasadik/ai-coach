@@ -15,6 +15,7 @@
     "check": "tsc -b && oxlint && vitest run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "@mediapipe/tasks-vision": "^1.2.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
