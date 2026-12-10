@@ -1,14 +1,26 @@
 import { useCallback, useRef, useState } from 'react'
 import { AnalysisPanel } from './components/AnalysisPanel'
 import { VideoStage } from './components/VideoStage'
-import { usePoseLandmarker } from './hooks/usePoseLandmarker'
+import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
 import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 
-function modelStatus(ready: boolean, failed: boolean) {
-  if (failed) return { state: 'failed', label: 'Pose model unavailable' }
-  if (ready) return { state: 'ready', label: 'Pose model ready' }
-  return { state: 'loading', label: 'Loading pose model' }
+/**
+ * Nothing is said about the model until it is actually being fetched. Before
+ * a video is picked there is nothing to report, and a status tag with nothing
+ * to say is noise.
+ */
+function modelStatus(state: ModelState): { state: string; label: string } | null {
+  switch (state) {
+    case 'idle':
+      return null
+    case 'loading':
+      return { state: 'loading', label: 'Loading pose model' }
+    case 'ready':
+      return { state: 'ready', label: 'Pose model ready' }
+    case 'failed':
+      return { state: 'failed', label: 'Pose model unavailable' }
+  }
 }
 
 export default function App() {
@@ -18,7 +30,7 @@ export default function App() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
-  const { landmarkerRef, ready: modelReady, error: modelError, clock } = usePoseLandmarker()
+  const { landmarkerRef, state: modelState, error: modelError, load, clock } = usePoseLandmarker()
 
   const overlay = useSkeletonOverlay({ videoRef, canvasRef, landmarkerRef, clock })
 
@@ -52,17 +64,22 @@ export default function App() {
     // Everything about the previous clip is now stale.
     clearVideo()
     setVideoUrl(URL.createObjectURL(file))
+
+    // Only now is the download worth making: someone has committed a video.
+    void load()
   }
 
-  const status = modelStatus(modelReady, modelError !== null)
+  const status = modelStatus(modelState)
 
   return (
     <main className="app">
       <header className="masthead">
         <h1>AI Coach</h1>
-        <p className="status" data-state={status.state}>
-          {status.label}
-        </p>
+        {status && (
+          <p className="status" data-state={status.state}>
+            {status.label}
+          </p>
+        )}
       </header>
 
       <p className="lede">
@@ -86,11 +103,15 @@ export default function App() {
         disabled={analysis.isRunning}
       />
 
+      {modelError && (
+        <p className="notice">Could not load the pose model: {modelError}. Reload and try again.</p>
+      )}
+
       {videoUrl && (
         <AnalysisPanel
           onAnalyse={analysis.analyse}
           onChangeVideo={clearVideo}
-          modelReady={modelReady}
+          modelReady={modelState === 'ready'}
           videoReady={videoReady}
           progress={analysis.progress}
           analysis={analysis.analysis}
