@@ -1,5 +1,7 @@
 import type { SetAnalysis } from '../lib/analysis'
+import type { FrameSample } from '../types'
 import { Explanation } from './Explanation'
+import { SignalChart } from './SignalChart'
 import { RepTable } from './RepTable'
 
 type Props = {
@@ -9,6 +11,7 @@ type Props = {
   videoReady: boolean
   progress: number | null
   analysis: SetAnalysis | null
+  samples: FrameSample[] | null
   error: string | null
 }
 
@@ -26,6 +29,7 @@ export function AnalysisPanel({
   videoReady,
   progress,
   analysis,
+  samples,
   error,
 }: Props) {
   const busy = progress !== null
@@ -56,6 +60,10 @@ export function AnalysisPanel({
 
       {analysis && (
         <>
+          {samples && samples.length > 0 && (
+            <SignalChart samples={samples} reps={analysis.reps} />
+          )}
+
           <RepTable analysis={analysis} />
 
           {analysis.reps.length > 0 && <Explanation analysis={analysis} />}

@@ -115,6 +115,7 @@ export default function App() {
           videoReady={videoReady}
           progress={analysis.progress}
           analysis={analysis.analysis}
+          samples={analysis.samples}
           error={analysis.error}
         />
       )}
