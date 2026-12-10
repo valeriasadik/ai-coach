@@ -18,6 +18,11 @@ export type RepResult = {
   speedRatio: number
   /** Degrees. Smaller is deeper. */
   kneeAngle: number
+  /** Degrees from upright at the bottom. */
+  trunkLean: number
+  /** Seconds down, seconds up. A set that slows usually slows on the way up. */
+  descentSeconds: number
+  ascentSeconds: number
   confidence: number
 }
 
@@ -102,6 +107,9 @@ export function analyseSet(samples: FrameSample[]): SetAnalysis {
     depthRatio: ratio(rep.travel, bestTravel),
     speedRatio: ratio(speeds[i], bestSpeed),
     kneeAngle: rep.kneeAngle,
+    trunkLean: rep.trunkLean,
+    descentSeconds: rep.descentSeconds,
+    ascentSeconds: rep.ascentSeconds,
     confidence: rep.confidence,
   }))
 

@@ -14,6 +14,11 @@ export type FrameSample = {
   hipY: number
   /** Knee angle in degrees, measured in 3D world space (not on screen). */
   kneeAngle: number
+  /**
+   * How far the trunk is tilted from upright, in degrees. 0 is vertical.
+   * Measured in image space on purpose - see trunkLeanDegrees.
+   */
+  trunkLean: number
   /** How well the model could see the leg we measured, 0 to 1. */
   confidence: number
 }

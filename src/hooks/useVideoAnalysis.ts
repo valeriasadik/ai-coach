@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
-import { angle } from '../lib/geometry'
-import { nearSide } from '../lib/landmarks'
+import { angle, trunkLeanDegrees } from '../lib/geometry'
+import { LANDMARK, nearSide } from '../lib/landmarks'
 import { isReadyToAnalyse, seekTo } from '../lib/video'
 import type { MonotonicClock } from '../lib/monotonic-clock'
 import { analyseSet, type SetAnalysis } from '../lib/analysis'
@@ -90,6 +90,8 @@ export function useVideoAnalysis({
 
         if (points && world) {
           const side = nearSide(points)
+          const shoulder =
+            side.hip === LANDMARK.RIGHT_HIP ? LANDMARK.RIGHT_SHOULDER : LANDMARK.LEFT_SHOULDER
 
           collected.push({
             t: Number(t.toFixed(2)),
@@ -98,6 +100,12 @@ export function useVideoAnalysis({
             // measurement. That split is deliberate.
             hipY: points[side.hip].y,
             kneeAngle: angle(world[side.hip], world[side.knee], world[side.ankle]),
+            trunkLean: trunkLeanDegrees(
+              points[shoulder],
+              points[side.hip],
+              video.videoWidth,
+              video.videoHeight,
+            ),
             confidence: side.confidence,
           })
         }

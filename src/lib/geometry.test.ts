@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Landmark } from '@mediapipe/tasks-vision'
-import { angle } from './geometry'
+import { angle, trunkLeanDegrees } from './geometry'
 
 /** A landmark with only the fields the geometry actually reads. */
 function point(x: number, y: number, z = 0): Landmark {
@@ -64,5 +64,47 @@ describe('angle', () => {
     const b = point(1, 1)
 
     expect(Number.isNaN(angle(b, b, point(2, 2)))).toBe(true)
+  })
+})
+
+describe('trunkLeanDegrees', () => {
+  const W = 478
+  const H = 850
+
+  it('calls a perfectly upright trunk zero', () => {
+    expect(trunkLeanDegrees({ x: 0.5, y: 0.3 }, { x: 0.5, y: 0.5 }, W, H)).toBeCloseTo(0)
+  })
+
+  it('grows as the trunk tips forward', () => {
+    const little = trunkLeanDegrees({ x: 0.52, y: 0.3 }, { x: 0.5, y: 0.5 }, W, H)
+    const lots = trunkLeanDegrees({ x: 0.62, y: 0.3 }, { x: 0.5, y: 0.5 }, W, H)
+
+    expect(lots).toBeGreaterThan(little)
+    expect(little).toBeGreaterThan(0)
+  })
+
+  it('does not care which way the lean goes', () => {
+    const forward = trunkLeanDegrees({ x: 0.6, y: 0.3 }, { x: 0.5, y: 0.5 }, W, H)
+    const backward = trunkLeanDegrees({ x: 0.4, y: 0.3 }, { x: 0.5, y: 0.5 }, W, H)
+
+    expect(forward).toBeCloseTo(backward)
+  })
+
+  it('scales the axes, because a frame is not square', () => {
+    // The same landmarks on a portrait clip and on a square one are not the
+    // same angle. Skipping the scaling is the 89.2 vs 61.9 degree mistake
+    // again, in a different place.
+    const portrait = trunkLeanDegrees({ x: 0.6, y: 0.3 }, { x: 0.5, y: 0.5 }, 478, 850)
+    const square = trunkLeanDegrees({ x: 0.6, y: 0.3 }, { x: 0.5, y: 0.5 }, 600, 600)
+
+    expect(portrait).not.toBeCloseTo(square)
+  })
+
+  it('returns NaN when the two points sit on top of each other', () => {
+    expect(Number.isNaN(trunkLeanDegrees({ x: 0.5, y: 0.5 }, { x: 0.5, y: 0.5 }, W, H))).toBe(true)
+  })
+
+  it('returns NaN rather than a number when the frame size is unknown', () => {
+    expect(Number.isNaN(trunkLeanDegrees({ x: 0.5, y: 0.3 }, { x: 0.5, y: 0.5 }, 0, 0))).toBe(true)
   })
 })

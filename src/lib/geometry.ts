@@ -24,3 +24,36 @@ export function angle(a: Landmark, b: Landmark, c: Landmark): number {
 
   return (Math.acos(cosine) * 180) / Math.PI
 }
+
+/**
+ * How far the trunk is tilted from upright, in degrees. 0 is perfectly
+ * vertical; 90 would be folded flat.
+ *
+ * Deliberately computed from the normalized landmarks scaled back to pixels,
+ * NOT from worldLandmarks. Everywhere else world space is the right choice,
+ * because angles there are undistorted. Here it is the wrong one: forward
+ * lean lives in the z axis, and z is the component the model guesses hardest
+ * - on the test footage a single ankle's z swung from 1.163 to 0.056 between
+ * frames. x and y are seen, not inferred, and for a side-on camera forward
+ * lean shows up as horizontal displacement in the image, which x measures
+ * directly.
+ *
+ * Scaling to pixels first matters for the same reason angles always need it:
+ * x is a fraction of the width and y a fraction of the height, so on a
+ * 478x850 clip an unscaled angle is wrong by a factor of nearly two.
+ */
+export function trunkLeanDegrees(
+  shoulder: { x: number; y: number },
+  hip: { x: number; y: number },
+  frameWidth: number,
+  frameHeight: number,
+): number {
+  if (frameWidth <= 0 || frameHeight <= 0) return Number.NaN
+
+  const horizontal = Math.abs(shoulder.x - hip.x) * frameWidth
+  const vertical = Math.abs(shoulder.y - hip.y) * frameHeight
+
+  if (horizontal === 0 && vertical === 0) return Number.NaN
+
+  return (Math.atan2(horizontal, vertical) * 180) / Math.PI
+}

@@ -10,6 +10,7 @@ function wave(reps: number, seconds = 12, step = 0.1): FrameSample[] {
       t: Number(t.toFixed(2)),
       hipY: 0.35 + (0.25 * (1 - Math.cos(phase))) / 2,
       kneeAngle: 170,
+      trunkLean: 12,
       confidence: 0.95,
     })
   }
@@ -60,6 +61,7 @@ describe('buildChart', () => {
       t: i * 0.1,
       hipY: 0.3 + (i / 39) * 0.3,
       kneeAngle: 175,
+      trunkLean: 12,
       confidence: 0.9,
     }))
 
@@ -86,6 +88,7 @@ describe('buildChart', () => {
       t: i * 0.1,
       hipY: 0.4,
       kneeAngle: 175,
+      trunkLean: 12,
       confidence: 0.9,
     }))
 

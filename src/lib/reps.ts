@@ -18,6 +18,23 @@ const MIN_PROMINENCE_FRACTION = 0.4
 /** Two bottoms closer together than this are one repetition wobbling. */
 const MIN_SECONDS_BETWEEN_REPS = 0.8
 
+/**
+ * How much the hip may dip again before a turning point counts as the top of
+ * a repetition, as a share of that repetition's own depth. Smoothing removes
+ * most of the wobble; this absorbs the rest.
+ */
+const TOP_TOLERANCE_FRACTION = 0.05
+
+/**
+ * Samples without the hip getting any higher before we call it the top.
+ *
+ * At ten samples a second this is half a second of no rise. Without it, a
+ * stretch of standing perfectly still never ends the walk - the hip is
+ * neither rising nor dipping, so nothing says stop, and the repetition grows
+ * to swallow the whole clip.
+ */
+const TOP_PATIENCE = 5
+
 /** How far either side a sample must be the lowest point to be a candidate. */
 const PEAK_WINDOW = 2
 
@@ -41,6 +58,11 @@ export type Rep = {
   travel: number
   /** Knee angle in degrees at the bottom. Smaller means deeper. */
   kneeAngle: number
+  /** Trunk lean in degrees at the bottom. 0 is upright. */
+  trunkLean: number
+  /** Seconds spent going down, and seconds spent coming back up. */
+  descentSeconds: number
+  ascentSeconds: number
   /** Mean confidence across the repetition. */
   confidence: number
 }
@@ -48,8 +70,12 @@ export type Rep = {
 type Candidate = {
   at: number
   prominence: number
+  /** Highest hip either side: where the dip is measured from. */
   left: number
   right: number
+  /** Where the movement actually starts and finishes. */
+  startAt: number
+  endAt: number
 }
 
 /**
@@ -94,17 +120,20 @@ export function findReps(samples: FrameSample[]): Rep[] {
   }
 
   return bottoms.map((bottom, n) => {
-    const within = samples.slice(bottom.left, bottom.right + 1)
+    const within = samples.slice(bottom.startAt, bottom.endAt + 1)
     const meanConfidence =
       within.reduce((sum, s) => sum + s.confidence, 0) / Math.max(1, within.length)
 
     return {
       index: n + 1,
-      startT: times[bottom.left],
+      startT: times[bottom.startAt],
       bottomT: times[bottom.at],
-      endT: times[bottom.right],
+      endT: times[bottom.endAt],
       travel: bottom.prominence,
       kneeAngle: samples[bottom.at].kneeAngle,
+      trunkLean: samples[bottom.at].trunkLean,
+      descentSeconds: times[bottom.at] - times[bottom.startAt],
+      ascentSeconds: times[bottom.endAt] - times[bottom.at],
       confidence: meanConfidence,
     }
   })
@@ -162,10 +191,47 @@ function describe(hip: number[], at: number): Candidate {
     }
   }
 
+  const prominence = hip[at] - Math.max(leftTop, rightTop)
+  const tolerance = prominence * TOP_TOLERANCE_FRACTION
+
   return {
     at,
-    prominence: hip[at] - Math.max(leftTop, rightTop),
+    prominence,
     left,
     right,
+    startAt: turningPoint(hip, at, -1, tolerance),
+    endAt: turningPoint(hip, at, 1, tolerance),
   }
+}
+
+/**
+ * The top of the repetition: the first point, walking away from the bottom,
+ * where the hip stops rising.
+ *
+ * Not "the highest hip anywhere before the next rep" - that is a different
+ * question with a much worse answer. On the test clip it put rep 1's start at
+ * the beginning of the video, because nothing before it was lower, and
+ * reported a four second descent that was mostly someone standing still
+ * getting ready.
+ */
+function turningPoint(hip: number[], at: number, step: -1 | 1, tolerance: number): number {
+  let best = at
+  let sinceRise = 0
+
+  for (let i = at + step; i >= 0 && i < hip.length; i += step) {
+    // Dipping again by more than the wobble: the rep ended at `best`.
+    if (hip[i] > hip[best] + tolerance) break
+
+    if (hip[i] < hip[best]) {
+      best = i
+      sinceRise = 0
+      continue
+    }
+
+    // Standing still is also the top, and it is the common case: most people
+    // pause between reps rather than turning around instantly.
+    if (++sinceRise >= TOP_PATIENCE) break
+  }
+
+  return best
 }

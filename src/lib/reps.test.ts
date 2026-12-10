@@ -30,6 +30,7 @@ function wave({
       t: Number(t.toFixed(2)),
       hipY: base + (depth * (1 - Math.cos(phase))) / 2,
       kneeAngle: 170,
+      trunkLean: 12,
       confidence: 0.95,
     })
   }
@@ -40,7 +41,7 @@ function wave({
 function flat(seconds = 12, step = 0.1): FrameSample[] {
   const samples: FrameSample[] = []
   for (let t = 0; t < seconds; t += step) {
-    samples.push({ t: Number(t.toFixed(2)), hipY: 0.4, kneeAngle: 175, confidence: 0.95 })
+    samples.push({ t: Number(t.toFixed(2)), hipY: 0.4, kneeAngle: 175, trunkLean: 12, confidence: 0.95 })
   }
   return samples
 }
@@ -147,9 +148,44 @@ describe('findReps with a drifting camera', () => {
     // Four seconds of standing, but much lower in frame than at the start.
     const last = samples[samples.length - 1].t
     for (let t = last + 0.1; t < last + 4; t += 0.1) {
-      samples.push({ t: Number(t.toFixed(2)), hipY: 0.52, kneeAngle: 172, confidence: 0.95 })
+      samples.push({ t: Number(t.toFixed(2)), hipY: 0.52, kneeAngle: 172, trunkLean: 12, confidence: 0.95 })
     }
 
     expect(findReps(samples)).toHaveLength(2)
+  })
+})
+
+describe('rep boundaries', () => {
+  it('does not count the standing about before the first rep', () => {
+    // Six seconds of standing still, then one squat. The descent is the
+    // squat, not the six seconds of waiting.
+    const samples: FrameSample[] = []
+    for (let t = 0; t < 6; t += 0.1) {
+      samples.push({ t: Number(t.toFixed(2)), hipY: 0.35, kneeAngle: 175, trunkLean: 8, confidence: 0.95 })
+    }
+    for (let t = 6; t < 10; t += 0.1) {
+      const phase = ((t - 6) / 4) * 2 * Math.PI
+      samples.push({
+        t: Number(t.toFixed(2)),
+        hipY: 0.35 + (0.25 * (1 - Math.cos(phase))) / 2,
+        kneeAngle: 120,
+        trunkLean: 20,
+        confidence: 0.95,
+      })
+    }
+
+    const [rep] = findReps(samples)
+
+    expect(rep).toBeDefined()
+    expect(rep.descentSeconds).toBeLessThan(2.5)
+    expect(rep.startT).toBeGreaterThan(5.5)
+  })
+
+  it('keeps the descent and the ascent roughly even on an even rep', () => {
+    const [rep] = findReps(wave({ reps: 1, seconds: 8 }))
+
+    const ratio = rep.descentSeconds / rep.ascentSeconds
+    expect(ratio).toBeGreaterThan(0.6)
+    expect(ratio).toBeLessThan(1.6)
   })
 })

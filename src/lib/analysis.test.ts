@@ -28,7 +28,7 @@ function set({
 
   // A second of standing still, so the first rep has a top to start from.
   for (; t < 1; t += step) {
-    samples.push({ t: Number(t.toFixed(2)), hipY: base, kneeAngle: 175, confidence })
+    samples.push({ t: Number(t.toFixed(2)), hipY: base, kneeAngle: 175, trunkLean: 8, confidence })
   }
 
   depths.forEach((depth, i) => {
@@ -41,6 +41,7 @@ function set({
         t: Number(t.toFixed(2)),
         hipY: base + (depth * (1 - Math.cos(phase))) / 2,
         kneeAngle: 175 - (90 * (1 - Math.cos(phase))) / 2,
+        trunkLean: 12,
         confidence,
       })
     }
@@ -49,7 +50,7 @@ function set({
   for (const _ of [0, 1]) {
     void _
     for (let k = 0; k < 20; k++, t += step) {
-      samples.push({ t: Number(t.toFixed(2)), hipY: base, kneeAngle: 175, confidence })
+      samples.push({ t: Number(t.toFixed(2)), hipY: base, kneeAngle: 175, trunkLean: 8, confidence })
     }
   }
 
@@ -120,7 +121,7 @@ describe('analyseSet', () => {
   it('tells you when it found no repetitions at all', () => {
     const standing: FrameSample[] = []
     for (let t = 0; t < 8; t += 0.05) {
-      standing.push({ t: Number(t.toFixed(2)), hipY: 0.35, kneeAngle: 175, confidence: 0.95 })
+      standing.push({ t: Number(t.toFixed(2)), hipY: 0.35, kneeAngle: 175, trunkLean: 12, confidence: 0.95 })
     }
 
     const result = analyseSet(standing)

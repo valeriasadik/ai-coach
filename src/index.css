@@ -596,3 +596,21 @@ body {
     padding: calc(var(--step) * 1.5);
   }
 }
+
+/*
+  Seven columns do not fit on a phone. Rather than shrink the type until the
+  numbers are unreadable, the secondary ones are dropped: depth, speed and
+  knee angle are what the set is judged on, lean and tempo are supporting
+  detail. The verdict goes first, since the colours already say it.
+*/
+@media (max-width: 720px) {
+  .reps .col-verdict {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .reps .col-extra {
+    display: none;
+  }
+}
