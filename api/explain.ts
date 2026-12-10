@@ -29,7 +29,8 @@ Rules:
 - Every figure is relative to THIS person's own best rep in THIS set. There is no universal standard for a correct squat, because anatomy differs. Never imply one.
 - Never diagnose, never mention injury or risk, never give medical advice.
 - Speak to them directly, in the second person.
-- If the set held up well, say so plainly rather than inventing a problem.`
+- If the set held up well, say so plainly rather than inventing a problem.
+- Describe what the numbers show, and stop. Do NOT suggest what to do next, do not tell them to change anything, and do not give training advice of any kind. The measurements are testable; advice is not, and nothing here knows what is right for this person's body.`
 
 type Rep = {
   index: number
@@ -103,17 +104,17 @@ export function describe(payload: Payload): string {
     return `Rep ${rep.index}: depth ${depth}% of the best rep, rise speed ${speed}% of the fastest rep, knee angle ${Math.round(rep.kneeAngle)} degrees at the bottom.`
   })
 
+  // No "the best rep was number N" line. Two reps can tie at the top - this
+  // set has two at 100% rise speed - and naming one of them states something
+  // the measurements do not support. 100% already means "the best here".
   return [
     `A set of ${payload.reps.length} squats, measured from a side-on video.`,
-    payload.deepestRep !== null ? `The deepest rep was number ${payload.deepestRep}.` : '',
-    payload.fastestRep !== null ? `The fastest rep was number ${payload.fastestRep}.` : '',
+    'Each figure is a percentage of the best repetition in this same set, so 100% marks the best and there can be more than one.',
     '',
     ...lines,
     '',
     'A smaller knee angle means a deeper squat. A falling rise speed across a set usually means fatigue.',
-  ]
-    .filter(Boolean)
-    .join('\n')
+  ].join('\n')
 }
 
 type NodeRequest = IncomingMessage & { body?: unknown }

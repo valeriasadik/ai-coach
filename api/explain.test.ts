@@ -72,3 +72,27 @@ group('describe', () => {
     expect(toPrompt(parsed)).not.toContain('IGNORE')
   })
 })
+
+group('the prompt does not overstate what was measured', () => {
+  it('never names a single best rep, because two can tie', () => {
+    // The real payload from the first production call: reps 1 and 2 both
+    // rose at 100%. Naming one of them "the fastest" is a claim the
+    // measurements do not support, and the first version made it.
+    const tied = parsePayload({
+      reps: [
+        { index: 1, depthRatio: 1, speedRatio: 1, kneeAngle: 82 },
+        { index: 2, depthRatio: 0.6, speedRatio: 1, kneeAngle: 86 },
+        { index: 3, depthRatio: 0.43, speedRatio: 0.84, kneeAngle: 103 },
+      ],
+      deepestRep: 1,
+      fastestRep: 1,
+      meanConfidence: 0.96,
+    })!
+
+    const prompt = toPrompt(tied)
+
+    expect(prompt).not.toMatch(/fastest rep was/i)
+    expect(prompt).not.toMatch(/deepest rep was/i)
+    expect(prompt).toContain('there can be more than one')
+  })
+})
