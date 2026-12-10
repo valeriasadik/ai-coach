@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "postinstall": "node scripts/copy-wasm.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "typecheck": "tsc -b",
+    "check": "tsc -b && oxlint && vitest run"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.2.3",

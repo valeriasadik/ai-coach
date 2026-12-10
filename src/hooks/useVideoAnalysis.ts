@@ -4,6 +4,7 @@ import { angle } from '../lib/geometry'
 import { nearSide } from '../lib/landmarks'
 import { isReadyToAnalyse, seekTo } from '../lib/video'
 import type { MonotonicClock } from '../lib/monotonic-clock'
+import { analyseSet, type SetAnalysis } from '../lib/analysis'
 import type { FrameSample } from '../types'
 
 /** Seconds between samples. 0.1 gives roughly ten samples per second of video. */
@@ -27,6 +28,7 @@ export type VideoAnalysis = {
   /** 0 to 1 while running, null when idle. */
   progress: number | null
   samples: FrameSample[] | null
+  analysis: SetAnalysis | null
   error: string | null
   isRunning: boolean
 }
@@ -45,10 +47,12 @@ export function useVideoAnalysis({
 }: Options): VideoAnalysis {
   const [progress, setProgress] = useState<number | null>(null)
   const [samples, setSamples] = useState<FrameSample[] | null>(null)
+  const [analysis, setAnalysis] = useState<SetAnalysis | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const reset = useCallback(() => {
     setSamples(null)
+    setAnalysis(null)
     setError(null)
     setProgress(null)
   }, [])
@@ -72,6 +76,7 @@ export function useVideoAnalysis({
     const collected: FrameSample[] = []
 
     setSamples(null)
+    setAnalysis(null)
     setError(null)
     setProgress(0)
 
@@ -101,6 +106,7 @@ export function useVideoAnalysis({
       }
 
       setSamples(collected)
+      setAnalysis(analyseSet(collected))
     } catch (err) {
       // Without this the rejection is unhandled, the loop dies silently and
       // progress stays stuck - the button looks frozen for the rest of the
@@ -111,5 +117,5 @@ export function useVideoAnalysis({
     }
   }, [videoRef, landmarkerRef, clock, prepare, progress])
 
-  return { analyse, reset, progress, samples, error, isRunning: progress !== null }
+  return { analyse, reset, progress, samples, analysis, error, isRunning: progress !== null }
 }

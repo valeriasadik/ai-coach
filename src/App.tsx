@@ -93,7 +93,7 @@ export default function App() {
           modelReady={modelReady}
           videoReady={videoReady}
           progress={analysis.progress}
-          samples={analysis.samples}
+          analysis={analysis.analysis}
           error={analysis.error}
         />
       )}
