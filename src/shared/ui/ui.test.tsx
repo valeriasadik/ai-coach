@@ -10,6 +10,7 @@ import { Field } from './Field'
 import { Meter } from './Meter'
 import { Notice } from './Notice'
 import { Segmented } from './Segmented'
+import { Select } from './Select'
 
 describe('Button', () => {
   it('is a plain button by default, so it never submits a form by accident', () => {
@@ -53,6 +54,34 @@ describe('Field', () => {
     const input = screen.getByLabelText('Weight')
     expect(input).toHaveAttribute('aria-invalid', 'true')
     expect(input).toHaveAccessibleDescription('Enter your weight.')
+  })
+})
+
+describe('Field hint', () => {
+  it('describes the input with its hint and its error', () => {
+    render(<Field label="Neck" hint="Below the Adam's apple" error="Too short." />)
+    expect(screen.getByLabelText('Neck')).toHaveAccessibleDescription(
+      "Below the Adam's apple Too short.",
+    )
+  })
+})
+
+describe('Select', () => {
+  it('is labelled and reports the chosen value', async () => {
+    const onChange = vi.fn()
+    render(
+      <Select
+        label="Measurement"
+        value="hip"
+        onChange={onChange}
+        options={[
+          { value: 'hip', label: 'Hip' },
+          { value: 'neck', label: 'Neck' },
+        ]}
+      />,
+    )
+    await userEvent.selectOptions(screen.getByLabelText('Measurement'), 'Neck')
+    expect(onChange).toHaveBeenCalledWith('neck')
   })
 })
 

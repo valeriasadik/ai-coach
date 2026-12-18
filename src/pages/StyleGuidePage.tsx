@@ -8,6 +8,7 @@ import { Meter } from '../shared/ui/Meter'
 import { Notice } from '../shared/ui/Notice'
 import { Panel, SectionTitle } from '../shared/ui/Panel'
 import { Segmented } from '../shared/ui/Segmented'
+import { Select } from '../shared/ui/Select'
 import { Tag } from '../shared/ui/Tag'
 
 /**
@@ -35,6 +36,7 @@ const DEMO_ROWS: DemoRow[] = [
 export default function StyleGuidePage() {
   const [range, setRange] = useState<'4' | '12' | 'all'>('4')
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [part, setPart] = useState<'waist' | 'hip'>('waist')
 
   return (
     <main className="mx-auto flex max-w-measure flex-col gap-8 px-6 pt-10 pb-20">
@@ -109,6 +111,16 @@ export default function StyleGuidePage() {
             error="Enter a weight between 20 and 400 kg."
           />
           <Field label="Disabled" disabled defaultValue="Not editable" />
+          <Field label="Upper waist (cm)" hint="3 cm above the navel" numeric defaultValue="80.5" />
+          <Select
+            label="Select"
+            value={part}
+            onChange={setPart}
+            options={[
+              { value: 'waist', label: 'Upper waist' },
+              { value: 'hip', label: 'Hip' },
+            ]}
+          />
         </div>
       </Section>
 
