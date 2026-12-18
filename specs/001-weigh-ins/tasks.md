@@ -24,7 +24,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first: `79,5` becomes `79.5` (criterion 9); empty or non-numeric gives `null`; 19.9 and 400.1 are rejected, 20 and 400 are accepted (criterion 7); more than 2 decimals is rejected; a future date is rejected (criterion 10); `findPlausibilityWarning` warns above 2 kg from the nearest logged day, ties go to the earlier day, the entry being replaced is ignored, no warning with no entries (criterion 8).
   - Done when: tests pass.
 
-- [ ] **T04 Week summaries**
+- [x] **T04 Week summaries** (done 2026-12-18)
   - File: `domain/summary.ts`.
   - Tests first, one per criterion: 1 (average of 3 days), 2 (single day, not divided by 7), 3 (change of -0.6, use `toBeCloseTo`), 4 (fewer than 3 days gives `null`), 5 (empty previous week gives `null`, older data ignored). Also: weeks without data are included, newest first, `isPartial` only for the current week, no entries gives an empty list.
   - Done when: tests pass.
