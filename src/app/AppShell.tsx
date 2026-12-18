@@ -5,6 +5,7 @@ import { useStorageStatus } from './repository-context'
 
 const NAV_ITEMS: readonly NavItem[] = [
   { to: '/weigh-ins', label: 'Weigh-ins' },
+  { to: '/measurements', label: 'Measures' },
   { to: '/coach', label: 'Coach' },
 ]
 
