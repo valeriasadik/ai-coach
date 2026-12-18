@@ -32,7 +32,22 @@
   --shadow-hard: var(--hard-offset) var(--hard-offset) 0 var(--color-ink);
   --shadow-pressed: 2px 2px 0 var(--color-ink);
 
+  /* Type scale beyond Tailwind's xs/sm/base, named by role. */
+  --text-tag: 11px;
+  --text-section: 13px;
+  --text-button: 15px;
+  --text-readout: 28px;
+  --text-title: 30px;
+  --text-hero: clamp(44px, 11vw, 76px);
+
+  --tracking-tag: 0.04em;
+  --tracking-label: 0.06em;
+  --tracking-button: 0.02em;
+  --tracking-hero: -0.03em;
+
   --container-measure: 760px;
+  --container-note: 34ch;
+  --container-copy: 44ch;
 
   /* Bottom navigation height, used to keep content clear of it on phones. */
   --spacing-nav: 4.5rem;

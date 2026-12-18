@@ -46,7 +46,7 @@ Criteria numbers refer to section 7 of the spec.
   - Compare the coach screen before and after (idle, video loaded, analysed set). Fix regressions in `index.css` only.
   - Done when: the coach looks unchanged and the tokens are usable from a test component.
 
-- [ ] **T08 UI primitives**
+- [x] **T08 UI primitives** (done 2026-12-18; extra type, tracking and width tokens added to the theme instead of arbitrary values; ConfirmDialog is a portal-based alertdialog with focus kept inside)
   - Files in `shared/ui`: Button, Panel, Tag, Notice, Field, Segmented, DataTable, Meter, EmptyBlock, ConfirmDialog. Nav comes with the shell in T09.
   - Variants as props, classes joined with `clsx`, no raw colours.
   - Tests first (behaviour, not pixels): Button variants, disabled and click; Field shows its label and error; Segmented selection and keyboard change; ConfirmDialog opens, confirms, cancels and returns focus.
