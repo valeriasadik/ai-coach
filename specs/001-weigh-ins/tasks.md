@@ -19,7 +19,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first: `todayIso` uses the local date; `weekStartOf` returns Monday; a Sunday belongs to the week that started the previous Monday (criterion 13); a week that crosses a DST change still has 7 days.
   - Done when: tests pass.
 
-- [ ] **T03 Weight input parsing and validation**
+- [x] **T03 Weight input parsing and validation** (done 2026-12-18; added `isIsoDate` and `countDecimals`; jump compared in whole hundredths to avoid float errors such as 32.02 - 30.02 > 2)
   - Files: `domain/weight-input.ts`, `validation.ts`.
   - Tests first: `79,5` becomes `79.5` (criterion 9); empty or non-numeric gives `null`; 19.9 and 400.1 are rejected, 20 and 400 are accepted (criterion 7); more than 2 decimals is rejected; a future date is rejected (criterion 10); `findPlausibilityWarning` warns above 2 kg from the nearest logged day, ties go to the earlier day, the entry being replaced is ignored, no warning with no entries (criterion 8).
   - Done when: tests pass.

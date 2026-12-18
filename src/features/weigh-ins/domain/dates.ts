@@ -1,8 +1,9 @@
-import { addDays, format, parseISO, startOfWeek } from 'date-fns'
+import { addDays, format, isValid, parseISO, startOfWeek } from 'date-fns'
 import { DAYS_PER_WEEK } from './constants'
 import type { IsoDate } from './types'
 
 const ISO_DATE_FORMAT = 'yyyy-MM-dd'
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 /** Weeks start on Monday (ISO 8601), as decided in the spec. */
 const MONDAY = 1
@@ -41,4 +42,16 @@ export function weekDays(weekStart: IsoDate): IsoDate[] {
   return Array.from({ length: DAYS_PER_WEEK }, (_, offset) =>
     format(addDays(monday, offset), ISO_DATE_FORMAT),
   )
+}
+
+/**
+ * True for a real calendar date written `YYYY-MM-DD`.
+ *
+ * The round trip through `format` rejects dates that do not exist, such as
+ * 2026-02-29, which some parsers would quietly roll over to 1 March.
+ */
+export function isIsoDate(value: string): value is IsoDate {
+  if (!ISO_DATE_PATTERN.test(value)) return false
+  const parsed = toLocalDate(value)
+  return isValid(parsed) && format(parsed, ISO_DATE_FORMAT) === value
 }
