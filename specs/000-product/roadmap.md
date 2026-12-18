@@ -23,11 +23,19 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 - Learning checklist (Angular to React): no `useEffect` for derived data, immutable updates, repositories provided through Context, no premature `useMemo`.
 
 ## Next session (from 2026-12-19)
-1. **Walk through the code together** before changing anything: one feature end to end (weigh-ins), then the coach.
-2. **New visual direction.** The neobrutalist style does not feel calm enough for body and health data. Research references (Strong, Hevy, MacroFactor, Fitbod, Apple Fitness, Whoop, Oura, Ladder), agree criteria (calm, readable one-handed, data is never a judgement, works for portfolio), compare 2-3 directions on the weigh-ins screen with demo data, then update `design-system.md` and the tokens.
-3. **Import my real data** from the trainer's spreadsheets (weights and measurements) into the app. Needs its own spec. Real data stays out of git.
-4. **Use it on my phone.** Needs a deployment (Vercel preview) or the dev server on the local network. Note: data lives in each browser's localStorage, so data imported on the laptop does not appear on the phone. Decide: import on the phone, add export/import of a backup file, or bring M4 (backend) forward.
-5. Probably missing for daily phone use: installable PWA, backup/export, and a quicker way to log today's weight.
+Decision (2026-12-18): **bring the backend (M4) forward**, so the same data is on the laptop and the phone.
+
+1. **Walk through the code together** before changing anything: weigh-ins end to end, then the coach.
+2. **Backend spec (004).** Decide first:
+   - Supabase (Postgres + auth + hosting, fastest) or FastAPI + Postgres (more portfolio value, more to run).
+   - Where it is hosted: EU region, because this is health data.
+   - Sign-in even with one user: without it anyone with the URL could read the data.
+   - Same `DatedRecordRepository` contract: only new implementations change, the screens do not.
+   - What happens to data already in localStorage (one-time upload).
+3. **Import my real data** from the trainer's spreadsheets straight into the backend. Own spec. Real data never in git.
+4. **Use it on my phone**: deploy (Vercel), sign in, check the screens on a real device.
+5. **New visual direction**, calmer than neobrutalism: references (Strong, Hevy, MacroFactor, Fitbod, Apple Fitness, Whoop, Oura, Ladder), criteria, 2-3 directions on the weigh-ins screen, then update `design-system.md` and the tokens.
+6. Later for daily phone use: installable PWA and a quicker way to log today's weight.
 
 ## Done outside the milestones
 - Spec 003 (2026-12-18): coach code moved into `src/features/coach`, same layers as the other features. Still to do: restyle the coach with the design system and Tailwind.
@@ -45,7 +53,7 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 - Add if needed: IndexedDB (Dexie) when history outgrows localStorage.
 - Set up: GitHub Actions running `npm run check`.
 
-## M4: Backend, auth, data protection
+## M4: Backend, auth, data protection (brought forward, next after M1)
 - Choose backend: Supabase (fast, auth + Postgres + storage) vs FastAPI (more portfolio value, I know it). Decide here, not before.
 - Swap repository implementations; the UI should not change.
 - Before any other user: minimum age 18, exclusions (pregnancy, breastfeeding, eating disorders) or referral, non-medical disclaimer, GDPR consent, deletion, security review.
