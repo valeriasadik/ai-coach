@@ -1,6 +1,6 @@
 # 001 Weigh-ins
 
-Status: approved. Milestone: M1. Parent: `../000-product/spec.md`.
+Status: implemented (2026-12-18). Milestone: M1. Parent: `../000-product/spec.md`.
 
 ## 1. Goal
 Let me log my body weight every day, see it grouped by week, and get a weekly average

@@ -84,7 +84,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first: with no entries the empty state is shown and there is no chart line (11); the data passed to the chart contains daily points and weekly averages placed mid-week; the range selector filters to 4 weeks, 12 weeks or all.
   - Done when: tests pass and the chart matches the coach's chart look in the browser.
 
-- [ ] **T15 Acceptance pass**
+- [x] **T15 Acceptance pass** (done 2026-12-18; criteria 6-12 walked through in headless Chrome on the production build at 390 px; 1-5 and 13 covered by unit tests)
   - Manual walk-through of all 13 criteria in the browser on a phone-sized viewport, including a reload for criterion 12.
   - Compare every screen with `design-system.md` and the style guide page; fix deviations.
   - Run `npm run check` and `npm run build`.

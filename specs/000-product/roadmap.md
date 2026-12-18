@@ -14,7 +14,8 @@ Product context: `spec.md`. Each feature gets its own `specs/<NNN-feature>/`.
 - CLAUDE.md and product spec.
 
 ## M1: Local tracking
-Specs: 001 weigh-ins, 002 body measurements.
+Specs: 001 weigh-ins (implemented 2026-12-18), 002 body measurements.
+- Follow-up: the main bundle is ~520 kB (~160 kB gzip). Check what is in it before adding more screens.
 - App shell, routing, repository interfaces with localStorage implementation.
 - Weekly average ignores days without data. Measurements are optional per field. Implausible jumps warn, never block.
 - Set up: Prettier, RTL, Zod schemas as the source of types.
