@@ -1,0 +1,56 @@
+# Roadmap
+
+Living document. Update it when a milestone closes or a decision is made.
+Product context: `spec.md`. Each feature gets its own `specs/<NNN-feature>/`.
+
+## Confirmed stack decisions
+- Already in the repo: React 19, TypeScript strict, Vite, oxlint, vitest.
+- Added from M1: React Router, React Hook Form + Zod, Recharts, date-fns, Prettier, React Testing Library + user-event, Tailwind CSS v4 (+ clsx).
+- Design: `design-system.md` is the visual source of truth (neobrutalist identity from the coach, light only, bottom tab nav on mobile). Dark theme is a later, separate task.
+- Data state: TanStack Query on top of repository interfaces. UI state: `useState`, `useReducer`, Context. No Redux or Zustand unless a spec proves the need.
+- Each addition is recorded in the `plan.md` of the feature that first needs it.
+
+## M0: Foundations (done)
+- CLAUDE.md and product spec.
+
+## M1: Local tracking
+Specs: 001 weigh-ins, 002 body measurements.
+- App shell, routing, repository interfaces with localStorage implementation.
+- Weekly average ignores days without data. Measurements are optional per field. Implausible jumps warn, never block.
+- Set up: Prettier, RTL, Zod schemas as the source of types.
+- Learning checklist (Angular to React): no `useEffect` for derived data, immutable updates, repositories provided through Context, no premature `useMemo`.
+
+## M2: Onboarding and target engine
+- Inputs: weight, height, goal, liked foods, 3 usual menus, average weekly steps.
+- Deterministic engine: kcal, macros (training and rest day), daily steps target, safe limits.
+- Decide: which energy-expenditure formula to use, safe kcal floor, goal types.
+
+## M3: Menus, routine and biweekly review
+- Menus approach A: fixed library (my 1900 kcal menus), match to target, adjust quantities by rules, filter by liked-food tags.
+- Menu generator behind a `MealPlanGenerator` interface so approach B plugs in later.
+- Fixed Fullbody routine with weekly progression, deload and exercise videos. Reviewed about every 3 months. No automatic adaptation.
+- Biweekly review: adjusts menu, kcal and steps from weekly weight averages plus biweekly measurements. Thresholds and step sizes in their own spec.
+- Add if needed: IndexedDB (Dexie) when history outgrows localStorage.
+- Set up: GitHub Actions running `npm run check`.
+
+## M4: Backend, auth, data protection
+- Choose backend: Supabase (fast, auth + Postgres + storage) vs FastAPI (more portfolio value, I know it). Decide here, not before.
+- Swap repository implementations; the UI should not change.
+- Before any other user: minimum age 18, exclusions (pregnancy, breastfeeding, eating disorders) or referral, non-medical disclaimer, GDPR consent, deletion, security review.
+- Add: Playwright e2e, MSW for API mocks.
+- Add: PWA (installable, offline) if not done earlier; consider doing it right after M1 since I use the app at the gym on my phone.
+
+## M5: Coach evolution and sharing
+- Link a pose analysis to a workout exercise and show evolution over time.
+- Storing videos or photos needs its own spec: consent, encryption, deletion, cost.
+- Sharing to social networks: decide what is shared (clip, metrics card) and privacy defaults.
+- Menus approach B: LLM proposes combinations from a validated food catalog; code computes macros and rejects off-target plans.
+- Biweekly questionnaire: stays local; only a minimal consented summary may reach an LLM.
+
+## Parked ideas and open questions
+- Parse menu text into foods and quantities (structured food catalog).
+- Exercise catalog source beyond my current routine.
+- Visual direction and branding; public demo with invented data.
+- Extend the coach beyond squats.
+- Public repo hygiene: no trainer content, real seed data outside git.
+- When M4 starts: before or after the first public demo.
