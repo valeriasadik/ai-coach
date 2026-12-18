@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
-import { todayIso } from '../domain/dates'
-import type { IsoDate } from '../domain/types'
+import { todayIso, type IsoDate } from './iso-date'
 
 /**
  * Today's date, refreshed whenever the app comes back to the foreground.

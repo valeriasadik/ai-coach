@@ -1,8 +1,8 @@
 import { Area, ComposedChart, Line, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 import { chartTheme } from '../../../styles/chart-theme'
 import { dateForChartDay, type ChartPoint } from '../domain/chart-data'
-import { formatShortDate } from '../domain/format'
-import type { IsoDate } from '../domain/types'
+import { formatShortDate } from '../../../shared/dates/format'
+import type { IsoDate } from '../../../shared/dates/iso-date'
 
 const CHART_HEIGHT_PX = 260
 /** Space above and below the data, in kg, so points never sit on the frame. */

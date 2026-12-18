@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatChange, formatDate, formatKg, formatShortDate, formatWeekRange } from './format'
+import { formatChange, formatKg, formatWeekRange } from './format'
 
 describe('formatKg', () => {
   it('shows one decimal and the unit', () => {
@@ -26,16 +26,7 @@ describe('formatChange', () => {
   })
 })
 
-describe('dates', () => {
-  it('formats a full date as 18 Dec 2026', () => {
-    expect(formatDate('2026-12-18')).toBe('18 Dec 2026')
-    expect(formatDate('2026-09-03')).toBe('3 Sep 2026')
-  })
-
-  it('formats a short day label', () => {
-    expect(formatShortDate('2026-12-18')).toBe('Fri 18 Dec')
-  })
-
+describe('formatWeekRange', () => {
   it('formats a week range within one month, across months and across years', () => {
     expect(formatWeekRange('2026-12-14')).toBe('14–20 Dec 2026')
     expect(formatWeekRange('2026-11-30')).toBe('30 Nov – 6 Dec 2026')

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRepositories } from '../../../app/repository-context'
-import type { IsoDate, WeighIn } from '../domain/types'
+import type { IsoDate } from '../../../shared/dates/iso-date'
+import type { WeighIn } from '../domain/types'
 
 export const WEIGH_INS_QUERY_KEY = ['weigh-ins'] as const
 

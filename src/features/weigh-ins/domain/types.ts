@@ -1,11 +1,4 @@
-/**
- * A calendar date in the user's own time zone, written `YYYY-MM-DD`.
- *
- * A plain string on purpose: a weigh-in belongs to a day, not to an instant,
- * and a `Date` would carry a time and a time zone that can move it to the day
- * before or after.
- */
-export type IsoDate = string
+import type { IsoDate } from '../../../shared/dates/iso-date'
 
 export type WeighIn = {
   date: IsoDate

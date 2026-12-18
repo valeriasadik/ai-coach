@@ -1,20 +1,20 @@
 /**
  * Digits, optionally followed by one separator and more digits. Nothing else:
- * no sign, no exponent, no unit. A weight field that silently accepted
- * `1e2` or `79kg` would store something the user never meant.
+ * no sign, no exponent, no unit. A field that silently accepted `1e2` or
+ * `79kg` would store something the user never meant.
  */
-const WEIGHT_PATTERN = /^\d+(?:[.,]\d+)?$/
+const DECIMAL_PATTERN = /^\d+(?:[.,]\d+)?$/
 
 /**
- * Turn what the user typed into kilograms.
+ * Turn what the user typed into a number.
  *
  * Both `79.5` and `79,5` are accepted: Spanish keyboards and phones put a
  * comma on the decimal key. Returns `null` for anything that is not a plain
- * number; range and precision are checked by the schema, not here.
+ * positive number; range and precision are checked by each feature's schema.
  */
-export function parseWeightInput(raw: string): number | null {
+export function parseDecimalInput(raw: string): number | null {
   const trimmed = raw.trim()
-  if (!WEIGHT_PATTERN.test(trimmed)) return null
+  if (!DECIMAL_PATTERN.test(trimmed)) return null
   return Number(trimmed.replace(',', '.'))
 }
 

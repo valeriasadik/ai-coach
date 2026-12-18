@@ -1,9 +1,9 @@
 import { differenceInCalendarDays, parseISO } from 'date-fns'
 import { z } from 'zod'
 import { MAX_DAILY_JUMP_KG, MAX_WEIGHT_DECIMALS, MAX_WEIGHT_KG, MIN_WEIGHT_KG } from './constants'
-import { isIsoDate } from './dates'
-import type { IsoDate, WeighIn } from './types'
-import { countDecimals, parseWeightInput } from './weight-input'
+import { isIsoDate, type IsoDate } from '../../../shared/dates/iso-date'
+import { countDecimals, parseDecimalInput } from '../../../shared/numbers/decimal-input'
+import type { WeighIn } from './types'
 
 const RANGE_MESSAGE = `Enter a weight between ${MIN_WEIGHT_KG} and ${MAX_WEIGHT_KG} kg.`
 
@@ -23,7 +23,7 @@ export function createWeighInSchema(today: IsoDate) {
     .string()
     .trim()
     .min(1, { error: 'Enter your weight.', abort: true })
-    .refine((value) => parseWeightInput(value) !== null, {
+    .refine((value) => parseDecimalInput(value) !== null, {
       error: 'Enter a number, for example 79.5.',
       abort: true,
     })
@@ -31,7 +31,7 @@ export function createWeighInSchema(today: IsoDate) {
       error: `Use at most ${MAX_WEIGHT_DECIMALS} decimals.`,
       abort: true,
     })
-    .transform((value) => parseWeightInput(value) as number)
+    .transform((value) => parseDecimalInput(value) as number)
     .pipe(
       z
         .number()

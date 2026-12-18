@@ -1,7 +1,8 @@
 import { addWeeks, format, parseISO } from 'date-fns'
 import { MIN_DAYS_FOR_TREND } from './constants'
 import { weekStartOf } from './dates'
-import type { IsoDate, WeekSummary, WeighIn } from './types'
+import type { IsoDate } from '../../../shared/dates/iso-date'
+import type { WeekSummary, WeighIn } from './types'
 
 /**
  * Group weigh-ins into calendar weeks, newest first.

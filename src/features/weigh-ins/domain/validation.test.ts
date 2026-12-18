@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import { isIsoDate } from './dates'
 import { createWeighInSchema, findPlausibilityWarning } from './validation'
 import type { WeighIn } from './types'
 
@@ -51,16 +50,6 @@ describe('createWeighInSchema', () => {
   it('rejects dates that do not exist', () => {
     expect(errorsOf({ date: '2026-02-30', weight: '79' })).toEqual(['Enter a valid date.'])
     expect(errorsOf({ date: '', weight: '79' })).toEqual(['Enter a valid date.'])
-  })
-})
-
-describe('isIsoDate', () => {
-  it.each(['2026-12-18', '2024-02-29'])('accepts %s', (date) => {
-    expect(isIsoDate(date)).toBe(true)
-  })
-
-  it.each(['2026-02-29', '2026-13-01', '2026-12-1', '18/12/2026', ''])('rejects %j', (date) => {
-    expect(isIsoDate(date)).toBe(false)
   })
 })
 

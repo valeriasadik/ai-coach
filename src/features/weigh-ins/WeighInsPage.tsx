@@ -6,10 +6,11 @@ import { Panel } from '../../shared/ui/Panel'
 import { WeekCard } from './components/WeekCard'
 import { WeightChartPanel } from './components/WeightChartPanel'
 import { WeighInForm } from './components/WeighInForm'
-import { formatDate, formatKg } from './domain/format'
+import { formatDate } from '../../shared/dates/format'
+import { useToday } from '../../shared/dates/useToday'
+import { formatKg } from './domain/format'
 import { summarizeWeeks } from './domain/summary'
 import type { WeighIn } from './domain/types'
-import { useToday } from './hooks/useToday'
 import { useRemoveWeighIn, useWeighInsQuery } from './hooks/useWeighIns'
 
 export function WeighInsPage() {

@@ -2,7 +2,7 @@
 
 Spec: `spec.md`. Plan: `plan.md`. One commit per task; `npm run check` green before each.
 
-- [ ] **T01 Extract shared dates, numbers and dated-record storage** (refactor, no behaviour change; all 001 tests pass)
+- [x] **T01 Extract shared dates, numbers and dated-record storage** (done 2026-12-18; 001 behaviour unchanged, its tests moved with the code) (refactor, no behaviour change; all 001 tests pass)
 - [ ] **T02 Measurement types, validation and jump detection** (criteria 5–8, 10)
 - [ ] **T03 Progress and schedule** (criteria 1–4, 11, series for the chart)
 - [ ] **T04 Repositories, providers and hooks** (criteria 9 at data level, 12)

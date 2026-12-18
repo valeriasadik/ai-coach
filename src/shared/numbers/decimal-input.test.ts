@@ -1,18 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { countDecimals, parseWeightInput } from './weight-input'
+import { countDecimals, parseDecimalInput } from './decimal-input'
 
-describe('parseWeightInput', () => {
+describe('parseDecimalInput', () => {
   it('reads a dot as the decimal separator', () => {
-    expect(parseWeightInput('79.5')).toBe(79.5)
+    expect(parseDecimalInput('79.5')).toBe(79.5)
   })
 
   it('reads a comma as the decimal separator (criterion 9)', () => {
-    expect(parseWeightInput('79,5')).toBe(79.5)
+    expect(parseDecimalInput('79,5')).toBe(79.5)
   })
 
   it('accepts whole numbers and surrounding spaces', () => {
-    expect(parseWeightInput('80')).toBe(80)
-    expect(parseWeightInput('  79.75 ')).toBe(79.75)
+    expect(parseDecimalInput('80')).toBe(80)
+    expect(parseDecimalInput('  79.75 ')).toBe(79.75)
   })
 
   it.each([
@@ -29,7 +29,7 @@ describe('parseWeightInput', () => {
     '79.5.0',
     'Infinity',
   ])('returns null for %j', (raw) => {
-    expect(parseWeightInput(raw)).toBeNull()
+    expect(parseDecimalInput(raw)).toBeNull()
   })
 })
 

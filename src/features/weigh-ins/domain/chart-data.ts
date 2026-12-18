@@ -1,5 +1,6 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from 'date-fns'
-import type { IsoDate, WeekSummary } from './types'
+import type { IsoDate } from '../../../shared/dates/iso-date'
+import type { WeekSummary } from './types'
 
 export type ChartRange = '4w' | '12w' | 'all'
 

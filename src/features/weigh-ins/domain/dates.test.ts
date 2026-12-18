@@ -1,20 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { todayIso, weekDays, weekStartOf } from './dates'
+import { weekDays, weekStartOf } from './dates'
 
 // These tests run in Europe/Madrid (set in vitest.config.ts), so the
 // daylight-saving cases below are real changes, not hypothetical ones.
-
-describe('todayIso', () => {
-  it('returns the local calendar date', () => {
-    expect(todayIso(new Date(2026, 11, 18, 9, 0))).toBe('2026-12-18')
-  })
-
-  it('stays on the local day just after midnight, when UTC is still on the day before', () => {
-    const halfPastMidnight = new Date(2026, 11, 19, 0, 30)
-    expect(halfPastMidnight.toISOString().slice(0, 10)).toBe('2026-12-18')
-    expect(todayIso(halfPastMidnight)).toBe('2026-12-19')
-  })
-})
 
 describe('weekStartOf', () => {
   it('returns the same date for a Monday', () => {

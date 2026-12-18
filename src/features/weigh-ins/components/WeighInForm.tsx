@@ -5,8 +5,10 @@ import { Button } from '../../../shared/ui/Button'
 import { ConfirmDialog } from '../../../shared/ui/ConfirmDialog'
 import { Field } from '../../../shared/ui/Field'
 import { Notice } from '../../../shared/ui/Notice'
-import { formatDate, formatKg } from '../domain/format'
-import type { IsoDate, WeighIn } from '../domain/types'
+import { formatDate } from '../../../shared/dates/format'
+import type { IsoDate } from '../../../shared/dates/iso-date'
+import { formatKg } from '../domain/format'
+import type { WeighIn } from '../domain/types'
 import {
   createWeighInSchema,
   findPlausibilityWarning,
