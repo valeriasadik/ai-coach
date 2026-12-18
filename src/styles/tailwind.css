@@ -40,6 +40,8 @@
   --text-title: 30px;
   --text-hero: clamp(44px, 11vw, 76px);
 
+  --leading-hero: 0.92;
+
   --tracking-tag: 0.04em;
   --tracking-label: 0.06em;
   --tracking-button: 0.02em;

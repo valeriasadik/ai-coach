@@ -18,7 +18,11 @@ export function Segmented<Value extends string>({
   onChange,
 }: SegmentedProps<Value>) {
   return (
-    <div role="group" aria-label={label} className="inline-flex border-3 border-ink shadow-pressed">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex w-fit self-start border-3 border-ink shadow-pressed"
+    >
       {options.map((option, index) => {
         const selected = option.value === value
         return (

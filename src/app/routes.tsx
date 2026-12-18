@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import { WeighInsPage } from '../features/weigh-ins/WeighInsPage'
 import { AppShell } from './AppShell'
 import { CoachRoute } from './CoachRoute'
+import { StyleGuideRoute } from './StyleGuideRoute'
 
 export const routes: RouteObject[] = [
   {
@@ -11,6 +12,8 @@ export const routes: RouteObject[] = [
       { index: true, element: <Navigate to="/weigh-ins" replace /> },
       { path: 'weigh-ins', element: <WeighInsPage /> },
       { path: 'coach', element: <CoachRoute /> },
+      // Development only: the condition is replaced at build time, so the page is not in the production bundle.
+      ...(import.meta.env.DEV ? [{ path: 'styleguide', element: <StyleGuideRoute /> }] : []),
       { path: '*', element: <Navigate to="/weigh-ins" replace /> },
     ],
   },

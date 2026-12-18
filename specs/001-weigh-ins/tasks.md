@@ -57,7 +57,7 @@ Criteria numbers refer to section 7 of the spec.
   - Routes `/` (redirect), `/weigh-ins`, `/coach`; bottom tab bar on mobile and top bar from 640px; QueryClient and RepositoryProvider; banner when storage is unavailable.
   - Done when: the coach screen works exactly as before at `/coach`, `/weigh-ins` renders a placeholder, and a test renders the shell with an in-memory repository.
 
-- [ ] **T10 Living style guide**
+- [x] **T10 Living style guide** (done 2026-12-18; checked by screenshot at 390 and 1200 px; the lazy import is marked pure so the page is not in the production build)
   - File: `pages/StyleGuidePage.tsx`, route `/styleguide` only when `import.meta.env.DEV`.
   - Renders the colour swatches, type scale, shadows and every primitive in every variant and state (disabled, pressed, error, empty).
   - Check it against `design-system.md` and fix the primitives, not the guide.
