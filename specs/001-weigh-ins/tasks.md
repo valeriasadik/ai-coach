@@ -63,7 +63,7 @@ Criteria numbers refer to section 7 of the spec.
   - Check it against `design-system.md` and fix the primitives, not the guide.
   - Done when: the page is complete and is not included in the production build.
 
-- [ ] **T11 Query hooks**
+- [x] **T11 Query hooks** (done 2026-12-18)
   - File: `hooks/useWeighIns.ts`.
   - Tests first (jsdom, in-memory repository): the list loads, mutations update the cached list, errors surface.
   - Done when: tests pass.
