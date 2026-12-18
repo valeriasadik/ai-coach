@@ -75,9 +75,7 @@ function ratio(value: number, best: number): number {
 /** Turn a clip's samples into the set's repetitions, each compared to the best. */
 export function analyseSet(samples: FrameSample[]): SetAnalysis {
   const meanConfidence =
-    samples.length === 0
-      ? 0
-      : samples.reduce((sum, s) => sum + s.confidence, 0) / samples.length
+    samples.length === 0 ? 0 : samples.reduce((sum, s) => sum + s.confidence, 0) / samples.length
 
   const trustworthy = meanConfidence >= TRUSTWORTHY_CONFIDENCE
 

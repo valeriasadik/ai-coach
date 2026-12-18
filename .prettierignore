@@ -1,0 +1,8 @@
+node_modules
+dist
+public/wasm
+public/dev
+package-lock.json
+# Specs are prose; their tables are laid out by hand.
+specs
+*.md

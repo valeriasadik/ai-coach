@@ -40,8 +40,7 @@ export function RepTable({ analysis }: Props) {
   return (
     <section className="reps">
       <h2 className="reps-title">
-        {analysis.reps.length} {analysis.reps.length === 1 ? 'rep' : 'reps'}, each against your
-        best
+        {analysis.reps.length} {analysis.reps.length === 1 ? 'rep' : 'reps'}, each against your best
       </h2>
 
       <table>
@@ -88,10 +87,10 @@ export function RepTable({ analysis }: Props) {
       </table>
 
       <p className="reps-note">
-        Depth and speed are shares of your own best rep in this set, so nothing here assumes what
-        a correct squat looks like for your body. Knee and lean are degrees: a smaller knee angle
-        is deeper, a larger lean is more folded forward. Down and up are how long each half of the
-        rep took.
+        Depth and speed are shares of your own best rep in this set, so nothing here assumes what a
+        correct squat looks like for your body. Knee and lean are degrees: a smaller knee angle is
+        deeper, a larger lean is more folded forward. Down and up are how long each half of the rep
+        took.
       </p>
     </section>
   )

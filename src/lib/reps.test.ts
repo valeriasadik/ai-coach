@@ -41,7 +41,13 @@ function wave({
 function flat(seconds = 12, step = 0.1): FrameSample[] {
   const samples: FrameSample[] = []
   for (let t = 0; t < seconds; t += step) {
-    samples.push({ t: Number(t.toFixed(2)), hipY: 0.4, kneeAngle: 175, trunkLean: 12, confidence: 0.95 })
+    samples.push({
+      t: Number(t.toFixed(2)),
+      hipY: 0.4,
+      kneeAngle: 175,
+      trunkLean: 12,
+      confidence: 0.95,
+    })
   }
   return samples
 }
@@ -148,7 +154,13 @@ describe('findReps with a drifting camera', () => {
     // Four seconds of standing, but much lower in frame than at the start.
     const last = samples[samples.length - 1].t
     for (let t = last + 0.1; t < last + 4; t += 0.1) {
-      samples.push({ t: Number(t.toFixed(2)), hipY: 0.52, kneeAngle: 172, trunkLean: 12, confidence: 0.95 })
+      samples.push({
+        t: Number(t.toFixed(2)),
+        hipY: 0.52,
+        kneeAngle: 172,
+        trunkLean: 12,
+        confidence: 0.95,
+      })
     }
 
     expect(findReps(samples)).toHaveLength(2)
@@ -161,7 +173,13 @@ describe('rep boundaries', () => {
     // squat, not the six seconds of waiting.
     const samples: FrameSample[] = []
     for (let t = 0; t < 6; t += 0.1) {
-      samples.push({ t: Number(t.toFixed(2)), hipY: 0.35, kneeAngle: 175, trunkLean: 8, confidence: 0.95 })
+      samples.push({
+        t: Number(t.toFixed(2)),
+        hipY: 0.35,
+        kneeAngle: 175,
+        trunkLean: 8,
+        confidence: 0.95,
+      })
     }
     for (let t = 6; t < 10; t += 0.1) {
       const phase = ((t - 6) / 4) * 2 * Math.PI

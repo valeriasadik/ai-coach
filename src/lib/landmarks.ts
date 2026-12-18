@@ -43,11 +43,7 @@ function meanVisibility(points: NormalizedLandmark[], indices: number[]): number
  * *called* left. It cannot change which leg is nearest the lens.
  */
 export function nearSide(points: NormalizedLandmark[]): LegSide {
-  const left = meanVisibility(points, [
-    LANDMARK.LEFT_HIP,
-    LANDMARK.LEFT_KNEE,
-    LANDMARK.LEFT_ANKLE,
-  ])
+  const left = meanVisibility(points, [LANDMARK.LEFT_HIP, LANDMARK.LEFT_KNEE, LANDMARK.LEFT_ANKLE])
   const right = meanVisibility(points, [
     LANDMARK.RIGHT_HIP,
     LANDMARK.RIGHT_KNEE,

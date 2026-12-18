@@ -1,0 +1,5 @@
+# One line ending everywhere. Without this, Git on Windows can check files out
+# as CRLF and `npm run format:check` fails on a clean clone.
+* text=auto eol=lf
+*.wasm binary
+*.mp4 binary

@@ -32,13 +32,7 @@ export function SignalChart({ samples, reps }: Props) {
 
         {shape.bottoms.map((bottom) => (
           <g key={bottom.index}>
-            <line
-              className="chart-drop"
-              x1={bottom.x}
-              y1={bottom.y}
-              x2={bottom.x}
-              y2={baseline}
-            />
+            <line className="chart-drop" x1={bottom.x} y1={bottom.y} x2={bottom.x} y2={baseline} />
             <circle className="chart-dot" cx={bottom.x} cy={bottom.y} r={9} />
             <text className="chart-rep" x={bottom.x} y={height - 12} textAnchor="middle">
               {bottom.index}
@@ -46,13 +40,18 @@ export function SignalChart({ samples, reps }: Props) {
           </g>
         ))}
 
-        <line className="chart-axis" x1={padding.left} y1={baseline} x2={width - padding.right} y2={baseline} />
+        <line
+          className="chart-axis"
+          x1={padding.left}
+          y1={baseline}
+          x2={width - padding.right}
+          y2={baseline}
+        />
       </svg>
 
       <p className="chart-note">
-        Lower on the chart means lower in the frame. Each numbered mark is one rep at its
-        deepest point &mdash; {shape.duration.toFixed(1)} seconds of video, read{' '}
-        {samples.length} times.
+        Lower on the chart means lower in the frame. Each numbered mark is one rep at its deepest
+        point &mdash; {shape.duration.toFixed(1)} seconds of video, read {samples.length} times.
       </p>
     </figure>
   )

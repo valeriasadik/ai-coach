@@ -60,9 +60,7 @@ export function AnalysisPanel({
 
       {analysis && (
         <>
-          {samples && samples.length > 0 && (
-            <SignalChart samples={samples} reps={analysis.reps} />
-          )}
+          {samples && samples.length > 0 && <SignalChart samples={samples} reps={analysis.reps} />}
 
           <RepTable analysis={analysis} />
 
@@ -70,9 +68,7 @@ export function AnalysisPanel({
 
           {analysis.advice && <p className="advice">{analysis.advice}</p>}
 
-          <p className="footnote">
-            Seen with confidence {analysis.meanConfidence.toFixed(2)}.
-          </p>
+          <p className="footnote">Seen with confidence {analysis.meanConfidence.toFixed(2)}.</p>
         </>
       )}
     </>

@@ -219,7 +219,9 @@ body {
   border: var(--border);
   box-shadow: var(--shadow);
   cursor: pointer;
-  transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+  transition:
+    transform 60ms ease-out,
+    box-shadow 60ms ease-out;
 }
 
 /* The button physically moves under the press. Motion that answers an action. */

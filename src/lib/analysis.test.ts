@@ -50,7 +50,13 @@ function set({
   for (const _ of [0, 1]) {
     void _
     for (let k = 0; k < 20; k++, t += step) {
-      samples.push({ t: Number(t.toFixed(2)), hipY: base, kneeAngle: 175, trunkLean: 8, confidence })
+      samples.push({
+        t: Number(t.toFixed(2)),
+        hipY: base,
+        kneeAngle: 175,
+        trunkLean: 8,
+        confidence,
+      })
     }
   }
 
@@ -121,7 +127,13 @@ describe('analyseSet', () => {
   it('tells you when it found no repetitions at all', () => {
     const standing: FrameSample[] = []
     for (let t = 0; t < 8; t += 0.05) {
-      standing.push({ t: Number(t.toFixed(2)), hipY: 0.35, kneeAngle: 175, trunkLean: 12, confidence: 0.95 })
+      standing.push({
+        t: Number(t.toFixed(2)),
+        hipY: 0.35,
+        kneeAngle: 175,
+        trunkLean: 12,
+        confidence: 0.95,
+      })
     }
 
     const result = analyseSet(standing)
