@@ -22,6 +22,13 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 - Set up: Prettier, RTL, Zod schemas as the source of types.
 - Learning checklist (Angular to React): no `useEffect` for derived data, immutable updates, repositories provided through Context, no premature `useMemo`.
 
+## Next session (from 2026-12-19)
+1. **Walk through the code together** before changing anything: one feature end to end (weigh-ins), then the coach.
+2. **New visual direction.** The neobrutalist style does not feel calm enough for body and health data. Research references (Strong, Hevy, MacroFactor, Fitbod, Apple Fitness, Whoop, Oura, Ladder), agree criteria (calm, readable one-handed, data is never a judgement, works for portfolio), compare 2-3 directions on the weigh-ins screen with demo data, then update `design-system.md` and the tokens.
+3. **Import my real data** from the trainer's spreadsheets (weights and measurements) into the app. Needs its own spec. Real data stays out of git.
+4. **Use it on my phone.** Needs a deployment (Vercel preview) or the dev server on the local network. Note: data lives in each browser's localStorage, so data imported on the laptop does not appear on the phone. Decide: import on the phone, add export/import of a backup file, or bring M4 (backend) forward.
+5. Probably missing for daily phone use: installable PWA, backup/export, and a quicker way to log today's weight.
+
 ## Done outside the milestones
 - Spec 003 (2026-12-18): coach code moved into `src/features/coach`, same layers as the other features. Still to do: restyle the coach with the design system and Tailwind.
 
