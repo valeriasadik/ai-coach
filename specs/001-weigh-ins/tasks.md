@@ -73,7 +73,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first (RTL + user-event): add an entry; blocked saves show clear messages for 7 and 10; comma input works (9); an existing date asks to replace and keeps one entry (6); a jump above 2 kg shows the warning and still allows saving (8); both reasons appear in a single confirmation; edit mode calls `update`.
   - Done when: tests pass.
 
-- [ ] **T13 Weekly history**
+- [x] **T13 Weekly history** (done 2026-12-18; in the current week days after today are not listed)
   - File: `components/WeekCard.tsx`, wired in `WeighInsPage.tsx`, built from Panel, Tag and DataTable.
   - Tests first: weeks are listed newest first; days logged out of 7; average and change, or "not enough data"; "so far" for the partial week; "No entries" for empty weeks; gaps visible; editing opens the form with the entry; delete asks for confirmation and removes it.
   - Done when: tests pass.
