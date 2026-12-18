@@ -55,7 +55,7 @@ export function DataTable<Row>({
               <td
                 key={column.key}
                 className={clsx(
-                  'border-b border-bone py-2 pr-3 text-sm',
+                  'border-b border-bone py-2 pr-3 text-sm whitespace-nowrap',
                   column.numeric && 'font-num text-base font-semibold',
                   column.hideOnNarrow && 'hidden sm:table-cell',
                 )}

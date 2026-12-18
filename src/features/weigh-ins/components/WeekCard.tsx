@@ -108,7 +108,7 @@ function RowActions({
 }) {
   const day = formatShortDate(entry.date)
   return (
-    <div className="flex justify-end gap-2">
+    <div className="flex justify-end gap-1.5">
       <Button compact aria-label={`Edit ${day}`} onClick={() => onEdit(entry)}>
         Edit
       </Button>

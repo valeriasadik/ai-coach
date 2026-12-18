@@ -4,6 +4,7 @@ import { EmptyBlock } from '../../shared/ui/EmptyBlock'
 import { Notice } from '../../shared/ui/Notice'
 import { Panel } from '../../shared/ui/Panel'
 import { WeekCard } from './components/WeekCard'
+import { WeightChartPanel } from './components/WeightChartPanel'
 import { WeighInForm } from './components/WeighInForm'
 import { formatDate, formatKg } from './domain/format'
 import { summarizeWeeks } from './domain/summary'
@@ -59,6 +60,8 @@ export function WeighInsPage() {
           Log your weight above. Once a day, ideally at the same time, is enough.
         </EmptyBlock>
       )}
+
+      {entries.length > 0 && <WeightChartPanel weeks={weeks} />}
 
       {weeks.length > 0 && (
         <section aria-label="History" className="flex flex-col gap-6">

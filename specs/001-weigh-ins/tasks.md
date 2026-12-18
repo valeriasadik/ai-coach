@@ -78,7 +78,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first: weeks are listed newest first; days logged out of 7; average and change, or "not enough data"; "so far" for the partial week; "No entries" for empty weeks; gaps visible; editing opens the form with the entry; delete asks for confirmation and removes it.
   - Done when: tests pass.
 
-- [ ] **T14 Chart, range selector and empty state**
+- [x] **T14 Chart, range selector and empty state** (done 2026-12-18; brand colours reach Recharts as CSS variables from src/styles/chart-theme.ts; table cells no longer wrap on phones)
   - Files: `components/WeightChart.tsx` (lazy), `RangeSelector.tsx` (uses Segmented), `EmptyState.tsx` (uses EmptyBlock).
   - Style Recharts as in section 4 of the design system.
   - Tests first: with no entries the empty state is shown and there is no chart line (11); the data passed to the chart contains daily points and weekly averages placed mid-week; the range selector filters to 4 weeks, 12 weeks or all.
