@@ -33,3 +33,6 @@ public/dev/
 .env
 .env.*
 !.env.example
+
+# Real seed data (personal, and some of it belongs to my trainer). The public repo ships demo data only.
+data/private/

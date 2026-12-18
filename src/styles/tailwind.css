@@ -1,0 +1,6 @@
+/*
+  Tailwind entry point. The design tokens (@theme) arrive in task T07; until
+  then this file only exists so tooling that needs a stylesheet (the Prettier
+  class-sorting plugin) has one to point at. It is not imported by the app yet.
+*/
+@import 'tailwindcss';
