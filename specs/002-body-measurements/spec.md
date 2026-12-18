@@ -1,6 +1,6 @@
 # 002 Body measurements
 
-Status: approved (2026-12-18, approved in chat to proceed with the defaults below). Milestone: M1.
+Status: implemented (2026-12-18). Written and implemented on request with the defaults in section 9; review them. Milestone: M1.
 Parent: `../000-product/spec.md`.
 
 ## 1. Goal

@@ -14,8 +14,9 @@ Product context: `spec.md`. Each feature gets its own `specs/<NNN-feature>/`.
 - CLAUDE.md and product spec.
 
 ## M1: Local tracking
-Specs: 001 weigh-ins (implemented 2026-12-18), 002 body measurements.
-- Follow-up: the main bundle is ~520 kB (~160 kB gzip). Check what is in it before adding more screens.
+Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 is complete.
+- Follow-up: the main bundle is ~525 kB (~162 kB gzip) and Vite warns about it. Check what is in it before adding more screens. Recharts (~380 kB) is already split out and lazy, but its chunk is named after chart-theme; give it a clear name.
+- Follow-up: importing my history from the trainer's spreadsheets (own spec).
 - App shell, routing, repository interfaces with localStorage implementation.
 - Weekly average ignores days without data. Measurements are optional per field. Implausible jumps warn, never block.
 - Set up: Prettier, RTL, Zod schemas as the source of types.
