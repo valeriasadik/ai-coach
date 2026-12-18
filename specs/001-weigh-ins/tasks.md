@@ -52,7 +52,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first (behaviour, not pixels): Button variants, disabled and click; Field shows its label and error; Segmented selection and keyboard change; ConfirmDialog opens, confirms, cancels and returns focus.
   - Done when: tests pass and every component matches its spec in `design-system.md`.
 
-- [ ] **T09 App shell, providers and routing**
+- [x] **T09 App shell, providers and routing** (done 2026-12-18; coach loaded lazily in its own chunk; unknown paths redirect to weigh-ins; viewport-fit=cover for the safe area)
   - Files: `app/*`, `shared/ui/Nav.tsx`, `src/main.tsx`, `src/pages/CoachPage.tsx` (moved from `src/App.tsx`, no logic change), `vercel.json`.
   - Routes `/` (redirect), `/weigh-ins`, `/coach`; bottom tab bar on mobile and top bar from 640px; QueryClient and RepositoryProvider; banner when storage is unavailable.
   - Done when: the coach screen works exactly as before at `/coach`, `/weigh-ins` renders a placeholder, and a test renders the shell with an in-memory repository.
