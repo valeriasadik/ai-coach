@@ -39,7 +39,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first (jsdom): save then list is sorted ascending; save on an existing date replaces it (criterion 6, data level); `update` changes the date atomically; `remove`; a new repository instance over the same storage sees the data (criterion 12); invalid stored JSON is copied to the `.corrupt` key and the list starts empty; unavailable storage does not throw.
   - Done when: tests pass and both implementations satisfy the same shared contract test.
 
-- [ ] **T07 Design tokens and base styles**
+- [x] **T07 Design tokens and base styles** (done 2026-12-18; coach screen compared by screenshot at 390 and 1200 px: no visible change)
   - Files: `src/styles/tailwind.css`, imports in `src/main.tsx` (Tailwind first, `index.css` after).
   - Build the `@theme` block from `design-system.md`: colours, fonts, `shadow-hard` and `shadow-pressed` (4px version below 560px), `border-3`, `max-w-measure`; reset the default colour, radius and shadow namespaces; base layer for body, focus ring and reduced motion.
   - Verify the resets work as expected in the installed Tailwind version (for example `rounded-md` and `bg-blue-500` generate nothing).

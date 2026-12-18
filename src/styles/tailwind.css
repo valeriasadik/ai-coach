@@ -1,6 +1,74 @@
 /*
-  Tailwind entry point. The design tokens (@theme) arrive in task T07; until
-  then this file only exists so tooling that needs a stylesheet (the Prettier
-  class-sorting plugin) has one to point at. It is not imported by the app yet.
+  Design tokens for the whole app. Intent and rules: specs/000-product/design-system.md.
+
+  The default palette, radii, shadows and fonts are removed so only brand
+  tokens exist: `bg-blue-500` or `rounded-md` generate nothing, which makes an
+  off-brand colour or a soft corner impossible to add by accident.
 */
 @import 'tailwindcss';
+
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --color-bone: #f2f0e8;
+  --color-paper: #fffdf5;
+  --color-ink: #000000;
+  --color-ink-soft: #4a4a44;
+  --color-yellow: #ffd600;
+  --color-blue: #2b4bf2;
+  --color-red: #ff3b30;
+  /* Utilities like `bg-transparent` and `text-current` stay available. */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-display: 'Archivo Black', system-ui, sans-serif;
+  --font-ui: 'Archivo', system-ui, sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* The offset shrinks on narrow screens; see --hard-offset below. */
+  --shadow-hard: var(--hard-offset) var(--hard-offset) 0 var(--color-ink);
+  --shadow-pressed: 2px 2px 0 var(--color-ink);
+
+  --container-measure: 760px;
+
+  /* Bottom navigation height, used to keep content clear of it on phones. */
+  --spacing-nav: 4.5rem;
+}
+
+@layer base {
+  :root {
+    --hard-offset: 4px;
+  }
+
+  @media (width >= 560px) {
+    :root {
+      --hard-offset: 6px;
+    }
+  }
+
+  body {
+    background-color: var(--color-bone);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :where(button, input, select, a, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
