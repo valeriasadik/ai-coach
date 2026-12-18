@@ -68,7 +68,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first (jsdom, in-memory repository): the list loads, mutations update the cached list, errors surface.
   - Done when: tests pass.
 
-- [ ] **T12 Weigh-in form**
+- [x] **T12 Weigh-in form** (done 2026-12-18; a storage error keeps the typed values and shows a notice)
   - File: `components/WeighInForm.tsx`, using Field, Button, Notice and ConfirmDialog.
   - Tests first (RTL + user-event): add an entry; blocked saves show clear messages for 7 and 10; comma input works (9); an existing date asks to replace and keeps one entry (6); a jump above 2 kg shows the warning and still allows saving (8); both reasons appear in a single confirmation; edit mode calls `update`.
   - Done when: tests pass.
