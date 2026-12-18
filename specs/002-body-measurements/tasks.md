@@ -5,7 +5,7 @@ Spec: `spec.md`. Plan: `plan.md`. One commit per task; `npm run check` green bef
 - [x] **T01 Extract shared dates, numbers and dated-record storage** (done 2026-12-18; 001 behaviour unchanged, its tests moved with the code) (refactor, no behaviour change; all 001 tests pass)
 - [x] **T02 Measurement types, validation and jump detection** (done 2026-12-18) (criteria 5–8, 10)
 - [x] **T03 Progress and schedule** (done 2026-12-18) (criteria 1–4, 11, series for the chart)
-- [ ] **T04 Repositories, providers and hooks** (criteria 9 at data level, 12)
+- [x] **T04 Repositories, providers and hooks** (done 2026-12-18; both repositories share the browser storage and the corrupt-data notice) (criteria 9 at data level, 12)
 - [ ] **T05 Select primitive and measurement form** (criteria 5–10 in the UI; Select added to the style guide)
 - [ ] **T06 Page with progress, history and next session; route and nav** (criteria 1–4, 11 in the UI; edit and delete)
 - [ ] **T07 Trend chart** (criterion 13)

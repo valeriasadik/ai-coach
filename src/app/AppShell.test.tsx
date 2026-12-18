@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { InMemoryMeasurementRepository } from '../features/measurements/data/in-memory-measurement-repository'
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it } from 'vitest'
@@ -38,7 +39,13 @@ describe('app shell', () => {
     const router = createMemoryRouter([{ path: '/', element: <AppShell /> }])
     render(
       <RepositoryContext.Provider
-        value={{ repositories: { weighIns: new InMemoryWeighInRepository() }, storage }}
+        value={{
+          repositories: {
+            weighIns: new InMemoryWeighInRepository(),
+            measurements: new InMemoryMeasurementRepository(),
+          },
+          storage,
+        }}
       >
         <RouterProvider router={router} />
       </RepositoryContext.Provider>,

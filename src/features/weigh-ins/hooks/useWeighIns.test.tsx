@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { InMemoryMeasurementRepository } from '../../measurements/data/in-memory-measurement-repository'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -10,7 +11,10 @@ import { useRemoveWeighIn, useSaveWeighIn, useUpdateWeighIn, useWeighInsQuery } 
 
 function setup(repository: WeighInRepository = new InMemoryWeighInRepository()) {
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <AppProviders repositories={{ weighIns: repository }} queryClient={createQueryClient()}>
+    <AppProviders
+      repositories={{ weighIns: repository, measurements: new InMemoryMeasurementRepository() }}
+      queryClient={createQueryClient()}
+    >
       {children}
     </AppProviders>
   )

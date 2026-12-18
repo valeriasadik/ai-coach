@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react'
+import type { MeasurementRepository } from '../features/measurements/data/measurement-repository'
 import type { WeighInRepository } from '../features/weigh-ins/data/weigh-in-repository'
 
 export type Repositories = {
   weighIns: WeighInRepository
+  measurements: MeasurementRepository
 }
 
 export type StorageStatus = {
