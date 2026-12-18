@@ -8,5 +8,5 @@ Spec: `spec.md`. Plan: `plan.md`. One commit per task; `npm run check` green bef
 - [x] **T04 Repositories, providers and hooks** (done 2026-12-18; both repositories share the browser storage and the corrupt-data notice) (criteria 9 at data level, 12)
 - [x] **T05 Select primitive and measurement form** (done 2026-12-18; Field gained an optional hint) (criteria 5–10 in the UI; Select added to the style guide)
 - [x] **T06 Page with progress, history and next session; route and nav** (done 2026-12-18; nav tab labelled Measures to fit three tabs on a phone; on phones the progress table hides vs start and the date) (criteria 1–4, 11 in the UI; edit and delete)
-- [ ] **T07 Trend chart** (criterion 13)
+- [x] **T07 Trend chart** (done 2026-12-18; x-axis ticks on the session dates) (criterion 13)
 - [ ] **T08 Acceptance pass** (browser walk-through at 390 px, `npm run check`, `npm run build`, update roadmap and spec status)

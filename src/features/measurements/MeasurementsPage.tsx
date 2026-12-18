@@ -6,6 +6,7 @@ import { EmptyBlock } from '../../shared/ui/EmptyBlock'
 import { Notice } from '../../shared/ui/Notice'
 import { Panel } from '../../shared/ui/Panel'
 import { MeasurementForm } from './components/MeasurementForm'
+import { MeasurementTrendPanel } from './components/MeasurementTrendPanel'
 import { NextSession } from './components/NextSession'
 import { ProgressTable } from './components/ProgressTable'
 import { SessionHistory } from './components/SessionHistory'
@@ -54,6 +55,8 @@ export function MeasurementsPage() {
           <ProgressTable rows={summarizeProgress(sessions)} />
         </Panel>
       )}
+
+      {hasSessions && <MeasurementTrendPanel sessions={sessions} />}
 
       <Panel
         ref={formRef}
