@@ -22,6 +22,9 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 - Set up: Prettier, RTL, Zod schemas as the source of types.
 - Learning checklist (Angular to React): no `useEffect` for derived data, immutable updates, repositories provided through Context, no premature `useMemo`.
 
+## Done outside the milestones
+- Spec 003 (2026-12-18): coach code moved into `src/features/coach`, same layers as the other features. Still to do: restyle the coach with the design system and Tailwind.
+
 ## M2: Onboarding and target engine
 - Inputs: weight, height, goal, liked foods, 3 usual menus, average weekly steps.
 - Deterministic engine: kcal, macros (training and rest day), daily steps target, safe limits.

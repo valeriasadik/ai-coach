@@ -1,4 +1,4 @@
-import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
+import type { FramePoint } from './types'
 
 /**
  * The indices we care about in MediaPipe's 33-point pose model.
@@ -25,7 +25,7 @@ export type LegSide = {
   confidence: number
 }
 
-function meanVisibility(points: NormalizedLandmark[], indices: number[]): number {
+function meanVisibility(points: FramePoint[], indices: number[]): number {
   const total = indices.reduce((sum, i) => sum + points[i].visibility, 0)
   return total / indices.length
 }
@@ -42,7 +42,7 @@ function meanVisibility(points: NormalizedLandmark[], indices: number[]): number
  * (front-camera) video swaps left and right. Mirroring can change which leg is
  * *called* left. It cannot change which leg is nearest the lens.
  */
-export function nearSide(points: NormalizedLandmark[]): LegSide {
+export function nearSide(points: FramePoint[]): LegSide {
   const left = meanVisibility(points, [LANDMARK.LEFT_HIP, LANDMARK.LEFT_KNEE, LANDMARK.LEFT_ANKLE])
   const right = meanVisibility(points, [
     LANDMARK.RIGHT_HIP,

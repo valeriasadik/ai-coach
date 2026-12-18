@@ -1,4 +1,4 @@
-import type { Landmark } from '@mediapipe/tasks-vision'
+import type { Point3D } from './types'
 
 /**
  * The angle at point `b`, formed by the lines b->a and b->c, in degrees.
@@ -9,7 +9,7 @@ import type { Landmark } from '@mediapipe/tasks-vision'
  * angle comes out distorted. On a 478x850 clip the same knee read 89.2 degrees
  * from normalized coordinates and 61.9 degrees once scaled back to pixels.
  */
-export function angle(a: Landmark, b: Landmark, c: Landmark): number {
+export function angle(a: Point3D, b: Point3D, c: Point3D): number {
   const v1 = { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }
   const v2 = { x: c.x - b.x, y: c.y - b.y, z: c.z - b.z }
 

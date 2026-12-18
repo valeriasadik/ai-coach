@@ -1,4 +1,18 @@
 /**
+ * The shapes the coach's maths reads from a pose model.
+ *
+ * Declared here instead of importing MediaPipe's types, so the domain does not
+ * depend on the model that produces the points. MediaPipe's landmarks have
+ * these fields, so they can be passed in directly.
+ */
+
+/** A point in metric 3D space (MediaPipe `worldLandmarks`). */
+export type Point3D = { x: number; y: number; z: number }
+
+/** A point as a fraction of the frame, with how sure the model is that it saw it. */
+export type FramePoint = { x: number; y: number; visibility: number }
+
+/**
  * One analysed frame of video.
  *
  * An array of these is the whole product: rep detection, depth comparison and

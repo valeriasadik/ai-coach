@@ -1,6 +1,6 @@
-import { buildChart, CHART } from '../lib/chart'
-import type { RepResult } from '../lib/analysis'
-import type { FrameSample } from '../types'
+import { buildChart, CHART } from '../domain/chart'
+import type { RepResult } from '../domain/analysis'
+import type { FrameSample } from '../domain/types'
 
 type Props = {
   samples: FrameSample[]

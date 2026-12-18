@@ -26,8 +26,7 @@ Act as an expert React engineer applying SOLID principles and Clean Code.
 ## Stack (set, do not change without asking)
 React 19, TypeScript strict, Vite, oxlint, vitest. Vercel functions in `api/`.
 Styling: Tailwind CSS v4. Follow `specs/000-product/design-system.md`: tokens only, no raw colours, no `rounded-*`, shared primitives in `src/shared/ui`.
-Pure logic in `src/lib` with tests beside it; stateful logic in `src/hooks`; presentation in `src/components`.
-Target layout: `src/features/<feature>/{components,hooks,domain,data}`, shared code in `src/shared`.
+Layout: `src/features/<feature>/{domain,data,hooks,components}` plus the feature's page; shared code in `src/shared`; app wiring in `src/app`. The coach adds `media/` for `<video>` and `<canvas>` adapters. Tests sit beside the code they test.
 Dependency rule: UI → hooks → domain ← data. Domain never imports React, storage or MediaPipe.
 Persistence and plan generators sit behind interfaces (`Repository`, `MealPlanGenerator`) so implementations can be swapped.
 

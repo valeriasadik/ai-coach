@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { FilesetResolver, PoseLandmarker } from '@mediapipe/tasks-vision'
-import { createMonotonicClock, type MonotonicClock } from '../lib/monotonic-clock'
+import { createMonotonicClock, type MonotonicClock } from '../domain/monotonic-clock'
 
 const WASM_PATH = '/wasm'
 

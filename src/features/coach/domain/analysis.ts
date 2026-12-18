@@ -1,6 +1,6 @@
 import { findReps, type Rep } from './reps'
 import { derivative, smooth } from './signal'
-import type { FrameSample } from '../types'
+import type { FrameSample } from './types'
 
 /**
  * Below this mean confidence the joints were guessed rather than seen, and

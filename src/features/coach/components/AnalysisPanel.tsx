@@ -1,5 +1,5 @@
-import type { SetAnalysis } from '../lib/analysis'
-import type { FrameSample } from '../types'
+import type { SetAnalysis } from '../domain/analysis'
+import type { FrameSample } from '../domain/types'
 import { Explanation } from './Explanation'
 import { SignalChart } from './SignalChart'
 import { RepTable } from './RepTable'

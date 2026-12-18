@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 
 // The coach pulls in MediaPipe; nobody logging a weight should download it.
-const CoachPage = lazy(() => import('../pages/CoachPage'))
+const CoachPage = lazy(() => import('../features/coach/CoachPage'))
 
 export function CoachRoute() {
   return (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildChart, CHART } from './chart'
-import type { FrameSample } from '../types'
+import type { FrameSample } from './types'
 
 function wave(reps: number, seconds = 12, step = 0.1): FrameSample[] {
   const samples: FrameSample[] = []

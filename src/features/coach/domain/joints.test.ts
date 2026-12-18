@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { LANDMARK } from './landmarks'
-import { markedJoints } from './overlay'
+import { markedJoints } from './joints'
+import type { FramePoint } from './types'
 
-function pose(visibility: Partial<Record<number, number>>): NormalizedLandmark[] {
+function pose(visibility: Partial<Record<number, number>>): FramePoint[] {
   return Array.from({ length: 33 }, (_, i) => ({
     x: 0.5,
     y: 0.5,
     z: 0,
     visibility: visibility[i] ?? 0.5,
     presence: 1,
-  })) as NormalizedLandmark[]
+  })) as FramePoint[]
 }
 
 const RIGHT = [LANDMARK.RIGHT_HIP, LANDMARK.RIGHT_KNEE, LANDMARK.RIGHT_ANKLE]

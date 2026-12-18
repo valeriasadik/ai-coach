@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { Landmark } from '@mediapipe/tasks-vision'
+import type { Point3D } from './types'
 import { angle, trunkLeanDegrees } from './geometry'
 
 /** A landmark with only the fields the geometry actually reads. */
-function point(x: number, y: number, z = 0): Landmark {
-  return { x, y, z, visibility: 1, presence: 1 } as Landmark
+function point(x: number, y: number, z = 0): Point3D {
+  return { x, y, z, visibility: 1, presence: 1 } as Point3D
 }
 
 describe('angle', () => {

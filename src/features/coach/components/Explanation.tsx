@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { SetAnalysis } from '../lib/analysis'
-import { explainSet, explanationsLeft } from '../lib/explain'
+import type { SetAnalysis } from '../domain/analysis'
+import { explainSet, explanationsLeft } from '../data/explain-client'
 
 type Props = {
   analysis: SetAnalysis

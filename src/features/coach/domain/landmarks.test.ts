@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import type { NormalizedLandmark } from '@mediapipe/tasks-vision'
+import type { FramePoint } from './types'
 import { LANDMARK, nearSide } from './landmarks'
 
 /**
  * Builds the 33 points MediaPipe returns, with the visibility we want on the
  * leg joints and a default everywhere else.
  */
-function pose(visibility: Partial<Record<number, number>>): NormalizedLandmark[] {
+function pose(visibility: Partial<Record<number, number>>): FramePoint[] {
   return Array.from({ length: 33 }, (_, i) => ({
     x: 0,
     y: 0,
     z: 0,
     visibility: visibility[i] ?? 0.5,
     presence: 1,
-  })) as NormalizedLandmark[]
+  })) as FramePoint[]
 }
 
 const LEFT_LEG = [LANDMARK.LEFT_HIP, LANDMARK.LEFT_KNEE, LANDMARK.LEFT_ANKLE]

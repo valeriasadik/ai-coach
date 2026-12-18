@@ -1,5 +1,5 @@
 import { smooth } from './signal'
-import type { FrameSample } from '../types'
+import type { FrameSample } from './types'
 
 /**
  * A dip counts as a repetition when it stands out at least this much compared

@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
-import { angle, trunkLeanDegrees } from '../lib/geometry'
-import { LANDMARK, nearSide } from '../lib/landmarks'
-import { isReadyToAnalyse, seekTo } from '../lib/video'
-import type { MonotonicClock } from '../lib/monotonic-clock'
-import { analyseSet, type SetAnalysis } from '../lib/analysis'
-import type { FrameSample } from '../types'
+import { angle, trunkLeanDegrees } from '../domain/geometry'
+import { LANDMARK, nearSide } from '../domain/landmarks'
+import { isReadyToAnalyse, seekTo } from '../media/video'
+import type { MonotonicClock } from '../domain/monotonic-clock'
+import { analyseSet, type SetAnalysis } from '../domain/analysis'
+import type { FrameSample } from '../domain/types'
 
 /** Seconds between samples. 0.1 gives roughly ten samples per second of video. */
 const SAMPLE_STEP_SECONDS = 0.1

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { DrawingUtils, PoseLandmarker } from '@mediapipe/tasks-vision'
-import type { MonotonicClock } from '../lib/monotonic-clock'
-import { drawJointNumbers } from '../lib/overlay'
+import type { MonotonicClock } from '../domain/monotonic-clock'
+import { drawJointNumbers } from '../media/draw-joints'
 
 // Bones in white so they read over any gym floor; joints in the interface's
 // own yellow, so what is measured and the button that measures it are the

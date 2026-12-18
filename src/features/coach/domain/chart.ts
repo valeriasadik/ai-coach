@@ -1,5 +1,5 @@
 import { smooth } from './signal'
-import type { FrameSample } from '../types'
+import type { FrameSample } from './types'
 
 /** The drawing area, in SVG user units. CSS scales it to whatever fits. */
 export const CHART = {

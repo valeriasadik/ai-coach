@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { analyseSet } from './analysis'
-import type { FrameSample } from '../types'
+import type { FrameSample } from './types'
 
 /**
  * A set where each repetition can have its own depth and its own tempo.

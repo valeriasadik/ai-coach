@@ -1,9 +1,9 @@
 import { useCallback, useRef, useState } from 'react'
-import { AnalysisPanel } from '../components/AnalysisPanel'
-import { VideoStage } from '../components/VideoStage'
-import { usePoseLandmarker, type ModelState } from '../hooks/usePoseLandmarker'
-import { useSkeletonOverlay } from '../hooks/useSkeletonOverlay'
-import { useVideoAnalysis } from '../hooks/useVideoAnalysis'
+import { AnalysisPanel } from './components/AnalysisPanel'
+import { VideoStage } from './components/VideoStage'
+import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
+import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
+import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 
 /**
  * Nothing is said about the model until it is actually being fetched. Before

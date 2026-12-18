@@ -1,4 +1,4 @@
-import type { RepResult, SetAnalysis } from '../lib/analysis'
+import type { RepResult, SetAnalysis } from '../domain/analysis'
 
 /** Below this share of your best rep, the change is worth pointing at. */
 const NOTABLE_DROP = 0.9

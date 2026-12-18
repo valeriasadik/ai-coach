@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findReps } from './reps'
-import type { FrameSample } from '../types'
+import type { FrameSample } from './types'
 
 /**
  * A fake hip-height trace: `reps` smooth dips over `seconds`.

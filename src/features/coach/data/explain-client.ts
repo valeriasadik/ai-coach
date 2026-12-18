@@ -1,4 +1,4 @@
-import type { SetAnalysis } from './analysis'
+import type { SetAnalysis } from '../domain/analysis'
 
 /**
  * How many explanations one browser may ask for in a day.
