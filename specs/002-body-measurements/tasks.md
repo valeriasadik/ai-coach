@@ -1,0 +1,12 @@
+# 002 Body measurements: tasks
+
+Spec: `spec.md`. Plan: `plan.md`. One commit per task; `npm run check` green before each.
+
+- [ ] **T01 Extract shared dates, numbers and dated-record storage** (refactor, no behaviour change; all 001 tests pass)
+- [ ] **T02 Measurement types, validation and jump detection** (criteria 5–8, 10)
+- [ ] **T03 Progress and schedule** (criteria 1–4, 11, series for the chart)
+- [ ] **T04 Repositories, providers and hooks** (criteria 9 at data level, 12)
+- [ ] **T05 Select primitive and measurement form** (criteria 5–10 in the UI; Select added to the style guide)
+- [ ] **T06 Page with progress, history and next session; route and nav** (criteria 1–4, 11 in the UI; edit and delete)
+- [ ] **T07 Trend chart** (criterion 13)
+- [ ] **T08 Acceptance pass** (browser walk-through at 390 px, `npm run check`, `npm run build`, update roadmap and spec status)
