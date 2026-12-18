@@ -34,7 +34,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first: one decimal for averages, `+0.3 kg` and `-0.6 kg` with the sign, no sign when the rounded change is zero, date as `18 Dec 2026`.
   - Done when: tests pass.
 
-- [ ] **T06 Storage and repositories**
+- [x] **T06 Storage and repositories** (done 2026-12-18; storage tests use an in-memory KeyValueStorage instead of jsdom, only the browser probe runs under jsdom)
   - Files: `shared/storage/json-storage.ts`, `data/weigh-in-repository.ts`, `data/local-storage-weigh-in-repository.ts`, `data/in-memory-weigh-in-repository.ts`.
   - Tests first (jsdom): save then list is sorted ascending; save on an existing date replaces it (criterion 6, data level); `update` changes the date atomically; `remove`; a new repository instance over the same storage sees the data (criterion 12); invalid stored JSON is copied to the `.corrupt` key and the list starts empty; unavailable storage does not throw.
   - Done when: tests pass and both implementations satisfy the same shared contract test.
