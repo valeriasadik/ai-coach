@@ -29,7 +29,7 @@ Criteria numbers refer to section 7 of the spec.
   - Tests first, one per criterion: 1 (average of 3 days), 2 (single day, not divided by 7), 3 (change of -0.6, use `toBeCloseTo`), 4 (fewer than 3 days gives `null`), 5 (empty previous week gives `null`, older data ignored). Also: weeks without data are included, newest first, `isPartial` only for the current week, no entries gives an empty list.
   - Done when: tests pass.
 
-- [ ] **T05 Display formatting**
+- [x] **T05 Display formatting** (done 2026-12-18; added short date and week range formats)
   - File: `domain/format.ts`.
   - Tests first: one decimal for averages, `+0.3 kg` and `-0.6 kg` with the sign, no sign when the rounded change is zero, date as `18 Dec 2026`.
   - Done when: tests pass.
