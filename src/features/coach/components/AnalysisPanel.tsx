@@ -1,8 +1,14 @@
+import { Button } from '../../../shared/ui/Button'
+import { FocusStat } from '../../../shared/ui/FocusStat'
+import { Meter } from '../../../shared/ui/Meter'
+import { Notice } from '../../../shared/ui/Notice'
+import { Panel } from '../../../shared/ui/Panel'
 import type { SetAnalysis } from '../domain/analysis'
+import { percent } from '../domain/rep-summary'
 import type { FrameSample } from '../domain/types'
 import { Explanation } from './Explanation'
-import { SignalChart } from './SignalChart'
 import { RepTable } from './RepTable'
+import { SignalChart } from './SignalChart'
 
 type Props = {
   onAnalyse: () => void
@@ -33,44 +39,54 @@ export function AnalysisPanel({
   error,
 }: Props) {
   const busy = progress !== null
+  const lastRep = analysis?.reps.at(-1)
 
   return (
-    <>
-      <div className="controls">
-        <button
-          className="btn btn-primary"
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button
+          variant="primary"
+          fullWidth
           onClick={onAnalyse}
           disabled={!modelReady || !videoReady || busy}
         >
           {buttonLabel(modelReady, videoReady, progress)}
-        </button>
-
-        <button className="btn btn-secondary" onClick={onChangeVideo} disabled={busy}>
+        </Button>
+        <Button fullWidth onClick={onChangeVideo} disabled={busy}>
           Load another video
-        </button>
+        </Button>
       </div>
 
-      {busy && (
-        <div className="meter" role="progressbar" aria-valuenow={Math.round(progress * 100)}>
-          <div className="meter-fill" style={{ width: `${progress * 100}%` }} />
-        </div>
-      )}
+      {busy && <Meter label="Analysis progress" value={progress} />}
 
-      {error && <p className="notice">Analysis halted: {error}. Reload and run it again.</p>}
+      {error && <Notice>Analysis halted: {error}. Reload and run it again.</Notice>}
 
       {analysis && (
         <>
-          {samples && samples.length > 0 && <SignalChart samples={samples} reps={analysis.reps} />}
+          {lastRep && (
+            <Panel aria-label="Fatigue in this set">
+              <FocusStat
+                label="Rise speed, last rep vs your best"
+                value={percent(lastRep.speedRatio)}
+                detail={
+                  <span className="text-ink-soft">
+                    {analysis.reps.length} {analysis.reps.length === 1 ? 'rep' : 'reps'} · seen with
+                    confidence {analysis.meanConfidence.toFixed(2)}
+                  </span>
+                }
+              />
+            </Panel>
+          )}
 
           <RepTable analysis={analysis} />
 
+          {samples && samples.length > 0 && <SignalChart samples={samples} reps={analysis.reps} />}
+
+          {analysis.advice && <Notice variant="info">{analysis.advice}</Notice>}
+
           {analysis.reps.length > 0 && <Explanation analysis={analysis} />}
-
-          {analysis.advice && <p className="advice">{analysis.advice}</p>}
-
-          <p className="footnote">Seen with confidence {analysis.meanConfidence.toFixed(2)}.</p>
         </>
       )}
-    </>
+    </div>
   )
 }

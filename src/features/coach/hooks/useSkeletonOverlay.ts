@@ -3,11 +3,15 @@ import { DrawingUtils, PoseLandmarker } from '@mediapipe/tasks-vision'
 import type { MonotonicClock } from '../domain/monotonic-clock'
 import { drawJointNumbers } from '../media/draw-joints'
 
-// Bones in white so they read over any gym floor; joints in the interface's
-// own yellow, so what is measured and the button that measures it are the
-// same colour wherever you look.
+// Bones in white so they read over any gym floor, whatever the app's theme:
+// they sit on the video, not on the interface. Joints use the accent token,
+// so what is measured and the button that measures it share a colour.
 const SKELETON_COLOUR = '#ffffff'
-const JOINT_COLOUR = '#ffd600'
+
+/** Reads a design token from the canvas, so the overlay follows the current theme. */
+function tokenColour(element: Element, token: string): string {
+  return getComputedStyle(element).getPropertyValue(token).trim()
+}
 
 type Options = {
   videoRef: React.RefObject<HTMLVideoElement | null>
@@ -59,6 +63,8 @@ export function useSkeletonOverlay({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     const drawing = new DrawingUtils(ctx)
+    const jointColour = tokenColour(canvas, '--color-accent')
+    const labelColour = tokenColour(canvas, '--color-on-accent')
 
     const frame = () => {
       const landmarker = landmarkerRef.current
@@ -82,16 +88,16 @@ export function useSkeletonOverlay({
             color: SKELETON_COLOUR,
             lineWidth: 3,
           })
-          drawing.drawLandmarks(points, { color: JOINT_COLOUR, radius: 4 })
+          drawing.drawLandmarks(points, { color: jointColour, radius: 4 })
 
           // Scale the labels off the frame height so a portrait phone clip
           // and a landscape one look the same on screen.
           const unit = canvas.height / 36
           drawJointNumbers(ctx, points, {
             radius: unit,
-            font: `700 ${Math.round(unit * 1.15)}px Archivo, system-ui, sans-serif`,
-            fill: JOINT_COLOUR,
-            text: '#000000',
+            font: `700 ${Math.round(unit * 1.15)}px Inter, system-ui, sans-serif`,
+            fill: jointColour,
+            text: labelColour,
           })
         }
       }

@@ -1,97 +1,95 @@
-import type { RepResult, SetAnalysis } from '../domain/analysis'
+import { clsx } from 'clsx'
+import type { SetAnalysis } from '../domain/analysis'
+import { degrees, leanedMore, percent, seconds, verdict } from '../domain/rep-summary'
+import { Meter } from '../../../shared/ui/Meter'
+import { Panel } from '../../../shared/ui/Panel'
 
-/** Below this share of your best rep, the change is worth pointing at. */
-const NOTABLE_DROP = 0.9
-
-type Props = {
-  analysis: SetAnalysis
-}
-
-function percent(ratio: number): string {
-  return `${Math.round(ratio * 100)}%`
-}
-
-function degrees(value: number): string {
-  return Number.isFinite(value) ? `${Math.round(value)}°` : '—'
-}
-
-function seconds(value: number): string {
-  return Number.isFinite(value) ? `${value.toFixed(1)}s` : '—'
-}
-
-/** The shortest true thing to say about a repetition. */
-function verdict(rep: RepResult, analysis: SetAnalysis): string {
-  if (rep.index === analysis.deepestRep) return 'deepest'
-
-  const depthDrop = rep.depthRatio < NOTABLE_DROP
-  const speedDrop = rep.speedRatio < NOTABLE_DROP
-
-  if (depthDrop && speedDrop) return 'shallower and slower'
-  if (depthDrop) return 'shallower'
-  if (speedDrop) return 'slower'
-  return 'held up'
-}
-
-export function RepTable({ analysis }: Props) {
+/**
+ * Every rep against the best rep of the same set. Bars show depth and rise
+ * speed; the last column says in words what changed. Lean and timing are
+ * secondary and appear from 640px.
+ */
+export function RepTable({ analysis }: { analysis: SetAnalysis }) {
   if (analysis.reps.length === 0) return null
-
-  const leanest = Math.min(...analysis.reps.map((r) => r.trunkLean).filter(Number.isFinite))
+  const count = analysis.reps.length
 
   return (
-    <section className="reps">
-      <h2 className="reps-title">
-        {analysis.reps.length} {analysis.reps.length === 1 ? 'rep' : 'reps'}, each against your best
-      </h2>
-
-      <table>
+    <Panel title={`${count} ${count === 1 ? 'rep' : 'reps'}, each against your best`}>
+      <table className="w-full border-collapse text-left text-label tabular-nums">
+        <caption className="sr-only">Depth, speed, knee angle and timing for each rep</caption>
         <thead>
-          <tr>
-            <th>Rep</th>
-            <th>Depth</th>
-            <th>Speed</th>
-            <th>Knee</th>
-            {/* Secondary columns: the first to go when the screen is narrow. */}
-            <th className="col-extra">Lean</th>
-            <th className="col-extra">Down</th>
-            <th className="col-extra">Up</th>
-            <th className="col-verdict" />
+          <tr className="text-caption text-ink-soft">
+            <th scope="col" className="pr-3 pb-2 font-medium">
+              Rep
+            </th>
+            <th scope="col" className="pr-3 pb-2 font-medium">
+              Depth
+            </th>
+            <th scope="col" className="pr-3 pb-2 font-medium">
+              Speed
+            </th>
+            <th scope="col" className="hidden pr-3 pb-2 font-medium sm:table-cell">
+              Knee
+            </th>
+            <th scope="col" className="hidden pr-3 pb-2 font-medium sm:table-cell">
+              Lean
+            </th>
+            <th scope="col" className="hidden pr-3 pb-2 font-medium sm:table-cell">
+              Down
+            </th>
+            <th scope="col" className="hidden pr-3 pb-2 font-medium sm:table-cell">
+              Up
+            </th>
+            <th scope="col" className="pb-2 text-right font-medium">
+              <span className="sr-only">What changed</span>
+            </th>
           </tr>
         </thead>
         <tbody>
-          {analysis.reps.map((rep) => (
-            <tr key={rep.index} data-best={rep.index === analysis.deepestRep ? 'yes' : undefined}>
-              <td className="num">{rep.index}</td>
-              <td className="num" data-drop={rep.depthRatio < NOTABLE_DROP ? 'yes' : undefined}>
-                {percent(rep.depthRatio)}
-              </td>
-              <td className="num" data-drop={rep.speedRatio < NOTABLE_DROP ? 'yes' : undefined}>
-                {percent(rep.speedRatio)}
-              </td>
-              <td className="num">{degrees(rep.kneeAngle)}</td>
-              <td
-                className="num col-extra"
-                // More lean than the most upright rep of the set, by enough to
-                // be the body changing rather than the measurement wobbling.
-                data-drop={
-                  Number.isFinite(rep.trunkLean) && rep.trunkLean > leanest + 5 ? 'yes' : undefined
-                }
-              >
-                {degrees(rep.trunkLean)}
-              </td>
-              <td className="num col-extra">{seconds(rep.descentSeconds)}</td>
-              <td className="num col-extra">{seconds(rep.ascentSeconds)}</td>
-              <td className="verdict col-verdict">{verdict(rep, analysis)}</td>
-            </tr>
-          ))}
+          {analysis.reps.map((rep) => {
+            const said = verdict(rep, analysis)
+            return (
+              <tr key={rep.index} className="border-t border-line">
+                <th scope="row" className="py-2.5 pr-3 text-left font-semibold">
+                  {rep.index}
+                </th>
+                <td className="w-1/4 py-2.5 pr-3">
+                  <span className="mb-1 block text-ink-soft">{percent(rep.depthRatio)}</span>
+                  <Meter label={`Rep ${rep.index} depth`} value={rep.depthRatio} />
+                </td>
+                <td className="w-1/4 py-2.5 pr-3">
+                  <span className="mb-1 block text-ink-soft">{percent(rep.speedRatio)}</span>
+                  <Meter label={`Rep ${rep.index} rise speed`} value={rep.speedRatio} />
+                </td>
+                <td className="hidden py-2.5 pr-3 sm:table-cell">{degrees(rep.kneeAngle)}</td>
+                <td
+                  className={clsx(
+                    'hidden py-2.5 pr-3 sm:table-cell',
+                    leanedMore(rep, analysis) && 'font-semibold',
+                  )}
+                >
+                  {degrees(rep.trunkLean)}
+                </td>
+                <td className="hidden py-2.5 pr-3 sm:table-cell">{seconds(rep.descentSeconds)}</td>
+                <td className="hidden py-2.5 pr-3 sm:table-cell">{seconds(rep.ascentSeconds)}</td>
+                <td
+                  className={clsx(
+                    'py-2.5 text-right',
+                    said === 'Held up' ? 'text-ink-soft' : 'font-medium',
+                  )}
+                >
+                  {said}
+                </td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
-
-      <p className="reps-note">
+      <p className="m-0 mt-4 text-caption text-ink-soft">
         Depth and speed are shares of your own best rep in this set, so nothing here assumes what a
-        correct squat looks like for your body. Knee and lean are degrees: a smaller knee angle is
-        deeper, a larger lean is more folded forward. Down and up are how long each half of the rep
-        took.
+        correct squat looks like for your body. A smaller knee angle is deeper; more lean is more
+        folded forward.
       </p>
-    </section>
+    </Panel>
   )
 }

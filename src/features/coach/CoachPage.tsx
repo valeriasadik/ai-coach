@@ -1,4 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
+import { Icon } from '../../shared/ui/icons'
+import { Notice } from '../../shared/ui/Notice'
+import { Tag } from '../../shared/ui/Tag'
 import { AnalysisPanel } from './components/AnalysisPanel'
 import { VideoStage } from './components/VideoStage'
 import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
@@ -10,16 +13,16 @@ import { useVideoAnalysis } from './hooks/useVideoAnalysis'
  * a video is picked there is nothing to report, and a status tag with nothing
  * to say is noise.
  */
-function modelStatus(state: ModelState): { state: string; label: string } | null {
+function modelStatus(state: ModelState): string | null {
   switch (state) {
     case 'idle':
       return null
     case 'loading':
-      return { state: 'loading', label: 'Loading pose model' }
+      return 'Loading pose model'
     case 'ready':
-      return { state: 'ready', label: 'Pose model ready' }
+      return 'Pose model ready'
     case 'failed':
-      return { state: 'failed', label: 'Pose model unavailable' }
+      return 'Pose model unavailable'
   }
 }
 
@@ -72,25 +75,31 @@ export default function CoachPage() {
   const status = modelStatus(modelState)
 
   return (
-    <main className="app">
-      <header className="masthead">
-        <h1>AI Coach</h1>
+    <main className="mx-auto flex max-w-measure flex-col gap-4 px-6 pt-8 pb-10 sm:pt-10">
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <p className="m-0 text-label font-medium text-ink-soft">Squat analysis</p>
+          <h1 className="m-0 text-title font-bold tracking-title">Coach</h1>
+        </div>
         {status && (
-          <p className="status" data-state={status.state}>
-            {status.label}
-          </p>
+          <span className="mt-1">
+            <Tag variant={modelState === 'ready' ? 'accent' : 'neutral'}>{status}</Tag>
+          </span>
         )}
       </header>
 
-      <p className="lede">
+      <p className="m-0 text-ink-soft">
         Record a set of squats and this measures every rep, so you can see which ones changed.
       </p>
 
       {/*
-        This is not a slogan. Pose detection runs in the browser and the video
-        is read from a local object URL, so no footage is ever uploaded.
+        Not a slogan: pose detection runs in the browser and the video is read
+        from a local object URL, so no footage is ever uploaded.
       */}
-      <p className="pledge">No footage leaves this device</p>
+      <p className="m-0 flex items-center gap-2 text-label font-medium text-accent">
+        <Icon name="video" size={18} />
+        Your video never leaves this device
+      </p>
 
       <VideoStage
         src={videoUrl}
@@ -104,7 +113,7 @@ export default function CoachPage() {
       />
 
       {modelError && (
-        <p className="notice">Could not load the pose model: {modelError}. Reload and try again.</p>
+        <Notice>Could not load the pose model: {modelError}. Reload and try again.</Notice>
       )}
 
       {videoUrl && (
