@@ -10,7 +10,7 @@ type SegmentedProps<Value extends string> = {
   onChange: (value: Value) => void
 }
 
-/** A row of toggle buttons sharing borders. The selected one is yellow. */
+/** Toggle buttons on a pill track. The selected one is an ink pill. */
 export function Segmented<Value extends string>({
   label,
   options,
@@ -18,12 +18,8 @@ export function Segmented<Value extends string>({
   onChange,
 }: SegmentedProps<Value>) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="inline-flex w-fit self-start border-3 border-ink shadow-pressed"
-    >
-      {options.map((option, index) => {
+    <div role="group" aria-label={label} className="flex rounded-full bg-line p-1">
+      {options.map((option) => {
         const selected = option.value === value
         return (
           <button
@@ -32,9 +28,8 @@ export function Segmented<Value extends string>({
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={clsx(
-              'min-h-10 cursor-pointer px-3 text-xs font-bold tracking-tag uppercase',
-              index > 0 && 'border-l-3 border-ink',
-              selected ? 'bg-yellow text-ink' : 'bg-paper text-ink hover:bg-blue hover:text-paper',
+              'min-h-9 flex-1 cursor-pointer rounded-full px-3 text-label font-semibold transition duration-150',
+              selected ? 'bg-ink text-surface' : 'text-ink-soft hover:text-ink',
             )}
           >
             {option.label}

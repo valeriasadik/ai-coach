@@ -85,7 +85,6 @@ export function MeasurementForm({ sessions, today, editing, onDone }: Measuremen
         label="Date"
         type="date"
         max={today}
-        className="sm:max-w-1/2"
         error={errors.date?.message}
         {...register('date')}
       />
@@ -111,16 +110,9 @@ export function MeasurementForm({ sessions, today, editing, onDone }: Measuremen
       {emptyMessage && <Notice>{emptyMessage}</Notice>}
       {saveError && <Notice>{saveError}</Notice>}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
-          {editing ? 'Save changes' : 'Save measurements'}
-        </Button>
-        {editing && (
-          <Button fullWidth onClick={() => onDone?.()}>
-            Cancel
-          </Button>
-        )}
-      </div>
+      <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
+        {editing ? 'Save changes' : 'Save measurements'}
+      </Button>
 
       <ConfirmDialog
         open={pending !== null}
@@ -138,7 +130,7 @@ export function MeasurementForm({ sessions, today, editing, onDone }: Measuremen
 
 function PendingReasons({ pending }: { pending: PendingSave }) {
   return (
-    <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
+    <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-ink">
       {pending.replaces && (
         <li>
           There are already measurements for {formatDate(pending.replaces.date)}. They will be

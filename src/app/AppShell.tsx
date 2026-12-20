@@ -1,19 +1,22 @@
-import { Outlet } from 'react-router'
+import { clsx } from 'clsx'
+import { Outlet, useLocation } from 'react-router'
 import { Nav, type NavItem } from '../shared/ui/Nav'
 import { Notice } from '../shared/ui/Notice'
 import { useStorageStatus } from './repository-context'
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { to: '/weigh-ins', label: 'Weigh-ins' },
-  { to: '/measurements', label: 'Measures' },
-  { to: '/coach', label: 'Coach' },
+  { to: '/weigh-ins', label: 'Weigh-ins', icon: 'scale' },
+  { to: '/measurements', label: 'Measures', icon: 'ruler' },
+  { to: '/coach', label: 'Coach', icon: 'video' },
 ]
 
 export function AppShell() {
   const storage = useStorageStatus()
+  // The coach is used mid-set in a dim gym: the whole screen, nav included, goes dark.
+  const gymMode = useLocation().pathname.startsWith('/coach')
 
   return (
-    <div className="min-h-dvh pb-nav sm:pb-0">
+    <div className={clsx('min-h-dvh bg-ground pb-nav text-ink sm:pb-0', gymMode && 'theme-dark')}>
       <Nav items={NAV_ITEMS} />
       {(!storage.persistent || storage.recoveredFromCorruptData) && (
         <div className="mx-auto max-w-measure px-6 pt-4">

@@ -1,18 +1,22 @@
 /**
- * Brand tokens for SVG charts. Recharts sets colours as SVG attributes, which
- * Tailwind classes cannot reach, so the design tokens are passed by name.
- * Values are CSS variables defined in tailwind.css: there are no raw colours here.
+ * Design tokens for SVG charts. Recharts and hand-drawn SVG set colours as
+ * attributes, which Tailwind classes cannot reach, so the tokens are passed
+ * by name. Values are the CSS variables from tailwind.css, so charts follow
+ * the light and dark themes too. No raw colours here.
  */
 export const chartTheme = {
+  accent: 'var(--color-accent)',
+  accentSoft: 'var(--color-accent-soft)',
+  surface: 'var(--color-surface)',
   ink: 'var(--color-ink)',
-  paper: 'var(--color-paper)',
-  yellow: 'var(--color-yellow)',
-  blue: 'var(--color-blue)',
   inkSoft: 'var(--color-ink-soft)',
-  numberFont: 'var(--font-num)',
-  axisStrokeWidth: 3,
-  lineStrokeWidth: 4,
+  line: 'var(--color-line)',
+  dot: 'var(--color-dot)',
+  font: 'var(--font-ui)',
+  lineStrokeWidth: 3,
+  pointRadius: 5,
   pointStrokeWidth: 3,
-  dailyPointStrokeWidth: 2,
-  tickFontSize: 12,
+  dotRadius: 3,
+  gridStrokeWidth: 1,
+  tickFontSize: 11,
 } as const

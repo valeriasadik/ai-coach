@@ -48,6 +48,7 @@ export function ConfirmDialog({
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === 'Escape') {
       event.preventDefault()
+      event.stopPropagation()
       onCancel()
       return
     }
@@ -59,19 +60,19 @@ export function ConfirmDialog({
   }
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-6">
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-scrim p-6">
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-md border-3 border-ink bg-paper p-6 text-left shadow-hard"
+        className="w-full max-w-md rounded-card bg-surface p-6 text-left text-ink shadow-dialog"
       >
-        <h2 id={titleId} className="m-0 mb-3 font-display text-2xl leading-tight uppercase">
+        <h2 id={titleId} className="m-0 mb-2 text-section font-semibold">
           {title}
         </h2>
-        <div id={descriptionId} className="mb-6 text-base">
+        <div id={descriptionId} className="mb-6 text-body text-ink-soft">
           {children}
         </div>
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

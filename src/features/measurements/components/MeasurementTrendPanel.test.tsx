@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import type { MeasurementSession } from '../domain/types'
-import { MeasurementTrendPanel } from './MeasurementTrendPanel'
+import { MeasurementTrendPanelWithState as MeasurementTrendPanel } from './MeasurementTrendPanel'
 
 // jsdom cannot measure SVG; check what the chart is given.
 vi.mock('./MeasurementChart', () => ({

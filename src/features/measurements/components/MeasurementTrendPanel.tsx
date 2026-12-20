@@ -7,7 +7,6 @@ import { MEASUREMENT_TYPES, type MeasurementSession, type MeasurementType } from
 
 const MeasurementChart = lazy(() => import('./MeasurementChart'))
 
-const DEFAULT_TYPE: MeasurementType = 'waistHigh'
 /** A line needs at least two points. */
 const MIN_VALUES_FOR_CHART = 2
 
@@ -16,8 +15,17 @@ const OPTIONS = MEASUREMENT_TYPES.map((type) => ({
   label: MEASUREMENT_INFO[type].label,
 }))
 
-export function MeasurementTrendPanel({ sessions }: { sessions: readonly MeasurementSession[] }) {
-  const [type, setType] = useState<MeasurementType>(DEFAULT_TYPE)
+type MeasurementTrendPanelProps = {
+  sessions: readonly MeasurementSession[]
+  type: MeasurementType
+  onTypeChange: (type: MeasurementType) => void
+}
+
+export function MeasurementTrendPanel({
+  sessions,
+  type,
+  onTypeChange,
+}: MeasurementTrendPanelProps) {
   const series = seriesFor(sessions, type)
   const label = MEASUREMENT_INFO[type].label
 
@@ -27,18 +35,28 @@ export function MeasurementTrendPanel({ sessions }: { sessions: readonly Measure
         label="Measurement"
         options={OPTIONS}
         value={type}
-        onChange={setType}
-        className="mb-4 sm:max-w-1/2"
+        onChange={onTypeChange}
+        className="mb-4"
       />
       {series.length < MIN_VALUES_FOR_CHART ? (
-        <p className="m-0 border-3 border-dashed border-ink px-4 py-10 text-center text-sm font-semibold">
+        <p className="m-0 px-4 py-8 text-center text-sm text-ink-soft">
           {label} needs at least two sessions to draw a line.
         </p>
       ) : (
-        <Suspense fallback={<div className="h-60" aria-hidden="true" />}>
+        <Suspense fallback={<div className="h-50" aria-hidden="true" />}>
           <MeasurementChart series={series} label={label} />
         </Suspense>
       )}
     </Panel>
   )
+}
+
+/** Keeps the selected type when the panel is used on its own, as in tests. */
+export function MeasurementTrendPanelWithState({
+  sessions,
+}: {
+  sessions: readonly MeasurementSession[]
+}) {
+  const [type, setType] = useState<MeasurementType>('waistHigh')
+  return <MeasurementTrendPanel sessions={sessions} type={type} onTypeChange={setType} />
 }

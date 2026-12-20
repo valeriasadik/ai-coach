@@ -32,20 +32,30 @@ describe('WeekCard', () => {
     renderCard(fullWeek)
     const card = screen.getByRole('region', { name: 'Week of 7–13 Dec 2026' })
     expect(card).toHaveTextContent('3 of 7 days')
-    expect(card).toHaveTextContent('Average79.7 kg')
-    expect(card).toHaveTextContent('-0.6 kg vs previous week')
+    expect(card).toHaveTextContent('79.7 kg')
+    expect(card).toHaveTextContent('-0.6 kg vs last week')
     expect(card).not.toHaveTextContent('So far')
   })
 
   it('says when there is not enough data to compare', () => {
     renderCard({ ...fullWeek, changeKg: null })
-    expect(
-      screen.getByText('Not enough data to compare with the previous week'),
-    ).toBeInTheDocument()
+    expect(screen.getByText('Not enough data to compare')).toBeInTheDocument()
   })
 
-  it('shows gaps for days without an entry', () => {
+  it('keeps past weeks folded until asked', async () => {
     renderCard(fullWeek)
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Show days' }))
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hide days' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+  })
+
+  it('shows gaps for days without an entry', async () => {
+    renderCard(fullWeek)
+    await userEvent.click(screen.getByRole('button', { name: 'Show days' }))
     const rows = screen.getAllByRole('row').slice(1)
     expect(rows).toHaveLength(7)
     expect(within(rows[1]).getByText('No entry')).toBeInTheDocument()
@@ -62,7 +72,6 @@ describe('WeekCard', () => {
       isPartial: true,
     })
     expect(screen.getByText('So far')).toBeInTheDocument()
-    expect(screen.getByText('Average so far')).toBeInTheDocument()
     expect(screen.getAllByRole('row').slice(1)).toHaveLength(5)
   })
 
@@ -74,6 +83,7 @@ describe('WeekCard', () => {
 
   it('asks to edit or delete a specific entry', async () => {
     const { onEdit, onDelete } = renderCard(fullWeek)
+    await userEvent.click(screen.getByRole('button', { name: 'Show days' }))
     await userEvent.click(screen.getByRole('button', { name: 'Edit Wed 9 Dec' }))
     expect(onEdit).toHaveBeenCalledWith({ date: '2026-12-09', weightKg: 79.4 })
     await userEvent.click(screen.getByRole('button', { name: 'Delete Mon 7 Dec' }))

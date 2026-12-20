@@ -11,7 +11,7 @@ import { RepositoryContext } from './repository-context'
 describe('app shell', () => {
   it('redirects the home page to weigh-ins', async () => {
     const { router } = renderApp('/')
-    expect(await screen.findByRole('heading', { name: 'Weigh-ins', level: 1 })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Weight', level: 1 })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/weigh-ins')
   })
 
@@ -26,7 +26,7 @@ describe('app shell', () => {
 
   it('sends unknown paths to weigh-ins', async () => {
     const { router } = renderApp('/nope')
-    await screen.findByRole('heading', { name: 'Weigh-ins', level: 1 })
+    await screen.findByRole('heading', { name: 'Weight', level: 1 })
     expect(router.state.location.pathname).toBe('/weigh-ins')
   })
 

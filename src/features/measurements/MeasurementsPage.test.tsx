@@ -34,13 +34,23 @@ describe('MeasurementsPage', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
+  it('puts the upper waist change since start in the focus card', async () => {
+    renderPage([
+      { date: '2026-12-01', values: { waistHigh: 81 } },
+      { date: '2026-12-15', values: { waistHigh: 78.5 } },
+    ])
+    expect(await screen.findByRole('region', { name: 'Upper waist progress' })).toHaveTextContent(
+      'Upper waist · since start-2.5 cmNow 78.5 cm · 2 sessions',
+    )
+  })
+
   it('shows latest values and changes per measurement (criteria 1-4)', async () => {
     renderPage([
       { date: '2026-12-01', values: { waistHigh: 81, arm: 30, neck: 34 } },
       { date: '2026-12-08', values: { waistHigh: 80.5 } },
       { date: '2026-12-15', values: { waistHigh: 80, arm: 31 } },
     ])
-    await screen.findByRole('heading', { name: 'Progress' })
+    await screen.findByRole('heading', { name: 'All measurements, in cm' })
 
     expect(progressRow('Upper waist')).toHaveTextContent('80.0 cm-0.5 cm-1.0 cm')
     expect(progressRow('Arm')).toHaveTextContent('31.0 cm+1.0 cm+1.0 cm')
@@ -50,17 +60,19 @@ describe('MeasurementsPage', () => {
 
   it('says when the next session is due (criterion 11)', async () => {
     renderPage([{ date: '2026-12-10', values: { hip: 100 } }])
-    expect(await screen.findByText('Next session: 24 Dec 2026 (in 6 days).')).toBeInTheDocument()
+    expect(await screen.findByText('Next session in 6 days')).toBeInTheDocument()
+    expect(screen.getByText('Every 2 weeks · due 24 Dec 2026')).toBeInTheDocument()
   })
 
   it('says when measurements are overdue', async () => {
     renderPage([{ date: '2026-11-30', values: { hip: 100 } }])
-    expect(await screen.findByText('Measurements are due: 4 days overdue.')).toBeInTheDocument()
+    expect(await screen.findByText('Measurements are 4 days overdue')).toBeInTheDocument()
   })
 
   it('logs a session and updates progress and history', async () => {
     const { user } = renderPage()
     await screen.findByText('No measurements yet')
+    await user.click(screen.getByRole('button', { name: 'Measure' }))
     await user.type(screen.getByLabelText('Hip (cm)'), '101')
     await user.click(screen.getByRole('button', { name: 'Save measurements' }))
 
@@ -68,13 +80,14 @@ describe('MeasurementsPage', () => {
       '18 Dec 2026',
     )
     expect(progressRow('Hip')).toHaveTextContent('101.0 cm')
-    expect(screen.getByText('Next session: 1 Jan 2027 (in 14 days).')).toBeInTheDocument()
+    expect(screen.getByText('Next session in 14 days')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('edits a session from the history', async () => {
     const { user, measurements } = renderPage([{ date: '2026-12-15', values: { hip: 100 } }])
     await user.click(await screen.findByRole('button', { name: 'Edit 15 Dec 2026' }))
-    expect(screen.getByRole('heading', { name: 'Edit 15 Dec 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Edit 15 Dec 2026' })).toBeInTheDocument()
     expect(screen.getByLabelText('Hip (cm)')).toHaveValue('100')
 
     await user.clear(screen.getByLabelText('Hip (cm)'))

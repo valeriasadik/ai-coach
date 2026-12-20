@@ -11,6 +11,7 @@ import { Meter } from './Meter'
 import { Notice } from './Notice'
 import { Segmented } from './Segmented'
 import { Select } from './Select'
+import { Sheet } from './Sheet'
 
 describe('Button', () => {
   it('is a plain button by default, so it never submits a form by accident', () => {
@@ -34,9 +35,9 @@ describe('Button', () => {
   })
 
   it.each([
-    ['primary', 'bg-yellow'],
-    ['secondary', 'bg-paper'],
-    ['danger', 'bg-red'],
+    ['primary', 'bg-accent'],
+    ['secondary', 'bg-surface'],
+    ['danger', 'bg-danger'],
   ] as const)('uses the %s colour', (variant, expected) => {
     render(<Button variant={variant}>Go</Button>)
     expect(screen.getByRole('button')).toHaveClass(expected)
@@ -220,5 +221,49 @@ describe('ConfirmDialog', () => {
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(onConfirm).not.toHaveBeenCalled()
+  })
+})
+
+describe('Sheet', () => {
+  function Harness() {
+    const [open, setOpen] = useState(false)
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Log</Button>
+        <Sheet open={open} title="Log weight" onClose={() => setOpen(false)}>
+          <Field label="Weight (kg)" />
+          <Button>Save</Button>
+        </Sheet>
+      </>
+    )
+  }
+
+  it('opens as a labelled dialog with focus on the first field', async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole('button', { name: 'Log' }))
+    expect(screen.getByRole('dialog', { name: 'Log weight' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Weight (kg)')).toHaveFocus()
+  })
+
+  it('closes with Escape and with Close, returning focus', async () => {
+    render(<Harness />)
+    const trigger = screen.getByRole('button', { name: 'Log' })
+    await userEvent.click(trigger)
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(trigger).toHaveFocus()
+
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('keeps Tab inside', async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole('button', { name: 'Log' }))
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
   })
 })

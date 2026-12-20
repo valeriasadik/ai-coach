@@ -28,14 +28,14 @@ export function Select<Value extends string>({
 
   return (
     <div className={clsx('flex flex-col gap-1.5 text-left', className)}>
-      <label htmlFor={selectId} className="text-xs font-bold tracking-label uppercase">
+      <label htmlFor={selectId} className="text-label font-medium text-ink-soft">
         {label}
       </label>
       <select
         id={selectId}
         value={value}
         onChange={(event) => onChange(event.target.value as Value)}
-        className="min-h-12 w-full cursor-pointer border-3 border-ink bg-paper px-3 text-base font-semibold text-ink"
+        className="min-h-12 w-full cursor-pointer rounded-control border border-line bg-surface px-3 text-base font-medium text-ink"
         {...selectProps}
       >
         {options.map((option) => (

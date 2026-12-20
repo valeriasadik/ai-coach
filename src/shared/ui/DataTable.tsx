@@ -5,7 +5,7 @@ export type DataTableColumn<Row> = {
   key: string
   header: string
   render: (row: Row) => ReactNode
-  /** Mono face, tabular figures. */
+  /** Right-aligned, tabular figures. */
   numeric?: boolean
   /** Supporting detail: hidden on phones rather than shrinking every column. */
   hideOnNarrow?: boolean
@@ -21,7 +21,6 @@ type DataTableProps<Row> = {
   isHighlighted?: (row: Row) => boolean
 }
 
-/** Left-aligned so a column of numbers can be scanned. */
 export function DataTable<Row>({
   caption,
   columns,
@@ -39,7 +38,8 @@ export function DataTable<Row>({
               key={column.key}
               scope="col"
               className={clsx(
-                'border-b-2 border-ink pr-3 pb-1.5 text-tag font-bold tracking-label uppercase',
+                'pb-2 text-caption font-medium text-ink-soft',
+                column.numeric ? 'pl-3 text-right' : 'pr-3',
                 column.hideOnNarrow && 'hidden sm:table-cell',
               )}
             >
@@ -50,13 +50,16 @@ export function DataTable<Row>({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <tr key={getRowKey(row)} className={clsx(isHighlighted?.(row) && 'bg-yellow')}>
+          <tr
+            key={getRowKey(row)}
+            className={clsx('border-t border-line', isHighlighted?.(row) && 'bg-accent-soft')}
+          >
             {columns.map((column) => (
               <td
                 key={column.key}
                 className={clsx(
-                  'border-b border-bone py-2 pr-3 text-sm whitespace-nowrap',
-                  column.numeric && 'font-num text-base font-semibold',
+                  'py-2.5 text-sm whitespace-nowrap',
+                  column.numeric ? 'pl-3 text-right font-semibold' : 'pr-3',
                   column.hideOnNarrow && 'hidden sm:table-cell',
                 )}
               >

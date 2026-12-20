@@ -6,7 +6,7 @@ type FieldProps = ComponentPropsWithRef<'input'> & {
   /** A short instruction under the label, such as where to put the tape. */
   hint?: string
   error?: string
-  /** Numbers use the mono face with tabular figures. */
+  /** Numbers use tabular figures and a larger size. */
   numeric?: boolean
 }
 
@@ -31,11 +31,11 @@ export function Field({
 
   return (
     <div className={clsx('flex flex-col gap-1.5 text-left', className)}>
-      <label htmlFor={inputId} className="text-xs font-bold tracking-label uppercase">
+      <label htmlFor={inputId} className="text-label font-medium text-ink-soft">
         {label}
       </label>
       {hint && (
-        <p id={hintId} className="m-0 -mt-1 text-xs text-ink-soft">
+        <p id={hintId} className="m-0 -mt-1 text-caption text-ink-soft">
           {hint}
         </p>
       )}
@@ -44,17 +44,14 @@ export function Field({
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={clsx(
-          'min-h-12 w-full border-3 border-ink bg-paper px-3 text-base text-ink',
-          numeric && 'font-num font-semibold tabular-nums',
-          error && 'outline-3 outline-red',
+          'min-h-12 w-full rounded-control border bg-surface px-3.5 text-base text-ink',
+          numeric && 'font-semibold tabular-nums',
+          error ? 'border-danger' : 'border-line',
         )}
         {...inputProps}
       />
       {error && (
-        <p
-          id={errorId}
-          className="m-0 border-3 border-ink bg-red px-3 py-1.5 text-sm font-semibold"
-        >
+        <p id={errorId} className="m-0 text-label font-medium text-danger">
           {error}
         </p>
       )}

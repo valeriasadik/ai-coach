@@ -17,23 +17,29 @@ export function WeightChartPanel({ weeks }: { weeks: readonly WeekSummary[] }) {
   const entriesShown = shown.reduce((total, week) => total + week.daysLogged, 0)
 
   return (
-    <Panel title="Trend">
-      <div className="mb-4">
-        <Segmented label="Chart range" options={CHART_RANGES} value={range} onChange={setRange} />
-      </div>
-      {entriesShown < MIN_ENTRIES_FOR_CHART ? (
-        <p className="m-0 border-3 border-dashed border-ink px-4 py-10 text-center text-sm font-semibold">
-          Log at least two weigh-ins in this range to see a line.
-        </p>
-      ) : (
-        <Suspense fallback={<div className="h-65" aria-hidden="true" />}>
-          <WeightChart points={points} firstWeekStart={shown.at(-1)!.weekStart} />
-        </Suspense>
-      )}
-      <p className="mt-3 mb-0 max-w-copy text-xs text-ink-soft">
-        Small points are daily weigh-ins. The line joins weekly averages, drawn mid-week: it is the
-        number to watch, because a single day moves with water and salt.
-      </p>
-    </Panel>
+    <div className="flex flex-col gap-3">
+      <Segmented label="Chart range" options={CHART_RANGES} value={range} onChange={setRange} />
+      <Panel tight aria-label="Trend">
+        {entriesShown < MIN_ENTRIES_FOR_CHART ? (
+          <p className="m-0 px-4 py-10 text-center text-sm text-ink-soft">
+            Log at least two weigh-ins in this range to see a line.
+          </p>
+        ) : (
+          <Suspense fallback={<div className="h-50" aria-hidden="true" />}>
+            <WeightChart points={points} firstWeekStart={shown.at(-1)!.weekStart} />
+          </Suspense>
+        )}
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 px-1 text-caption text-ink-soft">
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2 rounded-full bg-dot" />
+            Daily weigh-in
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="h-0.75 w-4 rounded-full bg-accent" />
+            Weekly average
+          </span>
+        </div>
+      </Panel>
+    </div>
   )
 }

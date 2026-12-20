@@ -46,19 +46,26 @@ describe('WeighInsPage', () => {
   it('adds an entry and shows it in the current week', async () => {
     const { user } = renderPage()
     await screen.findByText('No weigh-ins yet')
-    await user.type(screen.getByLabelText('Weight (kg)'), '79.5')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Log' }))
+    const sheet = screen.getByRole('dialog', { name: 'Log weight' })
+    expect(within(sheet).getByLabelText('Weight (kg)')).toHaveFocus()
+    await user.type(within(sheet).getByLabelText('Weight (kg)'), '79.5')
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }))
 
     const week = await screen.findByRole('region', { name: 'Week of 14–20 Dec 2026' })
     expect(week).toHaveTextContent('79.5 kg')
     expect(week).toHaveTextContent('So far')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Latest weekly average' })).toHaveTextContent(
+      'This week · average so far79.5 kg',
+    )
   })
 
   it('edits an entry from the history', async () => {
     const { user, weighIns } = renderPage([{ date: '2026-12-15', weightKg: 79 }])
     await user.click(await screen.findByRole('button', { name: 'Edit Tue 15 Dec' }))
 
-    expect(screen.getByRole('heading', { name: 'Edit 15 Dec 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Edit 15 Dec 2026' })).toBeInTheDocument()
     expect(screen.getByLabelText('Weight (kg)')).toHaveValue('79')
     await user.clear(screen.getByLabelText('Weight (kg)'))
     await user.type(screen.getByLabelText('Weight (kg)'), '78.8')
@@ -67,7 +74,7 @@ describe('WeighInsPage', () => {
     await waitFor(async () =>
       expect(await weighIns.list()).toEqual([{ date: '2026-12-15', weightKg: 78.8 }]),
     )
-    expect(await screen.findByRole('heading', { name: 'Log weight' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('deletes an entry after confirmation', async () => {

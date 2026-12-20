@@ -5,17 +5,19 @@ type PanelProps = Omit<ComponentPropsWithRef<'section'>, 'title'> & {
   title?: ReactNode
   /** Rendered on the right of the title row, for a tag or an action. */
   aside?: ReactNode
+  /** Less padding, for cards that hold a chart or a table edge to edge. */
+  tight?: boolean
 }
 
-/** The container for every block of content: paper, a black outline and a hard shadow. */
-export function Panel({ title, aside, className, children, ...props }: PanelProps) {
+/** A card: surface, soft corners, no border. The container for every block of content. */
+export function Panel({ title, aside, tight = false, className, children, ...props }: PanelProps) {
   return (
     <section
-      className={clsx('border-3 border-ink bg-paper p-4 text-left shadow-hard sm:p-6', className)}
+      className={clsx('rounded-card bg-surface text-left', tight ? 'p-4' : 'p-5', className)}
       {...props}
     >
       {(title || aside) && (
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title && <SectionTitle>{title}</SectionTitle>}
           {aside}
         </header>
@@ -26,5 +28,5 @@ export function Panel({ title, aside, className, children, ...props }: PanelProp
 }
 
 export function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="m-0 text-section font-bold tracking-label uppercase">{children}</h2>
+  return <h2 className="m-0 text-section font-semibold">{children}</h2>
 }

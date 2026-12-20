@@ -151,13 +151,6 @@ describe('WeighInForm', () => {
     expect(onDone).toHaveBeenCalled()
   })
 
-  it('cancels editing', async () => {
-    const original = { date: '2026-12-16', weightKg: 79.0 }
-    const { user, onDone } = setup({ entries: [original], editing: original })
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(onDone).toHaveBeenCalledOnce()
-  })
-
   it('shows a storage error and keeps what was typed', async () => {
     const { repository, user } = setup()
     repository.save = () => Promise.reject(new Error('Could not save on this device.'))

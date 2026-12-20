@@ -1,9 +1,9 @@
 /*
   Design tokens for the whole app. Intent and rules: specs/000-product/design-system.md.
 
-  The default palette, radii, shadows and fonts are removed so only brand
-  tokens exist: `bg-blue-500` or `rounded-md` generate nothing, which makes an
-  off-brand colour or a soft corner impossible to add by accident.
+  Default palette, radii, shadows and fonts are removed so only these tokens
+  exist. Colours are CSS variables, so `.theme-dark` can swap them for a
+  subtree (the coach) without a second set of class names.
 */
 @import 'tailwindcss';
 
@@ -13,71 +13,78 @@
   --shadow-*: initial;
   --font-*: initial;
 
-  --color-bone: #f2f0e8;
-  --color-paper: #fffdf5;
-  --color-ink: #000000;
-  --color-ink-soft: #4a4a44;
-  --color-yellow: #ffd600;
-  --color-blue: #2b4bf2;
-  --color-red: #ff3b30;
-  /* Utilities like `bg-transparent` and `text-current` stay available. */
+  --color-ground: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-ink: #1d1d1b;
+  --color-ink-soft: #5e5c57;
+  --color-line: #e6e2da;
+  --color-accent: #1f6f6b;
+  --color-accent-soft: #dcebe8;
+  --color-on-accent: #ffffff;
+  --color-dot: #9daeab;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbe9e7;
+  --color-scrim: rgb(29 29 27 / 0.4);
   --color-transparent: transparent;
   --color-current: currentColor;
 
-  --font-display: 'Archivo Black', system-ui, sans-serif;
-  --font-ui: 'Archivo', system-ui, sans-serif;
-  --font-num: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
 
-  /* The offset shrinks on narrow screens; see --hard-offset below. */
-  --shadow-hard: var(--hard-offset) var(--hard-offset) 0 var(--color-ink);
-  --shadow-pressed: 2px 2px 0 var(--color-ink);
+  --text-micro: 10px;
+  --text-caption: 12px;
+  --text-body: 15px;
+  --text-heading: 22px;
+  --text-label: 13px;
+  --text-section: 17px;
+  --text-title: 28px;
+  --text-focus: 48px;
+  --tracking-title: -0.02em;
+  --tracking-focus: -0.03em;
 
-  /* Type scale beyond Tailwind's xs/sm/base, named by role. */
-  --text-tag: 11px;
-  --text-section: 13px;
-  --text-button: 15px;
-  --text-readout: 28px;
-  --text-title: 30px;
-  --text-hero: clamp(44px, 11vw, 76px);
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
 
-  --leading-hero: 0.92;
-
-  --tracking-tag: 0.04em;
-  --tracking-label: 0.06em;
-  --tracking-button: 0.02em;
-  --tracking-hero: -0.03em;
+  --shadow-sheet: 0 -8px 32px rgb(0 0 0 / 0.12);
+  --shadow-dialog: 0 16px 48px rgb(0 0 0 / 0.18);
 
   --container-measure: 760px;
   --container-note: 34ch;
   --container-copy: 44ch;
 
   /* Bottom navigation height, used to keep content clear of it on phones. */
-  --spacing-nav: 4.5rem;
+  --spacing-nav: 5.25rem;
 }
 
 @layer base {
-  :root {
-    --hard-offset: 4px;
-  }
-
-  @media (width >= 560px) {
-    :root {
-      --hard-offset: 6px;
-    }
+  /* The gym theme. Same token names, so every component adapts on its own. */
+  .theme-dark {
+    --color-ground: #101114;
+    --color-surface: #1b1d21;
+    --color-ink: #edebe6;
+    --color-ink-soft: #a3a19b;
+    --color-line: #2c2f34;
+    --color-accent: #5fc9bf;
+    --color-accent-soft: #1e3532;
+    --color-on-accent: #0e1f1d;
+    --color-dot: #5e6b69;
+    --color-danger: #ff8a80;
+    --color-danger-soft: #3a1f1d;
+    color-scheme: dark;
   }
 
   body {
-    background-color: var(--color-bone);
+    background-color: var(--color-ground);
     color: var(--color-ink);
     font-family: var(--font-ui);
-    font-size: 16px;
+    font-size: 15px;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
   :where(button, input, select, a, [tabindex]):focus-visible {
-    outline: 3px solid var(--color-blue);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {

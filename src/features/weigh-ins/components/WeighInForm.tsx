@@ -23,7 +23,7 @@ type WeighInFormProps = {
   today: IsoDate
   /** The entry being edited, or null to add a new one. Give the form a `key` per entry. */
   editing: WeighIn | null
-  /** Called after a successful save, and when editing is cancelled. */
+  /** Called after a successful save. */
   onDone?: () => void
 }
 
@@ -82,7 +82,7 @@ export function WeighInForm({ entries, today, editing, onDone }: WeighInFormProp
   }
 
   return (
-    <form onSubmit={handleSubmit(onValid)} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit(onValid)} noValidate className="flex flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Date"
@@ -97,6 +97,7 @@ export function WeighInForm({ entries, today, editing, onDone }: WeighInFormProp
           inputMode="decimal"
           autoComplete="off"
           placeholder="79.5"
+          data-autofocus
           error={errors.weight?.message}
           {...register('weight')}
         />
@@ -104,16 +105,13 @@ export function WeighInForm({ entries, today, editing, onDone }: WeighInFormProp
 
       {saveError && <Notice>{saveError}</Notice>}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
-          {editing ? 'Save changes' : 'Save'}
-        </Button>
-        {editing && (
-          <Button fullWidth onClick={() => onDone?.()}>
-            Cancel
-          </Button>
-        )}
-      </div>
+      <Notice variant="info">
+        One day moves with water and salt. Your weekly average is the number to watch.
+      </Notice>
+
+      <Button type="submit" variant="primary" fullWidth disabled={isSubmitting}>
+        {editing ? 'Save changes' : 'Save'}
+      </Button>
 
       <ConfirmDialog
         open={pending !== null}
@@ -132,7 +130,7 @@ export function WeighInForm({ entries, today, editing, onDone }: WeighInFormProp
 function PendingReasons({ pending }: { pending: PendingSave }) {
   const { replaces, warning } = pending
   return (
-    <ul className="m-0 flex list-disc flex-col gap-2 pl-5">
+    <ul className="m-0 flex list-disc flex-col gap-2 pl-5 text-ink">
       {replaces && (
         <li>
           There is already an entry for {formatDate(replaces.date)} ({formatKg(replaces.weightKg)}).
