@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useState } from 'react'
 import { formatDate } from '../../shared/dates/format'
 import { useToday } from '../../shared/dates/useToday'
@@ -99,6 +100,12 @@ export function MeasurementsPage() {
           />
         </Panel>
       )}
+
+      <p className="m-0 pt-2 text-center text-label">
+        <Link to="/data" className="font-medium text-accent">
+          Back up or import your data
+        </Link>
+      </p>
 
       <Sheet
         open={sheet.mode !== 'closed'}
