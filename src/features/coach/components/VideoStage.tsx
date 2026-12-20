@@ -6,7 +6,7 @@ type Props = {
   canvasRef: React.RefObject<HTMLCanvasElement | null>
   onChooseVideo: (event: React.ChangeEvent<HTMLInputElement>) => void
   onLoadedMetadata: () => void
-  onPlay: () => void
+  onPlay?: () => void
   onPause: () => void
   disabled: boolean
 }

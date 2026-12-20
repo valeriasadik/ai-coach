@@ -15,8 +15,12 @@ export type RepResult = {
   startT: number
   bottomT: number
   endT: number
+  /** Hip travel as a fraction of frame height. Times the scale gives cm. */
+  travel: number
   /** Depth as a share of the deepest repetition in this set. 1 = the deepest. */
   depthRatio: number
+  /** Peak rise speed in frame-heights per second. Times the scale gives cm/s. */
+  riseSpeed: number
   /** Peak rise speed as a share of the fastest repetition. 1 = the fastest. */
   speedRatio: number
   /** Degrees. Smaller is deeper. */
@@ -109,7 +113,9 @@ export function analyseSet(samples: FrameSample[]): SetAnalysis {
     startT: rep.startT,
     bottomT: rep.bottomT,
     endT: rep.endT,
+    travel: rep.travel,
     depthRatio: ratio(rep.travel, bestTravel),
+    riseSpeed: speeds[i],
     speedRatio: ratio(speeds[i], bestSpeed),
     kneeAngle: rep.kneeAngle,
     trunkLean: rep.trunkLean,

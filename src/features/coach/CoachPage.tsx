@@ -4,8 +4,11 @@ import { Notice } from '../../shared/ui/Notice'
 import { Tag } from '../../shared/ui/Tag'
 import { AnalysisPanel } from './components/AnalysisPanel'
 import { FilmingTips } from './components/FilmingTips'
+import { HeightSetting } from './components/HeightSetting'
+import { ReplayStage } from './components/ReplayStage'
 import { VideoStage } from './components/VideoStage'
 import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
+import { useHeight } from './hooks/useHeight'
 import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
 import { useVideoAnalysis } from './hooks/useVideoAnalysis'
 
@@ -31,6 +34,7 @@ export default function CoachPage() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [videoReady, setVideoReady] = useState(false)
 
+  const [heightCm, setHeightCm] = useHeight()
   const videoRef = useRef<HTMLVideoElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -51,6 +55,8 @@ export default function CoachPage() {
     clock,
     prepare: prepareForAnalysis,
   })
+
+  const replayReady = analysis.review !== null && analysis.review.analysis.reps.length > 0
 
   function clearVideo() {
     if (videoUrl) URL.revokeObjectURL(videoUrl)
@@ -102,16 +108,42 @@ export default function CoachPage() {
         Your video never leaves this device
       </p>
 
-      <VideoStage
-        src={videoUrl}
-        videoRef={videoRef}
-        canvasRef={canvasRef}
-        onChooseVideo={handleFileChange}
-        onLoadedMetadata={() => setVideoReady(true)}
-        onPlay={overlay.start}
-        onPause={overlay.stop}
-        disabled={analysis.isRunning}
-      />
+      {/*
+        After the analysis the replay takes over: the same video element keeps
+        decoding frames for it, out of sight, and the live model overlay stays
+        off because the replay already has every pose.
+      */}
+      <div
+        className={
+          replayReady
+            ? 'pointer-events-none fixed top-0 left-0 size-px overflow-hidden opacity-0'
+            : undefined
+        }
+      >
+        <VideoStage
+          src={videoUrl}
+          videoRef={videoRef}
+          canvasRef={canvasRef}
+          onChooseVideo={handleFileChange}
+          onLoadedMetadata={() => setVideoReady(true)}
+          onPlay={replayReady ? undefined : overlay.start}
+          onPause={overlay.stop}
+          disabled={analysis.isRunning}
+        />
+      </div>
+
+      {replayReady && analysis.review && analysis.samples && analysis.frames && (
+        <>
+          <HeightSetting height={heightCm} onChange={setHeightCm} />
+          <ReplayStage
+            videoRef={videoRef}
+            review={analysis.review}
+            samples={analysis.samples}
+            frames={analysis.frames}
+            heightCm={heightCm}
+          />
+        </>
+      )}
 
       {!videoUrl && <FilmingTips />}
 

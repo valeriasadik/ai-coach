@@ -122,3 +122,6 @@ lab systems only within a few cm.
    Valeria's height; the next exercise waits for her choice.
 4. Results are verified on Valeria's own clips; synthetic samples cover the
    rules in tests.
+5. Valeria's height is 171 cm: real units (F) are built in spec 008.
+6. Next exercise: deadlift. Valeria records clips on Tuesday 22 Dec; its
+   profile is specified after looking at them.

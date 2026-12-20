@@ -32,6 +32,8 @@ export type VideoAnalysis = {
   analysis: SetAnalysis | null
   /** Set-up, checks per rep and the one fix. */
   review: SetReview | null
+  /** The analysed poses, for the replay. In memory only. */
+  frames: FramingFrame[] | null
   error: string | null
   isRunning: boolean
 }
@@ -51,11 +53,13 @@ export function useVideoAnalysis({
   const [progress, setProgress] = useState<number | null>(null)
   const [samples, setSamples] = useState<FrameSample[] | null>(null)
   const [review, setReview] = useState<SetReview | null>(null)
+  const [frames, setFrames] = useState<FramingFrame[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const reset = useCallback(() => {
     setSamples(null)
     setReview(null)
+    setFrames(null)
     setError(null)
     setProgress(null)
   }, [])
@@ -124,6 +128,7 @@ export function useVideoAnalysis({
       }
 
       setSamples(collected)
+      setFrames(frames)
       setReview(
         reviewSet({
           samples: collected,
@@ -148,6 +153,7 @@ export function useVideoAnalysis({
     samples,
     analysis: review?.analysis ?? null,
     review,
+    frames,
     error,
     isRunning: progress !== null,
   }
