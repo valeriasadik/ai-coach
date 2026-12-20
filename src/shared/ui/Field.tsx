@@ -8,6 +8,12 @@ type FieldProps = ComponentPropsWithRef<'input'> & {
   error?: string
   /** Numbers use tabular figures and a larger size. */
   numeric?: boolean
+  /**
+   * For fields in a multi-column grid: the field takes three rows of the
+   * parent grid (label, hint, input) through CSS subgrid, so inputs in the
+   * same row line up even when one hint wraps onto two lines.
+   */
+  alignInGrid?: boolean
 }
 
 /**
@@ -19,6 +25,7 @@ export function Field({
   hint,
   error,
   numeric = false,
+  alignInGrid = false,
   id,
   className,
   ...inputProps
@@ -30,31 +37,42 @@ export function Field({
   const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(' ') || undefined
 
   return (
-    <div className={clsx('flex flex-col gap-1.5 text-left', className)}>
+    <div
+      className={clsx(
+        'text-left',
+        alignInGrid ? 'row-span-3 grid grid-rows-subgrid gap-y-1.5' : 'flex flex-col gap-1.5',
+        className,
+      )}
+    >
       <label htmlFor={inputId} className="text-label font-medium text-ink-soft">
         {label}
       </label>
-      {hint && (
+      {hint ? (
         <p id={hintId} className="m-0 -mt-1 text-caption text-ink-soft">
           {hint}
         </p>
+      ) : (
+        // Keeps the input in the third row of the subgrid.
+        alignInGrid && <span aria-hidden="true" />
       )}
-      <input
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={clsx(
-          'min-h-12 w-full rounded-control border bg-surface px-3.5 text-base text-ink',
-          numeric && 'font-semibold tabular-nums',
-          error ? 'border-danger' : 'border-line',
+      <div className="flex flex-col gap-1.5">
+        <input
+          id={inputId}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          className={clsx(
+            'min-h-12 w-full rounded-control border bg-surface px-3.5 text-base text-ink',
+            numeric && 'font-semibold tabular-nums',
+            error ? 'border-danger' : 'border-line',
+          )}
+          {...inputProps}
+        />
+        {error && (
+          <p id={errorId} className="m-0 text-label font-medium text-danger">
+            {error}
+          </p>
         )}
-        {...inputProps}
-      />
-      {error && (
-        <p id={errorId} className="m-0 text-label font-medium text-danger">
-          {error}
-        </p>
-      )}
+      </div>
     </div>
   )
 }

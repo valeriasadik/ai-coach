@@ -96,6 +96,7 @@ export function MeasurementForm({ sessions, today, editing, onDone }: Measuremen
         {MEASUREMENT_TYPES.map((type) => (
           <Field
             key={type}
+            alignInGrid
             label={`${MEASUREMENT_INFO[type].label} (cm)`}
             hint={MEASUREMENT_INFO[type].hint}
             numeric
