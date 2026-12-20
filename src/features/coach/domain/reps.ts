@@ -63,6 +63,8 @@ export type Rep = {
   /** Seconds spent going down, and seconds spent coming back up. */
   descentSeconds: number
   ascentSeconds: number
+  /** Seconds spent near the bottom (within 10% of the rep's depth): the pause. */
+  pauseSeconds: number
   /** Mean confidence across the repetition. */
   confidence: number
 }
@@ -134,9 +136,26 @@ export function findReps(samples: FrameSample[]): Rep[] {
       trunkLean: samples[bottom.at].trunkLean,
       descentSeconds: times[bottom.at] - times[bottom.startAt],
       ascentSeconds: times[bottom.endAt] - times[bottom.at],
+      pauseSeconds: pauseNearBottom(hip, times, bottom),
       confidence: meanConfidence,
     }
   })
+}
+
+/** Share of a rep's depth that still counts as "at the bottom". */
+const BOTTOM_BAND_FRACTION = 0.1
+
+/**
+ * How long the hip stays near its lowest point: walk out from the bottom
+ * while the hip is within the band, and measure the time between the edges.
+ */
+function pauseNearBottom(hip: number[], times: number[], bottom: Candidate): number {
+  const floor = hip[bottom.at] - bottom.prominence * BOTTOM_BAND_FRACTION
+  let first = bottom.at
+  let last = bottom.at
+  while (first > bottom.startAt && hip[first - 1] >= floor) first--
+  while (last < bottom.endAt && hip[last + 1] >= floor) last++
+  return times[last] - times[first]
 }
 
 /** Every sample that is the lowest point in its own neighbourhood. */

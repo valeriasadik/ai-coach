@@ -28,7 +28,14 @@ function set({
 
   // A second of standing still, so the first rep has a top to start from.
   for (; t < 1; t += step) {
-    samples.push({ t: Number(t.toFixed(2)), hipY: base, kneeAngle: 175, trunkLean: 8, confidence })
+    samples.push({
+      t: Number(t.toFixed(2)),
+      hipY: base,
+      kneeY: 0.6,
+      kneeAngle: 175,
+      trunkLean: 8,
+      confidence,
+    })
   }
 
   depths.forEach((depth, i) => {
@@ -40,6 +47,7 @@ function set({
       samples.push({
         t: Number(t.toFixed(2)),
         hipY: base + (depth * (1 - Math.cos(phase))) / 2,
+        kneeY: 0.6,
         kneeAngle: 175 - (90 * (1 - Math.cos(phase))) / 2,
         trunkLean: 12,
         confidence,
@@ -53,6 +61,7 @@ function set({
       samples.push({
         t: Number(t.toFixed(2)),
         hipY: base,
+        kneeY: 0.6,
         kneeAngle: 175,
         trunkLean: 8,
         confidence,
@@ -130,6 +139,7 @@ describe('analyseSet', () => {
       standing.push({
         t: Number(t.toFixed(2)),
         hipY: 0.35,
+        kneeY: 0.6,
         kneeAngle: 175,
         trunkLean: 12,
         confidence: 0.95,

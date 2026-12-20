@@ -26,6 +26,11 @@ export type FrameSample = {
    * BIGGER means LOWER on screen, because image coordinates grow downwards.
    */
   hipY: number
+  /**
+   * Near-side knee height, same scale as `hipY`. At the bottom of a squat,
+   * `hipY >= kneeY` means the hip reached knee height. NaN when not seen.
+   */
+  kneeY: number
   /** Knee angle in degrees, measured in 3D world space (not on screen). */
   kneeAngle: number
   /**
@@ -35,4 +40,10 @@ export type FrameSample = {
   trunkLean: number
   /** How well the model could see the leg we measured, 0 to 1. */
   confidence: number
+}
+
+/** The 33 normalized points of one analysed frame, used to judge the camera set-up. */
+export type FramingFrame = {
+  t: number
+  points: FramePoint[]
 }

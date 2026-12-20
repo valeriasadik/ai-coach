@@ -5,13 +5,16 @@ import { degrees, leanedMore, percent, seconds, verdict } from './rep-summary'
 function rep(index: number, depthRatio: number, speedRatio: number, trunkLean = 30): RepResult {
   return {
     index,
+    startT: index - 1,
     bottomT: index,
+    endT: index + 1,
     depthRatio,
     speedRatio,
     kneeAngle: 70,
     trunkLean,
     descentSeconds: 1,
     ascentSeconds: 1,
+    pauseSeconds: 0,
     confidence: 0.9,
   }
 }

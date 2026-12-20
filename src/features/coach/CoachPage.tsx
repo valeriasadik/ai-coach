@@ -3,6 +3,7 @@ import { Icon } from '../../shared/ui/icons'
 import { Notice } from '../../shared/ui/Notice'
 import { Tag } from '../../shared/ui/Tag'
 import { AnalysisPanel } from './components/AnalysisPanel'
+import { FilmingTips } from './components/FilmingTips'
 import { VideoStage } from './components/VideoStage'
 import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
 import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
@@ -112,6 +113,8 @@ export default function CoachPage() {
         disabled={analysis.isRunning}
       />
 
+      {!videoUrl && <FilmingTips />}
+
       {modelError && (
         <Notice>Could not load the pose model: {modelError}. Reload and try again.</Notice>
       )}
@@ -124,6 +127,7 @@ export default function CoachPage() {
           videoReady={videoReady}
           progress={analysis.progress}
           analysis={analysis.analysis}
+          review={analysis.review}
           samples={analysis.samples}
           error={analysis.error}
         />

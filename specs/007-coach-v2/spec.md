@@ -1,6 +1,6 @@
 # 007 — Coach v2: framing check, phases, checks and one fix
 
-Status: draft — open questions at the end. No plan or tasks until they are answered.
+Status: in progress — part 1 (A, C, D, E, G) planned in plan.md
 
 ## Why
 
@@ -111,11 +111,14 @@ lab systems only within a few cm.
 5. Explain uses Haiku, sends no landmarks, and a second Explain of the same
    set makes no request.
 
-## Open questions
+## Decisions (2026-12-20)
 
-1. Score: a number out of 100 per rep (as in the reel, good for LinkedIn) or
-   "6 of 7 checks met" (calmer, matches spec 004)?
-2. Which exercise after squat: dumbbell curl, dumbbell row, pull-up, or
-   another from your routine?
-3. Your height, for real units (F).
-4. Order: framing check first (A), or phases + checks + fix first (C–E)?
+1. Honest checks: a check that could not be seen is "Not measured", never "Met".
+2. In the app: "N of M checks met" per rep. The 0–100 score exists in the
+   domain (met ÷ measured × 100) and is shown only on the shareable LinkedIn
+   image (later spec).
+3. Part 1 is squat only: A (framing), C (phases), D (checks), E (one fix),
+   G (tokens). Profiles (B) start as a squat profile. Real units (F) wait for
+   Valeria's height; the next exercise waits for her choice.
+4. Results are verified on Valeria's own clips; synthetic samples cover the
+   rules in tests.

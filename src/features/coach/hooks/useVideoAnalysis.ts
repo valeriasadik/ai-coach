@@ -4,8 +4,9 @@ import { angle, trunkLeanDegrees } from '../domain/geometry'
 import { LANDMARK, nearSide } from '../domain/landmarks'
 import { isReadyToAnalyse, seekTo } from '../media/video'
 import type { MonotonicClock } from '../domain/monotonic-clock'
-import { analyseSet, type SetAnalysis } from '../domain/analysis'
-import type { FrameSample } from '../domain/types'
+import type { SetAnalysis } from '../domain/analysis'
+import { reviewSet, type SetReview } from '../domain/review'
+import type { FrameSample, FramingFrame } from '../domain/types'
 
 /** Seconds between samples. 0.1 gives roughly ten samples per second of video. */
 const SAMPLE_STEP_SECONDS = 0.1
@@ -29,6 +30,8 @@ export type VideoAnalysis = {
   progress: number | null
   samples: FrameSample[] | null
   analysis: SetAnalysis | null
+  /** Set-up, checks per rep and the one fix. */
+  review: SetReview | null
   error: string | null
   isRunning: boolean
 }
@@ -47,12 +50,12 @@ export function useVideoAnalysis({
 }: Options): VideoAnalysis {
   const [progress, setProgress] = useState<number | null>(null)
   const [samples, setSamples] = useState<FrameSample[] | null>(null)
-  const [analysis, setAnalysis] = useState<SetAnalysis | null>(null)
+  const [review, setReview] = useState<SetReview | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const reset = useCallback(() => {
     setSamples(null)
-    setAnalysis(null)
+    setReview(null)
     setError(null)
     setProgress(null)
   }, [])
@@ -74,9 +77,11 @@ export function useVideoAnalysis({
     video.pause()
 
     const collected: FrameSample[] = []
+    // Kept in memory for the set-up check only; never stored or sent anywhere.
+    const frames: FramingFrame[] = []
 
     setSamples(null)
-    setAnalysis(null)
+    setReview(null)
     setError(null)
     setProgress(0)
 
@@ -89,6 +94,10 @@ export function useVideoAnalysis({
         const world = result.worldLandmarks[0]
 
         if (points && world) {
+          frames.push({
+            t: Number(t.toFixed(2)),
+            points: points.map(({ x, y, visibility }) => ({ x, y, visibility: visibility ?? 0 })),
+          })
           const side = nearSide(points)
           const shoulder =
             side.hip === LANDMARK.RIGHT_HIP ? LANDMARK.RIGHT_SHOULDER : LANDMARK.LEFT_SHOULDER
@@ -99,6 +108,7 @@ export function useVideoAnalysis({
             // is a position; kneeAngle comes from world space because it is a
             // measurement. That split is deliberate.
             hipY: points[side.hip].y,
+            kneeY: points[side.knee].y,
             kneeAngle: angle(world[side.hip], world[side.knee], world[side.ankle]),
             trunkLean: trunkLeanDegrees(
               points[shoulder],
@@ -114,7 +124,13 @@ export function useVideoAnalysis({
       }
 
       setSamples(collected)
-      setAnalysis(analyseSet(collected))
+      setReview(
+        reviewSet({
+          samples: collected,
+          frames,
+          size: { width: video.videoWidth, height: video.videoHeight },
+        }),
+      )
     } catch (err) {
       // Without this the rejection is unhandled, the loop dies silently and
       // progress stays stuck - the button looks frozen for the rest of the
@@ -125,5 +141,14 @@ export function useVideoAnalysis({
     }
   }, [videoRef, landmarkerRef, clock, prepare, progress])
 
-  return { analyse, reset, progress, samples, analysis, error, isRunning: progress !== null }
+  return {
+    analyse,
+    reset,
+    progress,
+    samples,
+    analysis: review?.analysis ?? null,
+    review,
+    error,
+    isRunning: progress !== null,
+  }
 }

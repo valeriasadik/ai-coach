@@ -16,8 +16,14 @@ import Anthropic from '@anthropic-ai/sdk'
 /** Refuse anything larger: a set is reps, not a database. */
 const MAX_REPS = 40
 
-/** Short on purpose - this is a caption, not an essay. */
-const MAX_TOKENS = 400
+/** Short on purpose - this is a caption, not an essay. Three sentences fit easily. */
+const MAX_TOKENS = 250
+
+/**
+ * The cheapest current model. It only puts numbers that were already computed
+ * into words; nothing here needs a larger model (spec 007, G).
+ */
+export const MODEL = 'claude-haiku-5-5'
 
 const SYSTEM = `You write one short paragraph for someone who has just finished a set of squats.
 
@@ -174,12 +180,9 @@ export default async function handler(req: NodeRequest, res: ServerResponse): Pr
     const client = new Anthropic()
 
     const response = await client.messages.create({
-      model: 'claude-opus-5-5',
+      model: MODEL,
       max_tokens: MAX_TOKENS,
       system: SYSTEM,
-      // A caption is a simple task; the depth is in the measuring, which
-      // happened before this call.
-      output_config: { effort: 'low' },
       messages: [{ role: 'user', content: describe(payload) }],
     })
 

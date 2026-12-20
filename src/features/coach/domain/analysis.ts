@@ -11,7 +11,10 @@ const TRUSTWORTHY_CONFIDENCE = 0.5
 /** A repetition, measured against the best one in the same set. */
 export type RepResult = {
   index: number
+  /** Seconds: standing before the descent, the lowest point, standing again. */
+  startT: number
   bottomT: number
+  endT: number
   /** Depth as a share of the deepest repetition in this set. 1 = the deepest. */
   depthRatio: number
   /** Peak rise speed as a share of the fastest repetition. 1 = the fastest. */
@@ -23,6 +26,8 @@ export type RepResult = {
   /** Seconds down, seconds up. A set that slows usually slows on the way up. */
   descentSeconds: number
   ascentSeconds: number
+  /** Seconds near the bottom. */
+  pauseSeconds: number
   confidence: number
 }
 
@@ -101,13 +106,16 @@ export function analyseSet(samples: FrameSample[]): SetAnalysis {
 
   const results: RepResult[] = reps.map((rep, i) => ({
     index: rep.index,
+    startT: rep.startT,
     bottomT: rep.bottomT,
+    endT: rep.endT,
     depthRatio: ratio(rep.travel, bestTravel),
     speedRatio: ratio(speeds[i], bestSpeed),
     kneeAngle: rep.kneeAngle,
     trunkLean: rep.trunkLean,
     descentSeconds: rep.descentSeconds,
     ascentSeconds: rep.ascentSeconds,
+    pauseSeconds: rep.pauseSeconds,
     confidence: rep.confidence,
   }))
 

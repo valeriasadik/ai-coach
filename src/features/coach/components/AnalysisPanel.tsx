@@ -1,13 +1,14 @@
 import { Button } from '../../../shared/ui/Button'
-import { FocusStat } from '../../../shared/ui/FocusStat'
 import { Meter } from '../../../shared/ui/Meter'
 import { Notice } from '../../../shared/ui/Notice'
-import { Panel } from '../../../shared/ui/Panel'
 import type { SetAnalysis } from '../domain/analysis'
-import { percent } from '../domain/rep-summary'
+import type { SetReview } from '../domain/review'
 import type { FrameSample } from '../domain/types'
 import { Explanation } from './Explanation'
+import { FixCard } from './FixCard'
+import { RepChecksPanel } from './RepChecksPanel'
 import { RepTable } from './RepTable'
+import { SetupCard } from './SetupCard'
 import { SignalChart } from './SignalChart'
 
 type Props = {
@@ -17,6 +18,7 @@ type Props = {
   videoReady: boolean
   progress: number | null
   analysis: SetAnalysis | null
+  review: SetReview | null
   samples: FrameSample[] | null
   error: string | null
 }
@@ -35,11 +37,11 @@ export function AnalysisPanel({
   videoReady,
   progress,
   analysis,
+  review,
   samples,
   error,
 }: Props) {
   const busy = progress !== null
-  const lastRep = analysis?.reps.at(-1)
 
   return (
     <div className="flex flex-col gap-4">
@@ -63,20 +65,11 @@ export function AnalysisPanel({
 
       {analysis && (
         <>
-          {lastRep && (
-            <Panel aria-label="Fatigue in this set">
-              <FocusStat
-                label="Rise speed, last rep vs your best"
-                value={percent(lastRep.speedRatio)}
-                detail={
-                  <span className="text-ink-soft">
-                    {analysis.reps.length} {analysis.reps.length === 1 ? 'rep' : 'reps'} · seen with
-                    confidence {analysis.meanConfidence.toFixed(2)}
-                  </span>
-                }
-              />
-            </Panel>
-          )}
+          {review?.fix && <FixCard fix={review.fix} />}
+
+          {review && <SetupCard framing={review.framing} />}
+
+          {review && <RepChecksPanel reps={review.reps} results={analysis.reps} />}
 
           <RepTable analysis={analysis} />
 
