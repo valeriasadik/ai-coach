@@ -32,8 +32,8 @@ Status: draft (20 Dec 2026). To build after Valeria's deadlift clips (22 Dec).
    real time while training (needs rep detection that works on the fly, a
    separate spec).
 
-## Open questions
+## Decisions (20 Dec 2026)
 
-1. Accuracy default: Best (slower, smoother) or Faster?
-2. Show the "cm per pixel" maths screen in the export too (good for LinkedIn),
-   or only in the app?
+1. Accuracy default: **Best** (every frame, 30 a second). "Faster" stays as an option.
+2. The height maths screen ("171 cm → N px → X cm per pixel") is shown while
+   processing **and** as the opening seconds of the exported video.
