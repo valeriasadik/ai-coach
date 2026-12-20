@@ -7,7 +7,7 @@ type Props = {
   onChooseVideo: (event: React.ChangeEvent<HTMLInputElement>) => void
   onLoadedMetadata: () => void
   onPlay?: () => void
-  onPause: () => void
+  onPause?: () => void
   disabled: boolean
 }
 

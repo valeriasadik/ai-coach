@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { FramePoint, FramingFrame } from './types'
-import { cmPerFrameHeight } from './units'
+import { cmPerFrameHeight, measureScale } from './units'
 
 function frame(noseY: number, ankleY: number, visibility = 0.9): FramingFrame {
   const points: FramePoint[] = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility }))
@@ -32,5 +32,12 @@ describe('cmPerFrameHeight', () => {
         171,
       ),
     ).toBeNull()
+  })
+
+  it('remembers the standing frame it measured, for the maths screen', () => {
+    const frames = Array.from({ length: 20 }, (_, i) => ({ ...frame(0.15, 0.828), t: i / 10 }))
+    const scale = measureScale(frames, 171)
+    expect(scale).toMatchObject({ floorY: 0.828 })
+    expect(scale?.headY).toBeCloseTo(0.828 - 0.678 * 1.12)
   })
 })

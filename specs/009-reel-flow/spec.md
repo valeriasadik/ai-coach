@@ -1,6 +1,6 @@
 # 009 — The reel's flow: height first, analysis you can watch
 
-Status: draft (20 Dec 2026). To build after Valeria's deadlift clips (22 Dec).
+Status: implemented 20 Dec 2026, waiting for a test on Valeria's own clip
 
 ## What the reference reel really does (re-watched frame by frame)
 

@@ -23,24 +23,51 @@ const MIN_FRAMES = 5
 export const MIN_HEIGHT_CM = 100
 export const MAX_HEIGHT_CM = 230
 
-/** Centimetres per frame-height, or null when head and feet were not seen together. */
-export function cmPerFrameHeight(frames: readonly FramingFrame[], heightCm: number): number | null {
+export type ScaleInfo = {
+  /** Centimetres per frame-height. */
+  cmPerFrameHeight: number
+  /** The standing frame the scale was taken from: when, and where head and floor are. */
+  standingT: number
+  headY: number
+  floorY: number
+  x: number
+}
+
+/**
+ * Measure the scale and remember the frame it came from, so the app can show
+ * the maths ("171 cm is 1,070 px, so one pixel is 0.16 cm") on that frame.
+ * null when head and feet were not seen together often enough.
+ */
+export function measureScale(frames: readonly FramingFrame[], heightCm: number): ScaleInfo | null {
   if (!(heightCm >= MIN_HEIGHT_CM && heightCm <= MAX_HEIGHT_CM)) return null
 
-  const tallness: number[] = []
-  for (const { points } of frames) {
+  const standing: { tall: number; t: number; headY: number; floorY: number; x: number }[] = []
+  for (const { t, points } of frames) {
     const head = points[NOSE]
     const left = points[LANDMARK.LEFT_ANKLE]
     const right = points[LANDMARK.RIGHT_ANKLE]
     const ankle = right.visibility > left.visibility ? right : left
     if (head.visibility >= SEEN && ankle.visibility >= SEEN && ankle.y > head.y) {
-      tallness.push((ankle.y - head.y) * NOSE_TO_ANKLE_TO_HEIGHT)
+      const tall = (ankle.y - head.y) * NOSE_TO_ANKLE_TO_HEIGHT
+      // The crown sits above the nose by about a twelfth of the body.
+      standing.push({ tall, t, headY: ankle.y - tall, floorY: ankle.y, x: ankle.x })
     }
   }
-  if (tallness.length < MIN_FRAMES) return null
+  if (standing.length < MIN_FRAMES) return null
 
-  tallness.sort((a, b) => a - b)
-  const standing =
-    tallness[Math.min(tallness.length - 1, Math.floor(tallness.length * STANDING_PERCENTILE))]
-  return heightCm / standing
+  standing.sort((a, b) => a.tall - b.tall)
+  const pick =
+    standing[Math.min(standing.length - 1, Math.floor(standing.length * STANDING_PERCENTILE))]
+  return {
+    cmPerFrameHeight: heightCm / pick.tall,
+    standingT: pick.t,
+    headY: pick.headY,
+    floorY: pick.floorY,
+    x: pick.x,
+  }
+}
+
+/** Centimetres per frame-height, or null when head and feet were not seen together. */
+export function cmPerFrameHeight(frames: readonly FramingFrame[], heightCm: number): number | null {
+  return measureScale(frames, heightCm)?.cmPerFrameHeight ?? null
 }

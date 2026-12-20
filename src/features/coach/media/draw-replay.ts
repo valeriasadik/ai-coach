@@ -2,6 +2,7 @@ import { markedJoints } from '../domain/joints'
 import { poseAt, replayState, valuesAt } from '../domain/replay'
 import type { SetReview } from '../domain/review'
 import type { FramePoint, FrameSample, FramingFrame } from '../domain/types'
+import type { ScaleInfo } from '../domain/units'
 
 /** 9:16, the shape phones and LinkedIn's mobile feed show full screen. */
 export const REPLAY_WIDTH = 1080
@@ -61,6 +62,10 @@ export type ReplayFrameInput = {
   samples: readonly FrameSample[]
   /** Centimetres per frame-height from the user's height, or null. */
   scale: number | null
+  /** Length of the whole clip. While analysing, the samples stop at "now". */
+  duration?: number
+  /** A pill over the video, such as "Analysing · frame 421 of 1,235". */
+  banner?: string
 }
 
 function font(size: number, weight = 400): string {
@@ -103,7 +108,12 @@ export function drawReplayFrame(ctx: Ctx, input: ReplayFrameInput): void {
   ctx.fillText(review.profile.name.toUpperCase(), M, 130)
   ctx.fillStyle = C.inkSoft
   ctx.font = font(32, 500)
-  const repText = state.rep === null ? 'getting ready' : `rep ${state.rep} of ${state.total}`
+  // While analysing, the total is only what has been found so far.
+  const repText = input.banner
+    ? `${state.total} ${state.total === 1 ? 'rep' : 'reps'} found so far`
+    : state.rep === null
+      ? 'getting ready'
+      : `rep ${state.rep} of ${state.total}`
   ctx.fillText(`${review.framing.view ?? review.profile.view} view · ${repText}`, M, 182)
 
   const lastScore = state.finished.at(-1)?.score ?? null
@@ -122,7 +132,8 @@ export function drawReplayFrame(ctx: Ctx, input: ReplayFrameInput): void {
   drawLive(ctx, input, state.phase, live)
   drawVideo(ctx, input)
 
-  if (state.setDone && review.fix) drawFix(ctx, review.fix.text)
+  if (state.setDone && review.fix && !input.banner) drawFix(ctx, review.fix.text)
+  if (input.banner) drawBanner(ctx, input.banner)
 
   ctx.textAlign = 'center'
   ctx.fillStyle = C.inkSoft
@@ -183,7 +194,7 @@ function drawTrace(ctx: Ctx, input: ReplayFrameInput, currentRep: number | null)
   const low = Math.min(...hips)
   const high = Math.max(...hips)
   const span = Math.max(high - low, 1e-6)
-  const duration = samples[samples.length - 1].t || 1
+  const duration = input.duration || samples[samples.length - 1].t || 1
   const px = (time: number) => x0 + 28 + (time / duration) * (w - 56)
   // Lower in the frame is lower on the chart, like the body.
   const py = (hipY: number) => y0 + 50 + ((hipY - low) / span) * (h - 110)
@@ -366,4 +377,106 @@ function drawFix(ctx: Ctx, text: string) {
   ctx.fillText('ONE THING TO WORK ON', M + 60, y + 52)
   ctx.font = font(40, 700)
   lines.forEach((line, i) => ctx.fillText(line, M + 60, y + 104 + i * 52))
+}
+
+function drawBanner(ctx: Ctx, text: string) {
+  ctx.font = font(28, 700)
+  const width = ctx.measureText(text).width + 64
+  const x = (REPLAY_WIDTH - width) / 2
+  roundRect(ctx, x, 770, width, 64, 32)
+  ctx.fillStyle = C.accentSoft
+  ctx.fill()
+  ctx.fillStyle = C.accent
+  ctx.textAlign = 'center'
+  ctx.fillText(text, REPLAY_WIDTH / 2, 812)
+}
+
+export type ScaleIntroInput = {
+  video: CanvasImageSource
+  videoWidth: number
+  videoHeight: number
+  exercise: string
+  heightCm: number
+  scale: ScaleInfo
+}
+
+/**
+ * The opening of the shared video: how a phone clip becomes centimetres.
+ * Drawn on the standing frame the scale came from, with the measured line.
+ */
+export function drawScaleIntro(ctx: Ctx, input: ScaleIntroInput): void {
+  const { scale, videoHeight } = input
+  const bodyPx = (scale.floorY - scale.headY) * videoHeight
+  const cmPerPx = input.heightCm / bodyPx
+
+  ctx.fillStyle = C.ground
+  ctx.fillRect(0, 0, REPLAY_WIDTH, REPLAY_HEIGHT)
+  ctx.textAlign = 'left'
+  ctx.fillStyle = C.ink
+  ctx.font = font(68, 800)
+  ctx.fillText(input.exercise.toUpperCase(), M, 130)
+  ctx.fillStyle = C.inkSoft
+  ctx.font = font(32, 500)
+  ctx.fillText('Turning pixels into centimetres', M, 182)
+
+  // The standing frame, with a ruler from the crown to the floor.
+  const box = { x: M, y: 250, w: 560, h: 1500 }
+  const k = Math.min(box.w / input.videoWidth, box.h / input.videoHeight)
+  const w = input.videoWidth * k
+  const h = input.videoHeight * k
+  const x = box.x + (box.w - w) / 2
+  const y = box.y + (box.h - h) / 2
+  ctx.save()
+  roundRect(ctx, box.x, box.y, box.w, box.h, 32)
+  ctx.fillStyle = C.surface
+  ctx.fill()
+  ctx.clip()
+  ctx.drawImage(input.video, x, y, w, h)
+  const rulerX = Math.min(x + w - 40, x + scale.x * w + 90)
+  const top = y + scale.headY * h
+  const bottom = y + scale.floorY * h
+  ctx.strokeStyle = C.accent
+  ctx.lineWidth = 6
+  ctx.beginPath()
+  ctx.moveTo(rulerX, top)
+  ctx.lineTo(rulerX, bottom)
+  for (const end of [top, bottom]) {
+    ctx.moveTo(rulerX - 22, end)
+    ctx.lineTo(rulerX + 22, end)
+  }
+  ctx.stroke()
+  ctx.restore()
+
+  const rows: [string, string, string][] = [
+    ['Your height', `${input.heightCm} cm`, ''],
+    ['Head to floor in your video', `${Math.round(bodyPx).toLocaleString('en')} px`, ''],
+    ['So one pixel is', `${cmPerPx.toFixed(3)} cm`, 'every distance and speed after this uses it'],
+  ]
+  const colX = box.x + box.w + 44
+  rows.forEach(([label, value, note], i) => {
+    const top = 360 + i * 380
+    ctx.textAlign = 'left'
+    ctx.fillStyle = C.inkSoft
+    ctx.font = font(30, 500)
+    ctx.fillText(label, colX, top)
+    ctx.fillStyle = i === 2 ? C.accent : C.ink
+    ctx.font = font(70, 800)
+    ctx.fillText(value, colX, top + 90)
+    if (note) {
+      ctx.fillStyle = C.inkSoft
+      ctx.font = font(26, 500)
+      wrap(ctx, note, REPLAY_WIDTH - colX - M).forEach((line, j) =>
+        ctx.fillText(line, colX, top + 140 + j * 34),
+      )
+    }
+  })
+
+  ctx.textAlign = 'center'
+  ctx.fillStyle = C.inkSoft
+  ctx.font = font(26, 500)
+  ctx.fillText(
+    'AI Coach · measured on this phone, video never uploaded',
+    REPLAY_WIDTH / 2,
+    REPLAY_HEIGHT - 34,
+  )
 }

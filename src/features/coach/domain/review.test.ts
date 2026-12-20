@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { repScore, type RepChecks } from './checks'
 import { SQUAT } from './exercises/squat'
 import { chooseFix } from './fix'
-import { reviewSet } from './review'
+import { atReviewRate, reviewSet } from './review'
 import type { FramePoint, FrameSample, FramingFrame } from './types'
 
 const SIZE = { width: 1080, height: 1920 }
@@ -164,5 +164,30 @@ describe('chooseFix', () => {
       })),
     }))
     expect(chooseFix(SQUAT, reps).kind).toBe('none')
+  })
+})
+
+describe('atReviewRate', () => {
+  it('gives the same reps at 30 frames a second as at 10', () => {
+    const ten = squatSet()
+    const thirty: typeof ten = []
+    for (let i = 0; i < ten.length - 1; i++) {
+      const a = ten[i]
+      const b = ten[i + 1]
+      for (const k of [0, 1 / 3, 2 / 3]) {
+        thirty.push({
+          ...a,
+          t: Number((a.t + k * 0.1).toFixed(4)),
+          hipY: a.hipY + (b.hipY - a.hipY) * k,
+          kneeAngle: a.kneeAngle + (b.kneeAngle - a.kneeAngle) * k,
+        })
+      }
+    }
+    expect(atReviewRate(thirty).length).toBeCloseTo(ten.length - 1, -1)
+    const at10 = reviewSet({ samples: ten, frames: frames(), size: SIZE })
+    const at30 = reviewSet({ samples: thirty, frames: frames(), size: SIZE })
+    expect(at30.analysis.reps.map((r) => r.bottomT)).toEqual(
+      at10.analysis.reps.map((r) => r.bottomT),
+    )
   })
 })

@@ -13,6 +13,23 @@ export type SetReview = {
   fix: Fix | null
 }
 
+/**
+ * Rep detection and its thresholds were tuned on ten samples a second (see
+ * reps.ts). When the clip is analysed at 30 frames a second for a smoother
+ * replay, the review still reads the set at ten a second, so the same clip
+ * gives the same reps at either accuracy.
+ */
+export const REVIEW_STEP_SECONDS = 0.1
+
+export function atReviewRate(samples: readonly FrameSample[]): FrameSample[] {
+  const kept: FrameSample[] = []
+  for (const sample of samples) {
+    const last = kept[kept.length - 1]
+    if (!last || sample.t - last.t >= REVIEW_STEP_SECONDS - 1e-6) kept.push(sample)
+  }
+  return kept
+}
+
 export type ReviewInput = {
   samples: readonly FrameSample[]
   frames: readonly FramingFrame[]
@@ -25,13 +42,14 @@ export type ReviewInput = {
  * video or a model.
  */
 export function reviewSet(input: ReviewInput, profile: ExerciseProfile = SQUAT): SetReview {
-  const analysis = analyseSet([...input.samples])
+  const samples = atReviewRate(input.samples)
+  const analysis = analyseSet(samples)
   const framing = checkFraming(input.frames, input.size, profile.view)
   // Only a confirmed view unlocks view-dependent checks; "unknown" does not.
   const viewConfirmed = framing.checks.some((c) => c.id === 'view' && c.status === 'ok')
 
   const reps = analysis.reps.map((rep) =>
-    evaluateRep(profile, { rep, set: analysis, samples: input.samples }, viewConfirmed),
+    evaluateRep(profile, { rep, set: analysis, samples }, viewConfirmed),
   )
 
   return {

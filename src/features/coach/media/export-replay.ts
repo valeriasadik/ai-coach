@@ -1,10 +1,22 @@
 import { seekTo } from './video'
-import { drawReplayFrame, REPLAY_HEIGHT, REPLAY_WIDTH, type ReplayFrameInput } from './draw-replay'
+import type { ScaleInfo } from '../domain/units'
+import {
+  drawReplayFrame,
+  drawScaleIntro,
+  REPLAY_HEIGHT,
+  REPLAY_WIDTH,
+  type ReplayFrameInput,
+} from './draw-replay'
 
 const FPS = 30
+/** The height-maths screen at the start of the shared video. */
+const INTRO_SECONDS = 2.5
 
 export type ExportInput = Omit<ReplayFrameInput, 'video' | 't' | 'videoWidth' | 'videoHeight'> & {
   video: HTMLVideoElement
+  /** With both, the video opens on the "pixels into centimetres" screen. */
+  heightCm?: number | null
+  scaleInfo?: ScaleInfo | null
   onProgress: (share: number) => void
   signal?: AbortSignal
 }
@@ -44,7 +56,26 @@ export async function exportReplay(input: ExportInput): Promise<Blob> {
 
   const duration = video.duration
   const frameCount = Math.max(1, Math.floor(duration * FPS))
+  const intro =
+    input.scaleInfo && input.heightCm ? { scale: input.scaleInfo, heightCm: input.heightCm } : null
+  const introFrames = intro ? Math.round(INTRO_SECONDS * FPS) : 0
+  const totalFrames = introFrames + frameCount
   try {
+    if (intro) {
+      await seekTo(video, intro.scale.standingT)
+      for (let i = 0; i < introFrames; i++) {
+        drawScaleIntro(ctx, {
+          video,
+          videoWidth: video.videoWidth,
+          videoHeight: video.videoHeight,
+          exercise: input.review.profile.name,
+          heightCm: intro.heightCm,
+          scale: intro.scale,
+        })
+        await source.add(i / FPS, 1 / FPS)
+        input.onProgress((i + 1) / totalFrames)
+      }
+    }
     for (let i = 0; i < frameCount; i++) {
       if (input.signal?.aborted) {
         await output.cancel()
@@ -59,8 +90,8 @@ export async function exportReplay(input: ExportInput): Promise<Blob> {
         videoHeight: video.videoHeight,
         t,
       })
-      await source.add(t, 1 / FPS)
-      input.onProgress((i + 1) / frameCount)
+      await source.add((introFrames + i) / FPS, 1 / FPS)
+      input.onProgress((introFrames + i + 1) / totalFrames)
     }
     await output.finalize()
   } catch (error) {

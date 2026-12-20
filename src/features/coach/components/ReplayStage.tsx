@@ -4,7 +4,7 @@ import { Meter } from '../../../shared/ui/Meter'
 import { Notice } from '../../../shared/ui/Notice'
 import type { SetReview } from '../domain/review'
 import type { FrameSample, FramingFrame } from '../domain/types'
-import { cmPerFrameHeight } from '../domain/units'
+import { measureScale } from '../domain/units'
 import { drawReplayFrame, REPLAY_HEIGHT, REPLAY_WIDTH } from '../media/draw-replay'
 import { exportReplay, shareOrDownload } from '../media/export-replay'
 
@@ -14,6 +14,8 @@ type Props = {
   samples: readonly FrameSample[]
   frames: readonly FramingFrame[]
   heightCm: number | null
+  /** Start playing as soon as the first frame is drawn: the analysis just ended. */
+  autoPlay?: boolean
 }
 
 type ExportState =
@@ -32,7 +34,14 @@ function clock(seconds: number): string {
  * panel, drawn on one canvas. The same drawing function renders the exported
  * MP4, so what you see here is what you share.
  */
-export function ReplayStage({ videoRef, review, samples, frames, heightCm }: Props) {
+export function ReplayStage({
+  videoRef,
+  review,
+  samples,
+  frames,
+  heightCm,
+  autoPlay = false,
+}: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rafRef = useRef(0)
   const abortRef = useRef<AbortController | null>(null)
@@ -40,10 +49,11 @@ export function ReplayStage({ videoRef, review, samples, frames, heightCm }: Pro
   const [time, setTime] = useState(0)
   const [exporting, setExporting] = useState<ExportState>({ kind: 'idle' })
 
-  const scale = useMemo(
-    () => (heightCm ? cmPerFrameHeight(frames, heightCm) : null),
+  const scaleInfo = useMemo(
+    () => (heightCm ? measureScale(frames, heightCm) : null),
     [frames, heightCm],
   )
+  const scale = scaleInfo?.cmPerFrameHeight ?? null
   const [duration, setDuration] = useState(0)
 
   const draw = useCallback(() => {
@@ -121,6 +131,20 @@ export function ReplayStage({ videoRef, review, samples, frames, heightCm }: Pro
     startLoop()
   }
 
+  const togglePlayRef = useRef(togglePlay)
+  useEffect(() => {
+    togglePlayRef.current = togglePlay
+  })
+
+  // Straight from analysis to the replay, like the reel: no extra tap.
+  const autoPlayed = useRef(false)
+  useEffect(() => {
+    if (!autoPlay || autoPlayed.current) return
+    autoPlayed.current = true
+    const timer = setTimeout(() => void togglePlayRef.current(), 300)
+    return () => clearTimeout(timer)
+  }, [autoPlay])
+
   function scrub(seconds: number) {
     const video = videoRef.current
     if (!video) return
@@ -143,6 +167,8 @@ export function ReplayStage({ videoRef, review, samples, frames, heightCm }: Pro
         frames,
         samples,
         scale,
+        heightCm,
+        scaleInfo,
         signal: controller.signal,
         onProgress: (progress) => setExporting({ kind: 'running', progress }),
       })
