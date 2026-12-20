@@ -16,7 +16,7 @@ their evolution (photos and exercise videos).
 - Single user (me). No auth, no RGPD flow yet.
 - Only computed **metrics** are stored. No videos or photos on a server.
 - UI in English.
-- Visual identity: the existing neobrutalist style of the coach, light theme only. See `design-system.md`.
+- Visual identity: calm, non-judgemental, trend-first (spec 004). See `design-system.md`.
 - Data is local first, behind repository interfaces so a backend can replace it later.
 
 ## 4. Capabilities

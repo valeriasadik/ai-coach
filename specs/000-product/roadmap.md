@@ -6,7 +6,7 @@ Product context: `spec.md`. Each feature gets its own `specs/<NNN-feature>/`.
 ## Confirmed stack decisions
 - Already in the repo: React 19, TypeScript strict, Vite, oxlint, vitest.
 - Added from M1: React Router, React Hook Form + Zod, Recharts, date-fns, Prettier, React Testing Library + user-event, Tailwind CSS v4 (+ clsx).
-- Design: `design-system.md` is the visual source of truth (neobrutalist identity from the coach, light only, bottom tab nav on mobile). Dark theme is a later, separate task.
+- Design: `design-system.md` is the visual source of truth: calm trend direction (spec 004), light by default, dark gym theme on the coach, bottom tab nav on phones.
 - Data state: TanStack Query on top of repository interfaces. UI state: `useState`, `useReducer`, Context. No Redux or Zustand unless a spec proves the need.
 - Each addition is recorded in the `plan.md` of the feature that first needs it.
 
@@ -22,20 +22,13 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 - Set up: Prettier, RTL, Zod schemas as the source of types.
 - Learning checklist (Angular to React): no `useEffect` for derived data, immutable updates, repositories provided through Context, no premature `useMemo`.
 
-## Next session (from 2026-12-19)
-Decision (2026-12-18): **bring the backend (M4) forward**, so the same data is on the laptop and the phone.
-
-1. **Walk through the code together** before changing anything: weigh-ins end to end, then the coach.
-2. **Backend spec (004).** Decide first:
-   - Supabase (Postgres + auth + hosting, fastest) or FastAPI + Postgres (more portfolio value, more to run).
-   - Where it is hosted: EU region, because this is health data.
-   - Sign-in even with one user: without it anyone with the URL could read the data.
-   - Same `DatedRecordRepository` contract: only new implementations change, the screens do not.
-   - What happens to data already in localStorage (one-time upload).
-3. **Import my real data** from the trainer's spreadsheets straight into the backend. Own spec. Real data never in git.
-4. **Use it on my phone**: deploy (Vercel), sign in, check the screens on a real device.
-5. **New visual direction**, calmer than neobrutalism: references (Strong, Hevy, MacroFactor, Fitbod, Apple Fitness, Whoop, Oura, Ladder), criteria, 2-3 directions on the weigh-ins screen, then update `design-system.md` and the tokens.
-6. Later for daily phone use: installable PWA and a quicker way to log today's weight.
+## Next (from 2026-12-20)
+1. **Spec 004, calm design**: tokens, components and every screen in the new look (done 2026-12-20).
+2. **Import my real data** from the trainer's spreadsheets. Own spec. Real data never in git.
+3. **Backend with Supabase** (M4, brought forward): same `DatedRecordRepository` contract, EU region, sign-in, one-time upload of what is in localStorage.
+4. **Use it on my phone**: deploy, sign in, daily use; note what bothers me.
+5. **Put more energy into the coach video** — the strongest part of the product: more exercises beyond the squat, link an analysis to a workout, evolution over time, a shareable result.
+6. Later: global dark mode switch, installable PWA.
 
 ## Done outside the milestones
 - Spec 003 (2026-12-18): coach code moved into `src/features/coach`, same layers as the other features. Still to do: restyle the coach with the design system and Tailwind.
