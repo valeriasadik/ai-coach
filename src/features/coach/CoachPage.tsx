@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { Button } from '../../shared/ui/Button'
 import { Icon } from '../../shared/ui/icons'
 import { Meter } from '../../shared/ui/Meter'
@@ -42,6 +42,11 @@ const ACCURACY_OPTIONS = [
 
 const EXERCISE_OPTIONS = [{ value: 'squat', label: 'Squat' }] as const
 
+/** Null in production, so the build drops the button and everything only it needs. */
+const SaveClipButton = import.meta.env.DEV
+  ? lazy(() => import('./calibration/SaveClipButton'))
+  : null
+
 function gradeLabel(modelState: ModelState, videoReady: boolean): string {
   if (modelState === 'loading') return 'Loading the model'
   if (modelState === 'failed') return 'Model unavailable'
@@ -56,6 +61,7 @@ function gradeLabel(modelState: ModelState, videoReady: boolean): string {
  */
 export default function CoachPage() {
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
+  const [videoName, setVideoName] = useState('')
   const [videoReady, setVideoReady] = useState(false)
   const [accuracy, setAccuracy] = useState<Accuracy>('best')
   const [heightCm, setHeightCm] = useHeight()
@@ -116,6 +122,7 @@ export default function CoachPage() {
     // Everything about the previous clip is now stale.
     clearVideo()
     setVideoUrl(URL.createObjectURL(file))
+    setVideoName(file.name)
 
     // Only now is the download worth making: someone has committed a video.
     void load()
@@ -269,6 +276,17 @@ export default function CoachPage() {
           <Button fullWidth onClick={clearVideo}>
             Grade another video
           </Button>
+          {SaveClipButton && analysis.capture && (
+            <Suspense>
+              <SaveClipButton
+                fileName={videoName}
+                heightCm={heightCm}
+                frames={analysis.frames}
+                review={analysis.review}
+                {...analysis.capture}
+              />
+            </Suspense>
+          )}
           {hasReps && analysis.analysis && (
             <AnalysisPanel
               analysis={analysis.analysis}

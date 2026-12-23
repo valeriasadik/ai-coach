@@ -12,6 +12,7 @@ const analysisState: { current: VideoAnalysis } = {
     analysis: null,
     review: null,
     frames: null,
+    capture: null,
     error: null,
     isRunning: false,
   },

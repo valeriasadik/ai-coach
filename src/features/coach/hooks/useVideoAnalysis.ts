@@ -6,7 +6,8 @@ import { isReadyToAnalyse, seekTo, wakeDecoder } from '../media/video'
 import type { MonotonicClock } from '../domain/monotonic-clock'
 import type { SetAnalysis } from '../domain/analysis'
 import { reviewSet, type SetReview } from '../domain/review'
-import type { FrameSample, FramingFrame } from '../domain/types'
+import type { FrameSize } from '../domain/framing'
+import type { FrameSample, FramingFrame, Point3D } from '../domain/types'
 
 /** "Best" reads every frame of a 30 fps clip; "Faster" one in three. */
 export const ACCURACY = {
@@ -32,6 +33,12 @@ export type LiveFrame = {
   review: SetReview
 }
 
+export type Capture = {
+  size: FrameSize
+  /** The world points of each analysed frame, in the same order as `frames`. */
+  world: Point3D[][]
+}
+
 type Options = {
   videoRef: React.RefObject<HTMLVideoElement | null>
   landmarkerRef: React.RefObject<PoseLandmarker | null>
@@ -55,6 +62,8 @@ export type VideoAnalysis = {
   review: SetReview | null
   /** The analysed poses, for the replay. In memory only. */
   frames: FramingFrame[] | null
+  /** What else is needed to save the clip as test data. In memory only. */
+  capture: Capture | null
   error: string | null
   isRunning: boolean
 }
@@ -70,6 +79,7 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
   const [samples, setSamples] = useState<FrameSample[] | null>(null)
   const [review, setReview] = useState<SetReview | null>(null)
   const [frames, setFrames] = useState<FramingFrame[] | null>(null)
+  const [capture, setCapture] = useState<Capture | null>(null)
   const [error, setError] = useState<string | null>(null)
   // A ref, not state: a second click must be refused before React re-renders.
   const runningRef = useRef(false)
@@ -78,6 +88,7 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
     setSamples(null)
     setReview(null)
     setFrames(null)
+    setCapture(null)
     setError(null)
     setProgress(null)
   }, [])
@@ -107,11 +118,13 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
       const collected: FrameSample[] = []
       // Kept in memory for the set-up check and the replay; never stored or sent.
       const poses: FramingFrame[] = []
+      const worldPoses: Point3D[][] = []
       let live = reviewSet({ samples: [], frames: [], size })
 
       setSamples(null)
       setReview(null)
       setFrames(null)
+      setCapture(null)
       setError(null)
       setProgress(0)
 
@@ -132,6 +145,7 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
               visibility: visibility ?? 0,
             }))
             poses.push({ t, points })
+            worldPoses.push(world.map(({ x, y, z }) => ({ x, y, z })))
             collected.push(toFrameSample({ t, points, world, size, side: nearSide(points) }))
           }
 
@@ -153,6 +167,7 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
 
         setSamples(collected)
         setFrames(poses)
+        setCapture({ size, world: worldPoses })
         setReview(reviewSet({ samples: collected, frames: poses, size }))
       } catch (err) {
         // Without this the rejection is unhandled, the loop dies silently and
@@ -175,6 +190,7 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
     analysis: review?.analysis ?? null,
     review,
     frames,
+    capture,
     error,
     isRunning: progress !== null,
   }
