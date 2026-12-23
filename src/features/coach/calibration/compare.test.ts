@@ -56,6 +56,17 @@ describe('compare', () => {
     expect(compare(review([{ bottomT: 4.3 }, { bottomT: 4.6 }], null), judged)).toEqual([])
   })
 
+  it('reports a borderline answer to a clear judgement, but not to an unsure one', () => {
+    const coach = review([{ bottomT: 4, checks: { depth: 'borderline' } }], null)
+    expect(compare(coach, truth([{ bottomT: 4, depth: 'ok' }]))).toEqual([
+      'rep at 4.0 s: depth is ok, coach says borderline',
+    ])
+    expect(compare(coach, truth([{ bottomT: 4, depth: 'fault' }]))).toEqual([
+      'rep at 4.0 s: depth is fault, coach says borderline',
+    ])
+    expect(compare(coach, truth([{ bottomT: 4 }]))).toEqual([])
+  })
+
   it('reports a check that disagrees, and one that could not measure a judged rep', () => {
     const coach = review([{ bottomT: 4, checks: { depth: 'met', standUp: 'not-measured' } }], null)
     expect(compare(coach, truth([{ bottomT: 4, depth: 'fault', fullStand: 'ok' }]))).toEqual([

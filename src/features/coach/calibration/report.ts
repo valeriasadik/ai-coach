@@ -1,8 +1,14 @@
+import type { CheckStatus } from '../domain/checks'
 import type { SetReview } from '../domain/review'
 import type { TruthFile } from './clip-file'
 import { CHECK_IDS, compare, disagree, JUDGED, pairReps } from './compare'
 
-const COACH_WORDS = { met: 'ok', 'not-met': 'fault', 'not-measured': 'not measured' } as const
+const COACH_WORDS: Record<CheckStatus, string> = {
+  met: 'ok',
+  borderline: 'borderline',
+  'not-met': 'fault',
+  'not-measured': 'not measured',
+}
 
 const COLUMNS = ['rep', 'check', 'number', 'shown', 'coach', 'trainer', ''] as const
 type Row = readonly string[]

@@ -118,7 +118,7 @@ describe('reviewSet (squat)', () => {
     })
     expect(review.framing.ready).toBe(false)
     expect(statuses(review.reps[0])).toMatchObject({ depth: 'not-measured', trunk: 'not-measured' })
-    expect(review.reps[0]).toMatchObject({ measured: 3, met: 3 })
+    expect(review.reps[0]).toMatchObject({ judged: 3, met: 3 })
     // The shallow depth cannot be seen from the front, so it is not the fix.
     expect(review.fix?.kind).toBe('none')
   })
@@ -129,7 +129,7 @@ describe('reviewSet (squat)', () => {
       frames: frames(),
       size: SIZE,
     })
-    expect(review.reps.every((rep) => rep.measured === 0)).toBe(true)
+    expect(review.reps.every((rep) => rep.judged === 0)).toBe(true)
     expect(review.reps.map(repScore)).toEqual([null, null, null, null])
     expect(review.fix).toEqual({
       kind: 'unmeasured',
@@ -203,7 +203,8 @@ describe('chooseFix', () => {
     const reps: RepChecks[] = [1, 2, 3, 4, 5, 6].map((rep) => ({
       rep,
       met: rep === 6 ? 4 : 5,
-      measured: 5,
+      judged: 5,
+      borderline: 0,
       checks: SQUAT.checks.map((definition) => ({
         id: definition.id,
         label: definition.label,

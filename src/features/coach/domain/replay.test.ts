@@ -42,8 +42,8 @@ describe('replayState', () => {
   const review = {
     analysis: { reps: [rep(1, 1), rep(2, 6)] },
     reps: [
-      { rep: 1, met: 4, measured: 5, checks: [] },
-      { rep: 2, met: 5, measured: 5, checks: [] },
+      { rep: 1, met: 4, judged: 5, borderline: 0, checks: [] },
+      { rep: 2, met: 5, judged: 5, borderline: 0, checks: [] },
     ],
   } as unknown as SetReview
 

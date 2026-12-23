@@ -15,6 +15,7 @@ const FAILING_SHARE = 1 / 3
  */
 export function chooseFix(profile: ExerciseProfile, reps: readonly RepChecks[]): Fix {
   let anyMeasured = false
+  let allMet = true
 
   for (const definition of profile.checks) {
     const results = reps.flatMap((rep) => {
@@ -24,6 +25,7 @@ export function chooseFix(profile: ExerciseProfile, reps: readonly RepChecks[]):
     const measured = results.filter(({ check }) => check.status !== 'not-measured')
     if (measured.length === 0) continue
     anyMeasured = true
+    if (measured.some(({ check }) => check.status !== 'met')) allMet = false
 
     const failures: CheckFailure[] = measured
       .filter(({ check }) => check.status === 'not-met')
@@ -41,7 +43,9 @@ export function chooseFix(profile: ExerciseProfile, reps: readonly RepChecks[]):
   return anyMeasured
     ? {
         kind: 'none',
-        text: 'Nothing to fix in this set: every check that could be measured was met.',
+        text: allMet
+          ? 'Nothing to fix in this set: every check that could be measured was met.'
+          : 'Nothing to fix in this set: no check was missed often enough to be a habit.',
       }
     : {
         kind: 'unmeasured',

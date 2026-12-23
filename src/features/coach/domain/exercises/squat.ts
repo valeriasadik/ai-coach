@@ -1,5 +1,5 @@
 import type { CheckDefinition, ExerciseProfile } from '../checks'
-import { sampleAt } from '../checks'
+import { metWhen, sampleAt } from '../checks'
 
 /** Hip y may sit this far above knee y (fraction of frame) and still count as level. */
 const DEPTH_TOLERANCE = 0.01
@@ -26,7 +26,11 @@ const depth: CheckDefinition = {
     // y grows downwards: a hip lower than the knee has the larger y.
     const gap = bottom.kneeY - bottom.hipY
     const met = gap <= DEPTH_TOLERANCE
-    return { met, value: met ? 'Hip at knee height or lower' : 'Hip above knee height', raw: gap }
+    return {
+      status: metWhen(met),
+      value: met ? 'Hip at knee height or lower' : 'Hip above knee height',
+      raw: gap,
+    }
   },
   fix: (failures, measured) =>
     `Go a little lower: in ${failures.length} of ${measured} reps your hip stayed above knee height.`,
@@ -45,7 +49,7 @@ const standUp: CheckDefinition = {
     if (after.length === 0) return null
     const straightest = Math.max(...after.map((s) => s.kneeAngle))
     return {
-      met: straightest >= STANDING_KNEE_DEGREES,
+      status: metWhen(straightest >= STANDING_KNEE_DEGREES),
       value: `${Math.round(straightest)}°`,
       raw: straightest,
     }
@@ -66,7 +70,7 @@ const trunk: CheckDefinition = {
     if (leans.length === 0 || !Number.isFinite(rep.trunkLean)) return null
     const extra = rep.trunkLean - Math.min(...leans)
     return {
-      met: extra <= EXTRA_LEAN_DEGREES,
+      status: metWhen(extra <= EXTRA_LEAN_DEGREES),
       value:
         extra < 0.5
           ? `${Math.round(rep.trunkLean)}°, the most upright`
@@ -88,7 +92,7 @@ const lowering: CheckDefinition = {
   measure: ({ rep }) => {
     if (!Number.isFinite(rep.descentSeconds) || rep.descentSeconds <= 0) return null
     return {
-      met: rep.descentSeconds >= LOWERING_TARGET_SECONDS,
+      status: metWhen(rep.descentSeconds >= LOWERING_TARGET_SECONDS),
       value: `${rep.descentSeconds.toFixed(1)} s`,
       raw: rep.descentSeconds,
     }
@@ -107,7 +111,7 @@ const speed: CheckDefinition = {
   measure: ({ rep }) => {
     if (!Number.isFinite(rep.speedRatio) || rep.speedRatio <= 0) return null
     return {
-      met: rep.speedRatio >= SPEED_HELD_SHARE,
+      status: metWhen(rep.speedRatio >= SPEED_HELD_SHARE),
       value: `${Math.round(rep.speedRatio * 100)}%`,
       raw: rep.speedRatio,
     }

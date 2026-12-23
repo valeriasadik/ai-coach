@@ -6,6 +6,7 @@ import { Panel } from '../../../shared/ui/Panel'
 
 const WORDS: Record<CheckStatus, string> = {
   met: 'Met',
+  borderline: 'Borderline',
   'not-met': 'Not met',
   'not-measured': 'Not measured',
 }
@@ -15,8 +16,24 @@ type Props = {
   results: readonly RepResult[]
 }
 
+/** The count of a rep, and under it what was left out of that count. */
+function summary({ checks, met, judged, borderline }: RepChecks): {
+  headline: string
+  rest: string
+} {
+  const unmeasured = checks.length - judged - borderline
+  if (unmeasured === checks.length) return { headline: 'Not measured', rest: '' }
+
+  const parts = [
+    judged > 0 && `${met} of ${judged} met`,
+    borderline > 0 && `${borderline} borderline`,
+    unmeasured > 0 && `${unmeasured} not measured`,
+  ].filter((part) => part !== false)
+  return { headline: parts[0], rest: parts.slice(1).join(' · ') }
+}
+
 /**
- * What a trainer checks, rep by rep. The count is of measured checks only:
+ * What a trainer checks, rep by rep. The count is of clear answers only:
  * "3 of 3 met, 2 not measured" is honest where "3 of 5" would not be.
  */
 export function RepChecksPanel({ reps, results }: Props) {
@@ -27,7 +44,7 @@ export function RepChecksPanel({ reps, results }: Props) {
       <ul className="m-0 flex list-none flex-col p-0">
         {reps.map((rep) => {
           const result = results.find((r) => r.index === rep.rep)
-          const unmeasured = rep.checks.length - rep.measured
+          const { headline, rest } = summary(rep)
           return (
             <li key={rep.rep} className="border-t border-line first:border-t-0">
               <details className="group py-3">
@@ -42,14 +59,8 @@ export function RepChecksPanel({ reps, results }: Props) {
                     )}
                   </span>
                   <span className="text-right text-label tabular-nums">
-                    <span className="block font-medium">
-                      {rep.measured === 0 ? 'Not measured' : `${rep.met} of ${rep.measured} met`}
-                    </span>
-                    {unmeasured > 0 && rep.measured > 0 && (
-                      <span className="block text-caption text-ink-soft">
-                        {unmeasured} not measured
-                      </span>
-                    )}
+                    <span className="block font-medium">{headline}</span>
+                    {rest && <span className="block text-caption text-ink-soft">{rest}</span>}
                   </span>
                 </summary>
                 <ul className="m-0 mt-3 flex list-none flex-col gap-2.5 p-0">

@@ -2,14 +2,17 @@ import type { RepResult, SetAnalysis } from './analysis'
 import type { CameraView } from './framing'
 import type { FrameSample } from './types'
 
+/** What a number says: "borderline" is too close to the limit to call either way. */
+export type MeasuredStatus = 'met' | 'borderline' | 'not-met'
+
 /**
  * "What a trainer checks", one rep at a time.
  *
- * Three states, on purpose. "Not measured" is not a polite "met": it means the
- * body part was not seen, or the camera angle cannot show it, and it never
- * counts towards the score in either direction.
+ * Neither "borderline" nor "not measured" counts towards the score, in either
+ * direction. "Not measured" is not a polite "met": it means the body part was
+ * not seen, or the camera angle cannot show it.
  */
-export type CheckStatus = 'met' | 'not-met' | 'not-measured'
+export type CheckStatus = MeasuredStatus | 'not-measured'
 
 export type CheckResult = {
   id: string
@@ -27,7 +30,9 @@ export type RepChecks = {
   rep: number
   checks: CheckResult[]
   met: number
-  measured: number
+  /** Checks with a clear answer: met or not met. */
+  judged: number
+  borderline: number
 }
 
 /** Everything a check may look at for one rep. */
@@ -37,7 +42,12 @@ export type RepContext = {
   samples: readonly FrameSample[]
 }
 
-export type Measurement = { met: boolean; value: string; raw: number }
+export type Measurement = { status: MeasuredStatus; value: string; raw: number }
+
+/** For checks with a single limit and no borderline range. */
+export function metWhen(condition: boolean): MeasuredStatus {
+  return condition ? 'met' : 'not-met'
+}
 
 export type CheckDefinition = {
   id: string
@@ -76,30 +86,28 @@ export function evaluateRep(
     const measurable = seen && (!definition.needsView || viewConfirmed)
     const measurement = measurable ? definition.measure(context) : null
     if (!measurement) return { ...base, status: 'not-measured', value: null, raw: null }
-    return {
-      ...base,
-      status: measurement.met ? 'met' : 'not-met',
-      value: measurement.value,
-      raw: measurement.raw,
-    }
+    return { ...base, ...measurement }
   })
+  const count = (status: CheckStatus) => checks.filter((check) => check.status === status).length
+  const met = count('met')
 
   return {
     rep: context.rep.index,
     checks,
-    met: checks.filter((check) => check.status === 'met').length,
-    measured: checks.filter((check) => check.status !== 'not-measured').length,
+    met,
+    judged: met + count('not-met'),
+    borderline: count('borderline'),
   }
 }
 
 /**
- * Met ÷ measured, out of 100. Only for the shareable image: in the app the
- * count ("4 of 5 checks met") is shown instead. null when nothing was measured,
+ * Met ÷ judged, out of 100. Only for the shareable image: in the app the
+ * count ("4 of 5 checks met") is shown instead. null when nothing had a clear answer,
  * because 0 would claim every check failed.
  */
 export function repScore(rep: RepChecks): number | null {
-  if (rep.measured === 0) return null
-  return Math.round((rep.met / rep.measured) * 100)
+  if (rep.judged === 0) return null
+  return Math.round((rep.met / rep.judged) * 100)
 }
 
 /** The sample closest in time to `t`. */
