@@ -33,6 +33,15 @@ export type FramingReport = {
 
 export type FrameSize = { width: number; height: number }
 
+type Span = { startT: number; endT: number }
+
+export type FramingContext = {
+  /** The leg the clip is measured on. Without it, the best seen in these frames. */
+  leg?: Leg
+  /** Where the reps are, so that a step between them is not taken for a moving phone. */
+  reps?: readonly Span[]
+}
+
 const NOSE = 0
 /** Share of frames that must show the whole body. */
 const WHOLE_BODY_SHARE = 0.9
@@ -47,7 +56,7 @@ const NOSE_TO_ANKLE_TO_HEIGHT = 1.12
 /** Shoulder width ÷ torso length, in pixels. Front-on ≈ 0.75, 45° ≈ 0.5, side ≈ 0.15. */
 const SIDE_MAX_RATIO = 0.3
 const ANGLED_MAX_RATIO = 0.6
-/** Feet drift (as a share of body height) above which the phone moved. */
+/** Feet drift within a rep (as a share of body height) above which the phone moved. */
 const MAX_FEET_DRIFT = 0.06
 const MIN_VISIBILITY = 0.7
 /** Fewer frames than this and nothing can be judged. */
@@ -77,7 +86,7 @@ export function checkFraming(
   frames: readonly FramingFrame[],
   size: FrameSize,
   expected: CameraView,
-  leg: Leg = clipLeg(frames),
+  { leg = clipLeg(frames), reps = [] }: FramingContext = {},
 ): FramingReport {
   if (frames.length < MIN_FRAMES || size.width <= 0 || size.height <= 0) {
     const detail = 'Not enough of the clip showed a person to judge this.'
@@ -97,7 +106,8 @@ export function checkFraming(
   const checks = [
     wholeBody(frames, leg),
     distance(frames, leg),
-    ...viewAndSteady(frames, size, expected, leg),
+    cameraAngle(frames, size, expected),
+    steady(frames, size, leg, reps),
     visibility(frames),
   ]
   const viewCheck = checks.find((check) => check.id === 'view')
@@ -183,93 +193,105 @@ function distance(frames: readonly FramingFrame[], leg: Leg): Internal {
   }
 }
 
-function viewAndSteady(
+function cameraAngle(
   frames: readonly FramingFrame[],
   size: FrameSize,
   expected: CameraView,
-  leg: Leg,
-): Internal[] {
+): Internal {
   const ratios: number[] = []
-  const heights: number[] = []
-  const feetX: number[] = []
-  const feetY: number[] = []
-
   for (const { points } of frames) {
     const ls = points[LANDMARK.LEFT_SHOULDER]
     const rs = points[LANDMARK.RIGHT_SHOULDER]
     const lh = points[LANDMARK.LEFT_HIP]
     const rh = points[LANDMARK.RIGHT_HIP]
-    if (seen(ls) && seen(rs) && seen(lh) && seen(rh)) {
-      // Pixels, not fractions: on a portrait clip x and y fractions differ in scale.
-      const shoulderWidth = Math.hypot((ls.x - rs.x) * size.width, (ls.y - rs.y) * size.height)
-      const torso = Math.hypot(
-        ((ls.x + rs.x - lh.x - rh.x) / 2) * size.width,
-        ((ls.y + rs.y - lh.y - rh.y) / 2) * size.height,
-      )
-      if (torso > 0) ratios.push(shoulderWidth / torso)
-    }
+    if (!seen(ls) || !seen(rs) || !seen(lh) || !seen(rh)) continue
 
+    // Pixels, not fractions: on a portrait clip x and y fractions differ in scale.
+    const shoulderWidth = Math.hypot((ls.x - rs.x) * size.width, (ls.y - rs.y) * size.height)
+    const torso = Math.hypot(
+      ((ls.x + rs.x - lh.x - rh.x) / 2) * size.width,
+      ((ls.y + rs.y - lh.y - rh.y) / 2) * size.height,
+    )
+    if (torso > 0) ratios.push(shoulderWidth / torso)
+  }
+
+  const id = 'view'
+  const label = 'Camera angle'
+  if (ratios.length === 0) {
+    return { ...unknown(id, label, 'Shoulders and hips were not seen clearly.'), view: null }
+  }
+
+  const view = classifyView(median(ratios))
+  if (view === expected) {
+    return { id, label, status: 'ok', detail: `Filmed ${VIEW_WORDS[view]}.`, view }
+  }
+  return {
+    id,
+    label,
+    status: 'fix',
+    detail: `This looks filmed ${VIEW_WORDS[view]}. Turn so the phone sees you ${VIEW_WORDS[expected]}.`,
+    view,
+  }
+}
+
+/**
+ * Feet stay on the floor during a rep, so if they move across the frame, the
+ * phone did. Between reps people step, so each rep is judged on its own and the
+ * typical one decides. A clip without reps is judged as a whole.
+ */
+function steady(
+  frames: readonly FramingFrame[],
+  size: FrameSize,
+  leg: Leg,
+  reps: readonly Span[],
+): Internal {
+  const id = 'steady'
+  const label = 'Phone still'
+  const spans =
+    reps.length === 0
+      ? [frames]
+      : reps.map(({ startT, endT }) => frames.filter(({ t }) => t >= startT && t <= endT))
+  const drifts = spans.map((span) => feetSpread(span, size, leg)).filter((d) => d !== null)
+  const height = bodyHeight(frames, size, leg)
+  if (drifts.length === 0 || height === null) {
+    return unknown(id, label, 'Your feet were not seen long enough to tell.')
+  }
+
+  const drift = median(drifts) / height
+  if (drift <= MAX_FEET_DRIFT) {
+    return { id, label, status: 'ok', detail: 'Your feet stayed put in the frame.' }
+  }
+  return {
+    id,
+    label,
+    status: 'fix',
+    detail: `Your feet moved ${percent(drift)} of your height across the frame. Prop the phone on something so it cannot move.`,
+  }
+}
+
+/** How far the near foot moves in these frames, in pixels; null when it was hardly seen. */
+function feetSpread(frames: readonly FramingFrame[], size: FrameSize, leg: Leg): number | null {
+  const ankles = frames
+    .map(({ points }) => points[leg.ankle])
+    .filter((ankle) => seen(ankle) && inFrame(ankle))
+  if (ankles.length < MIN_FRAMES) return null
+
+  const spread = (values: number[]) => percentile(values, 0.9) - percentile(values, 0.1)
+  return Math.max(
+    spread(ankles.map(({ x }) => x * size.width)),
+    spread(ankles.map(({ y }) => y * size.height)),
+  )
+}
+
+/** Typical height of the body in the frame, in pixels; null when never seen whole. */
+function bodyHeight(frames: readonly FramingFrame[], size: FrameSize, leg: Leg): number | null {
+  const heights = frames.flatMap(({ points }) => {
     const head = points[NOSE]
     const ankle = points[leg.ankle]
-    if (seen(ankle) && inFrame(ankle)) {
-      feetX.push(ankle.x * size.width)
-      feetY.push(ankle.y * size.height)
-      if (seen(head)) heights.push((ankle.y - head.y) * size.height * NOSE_TO_ANKLE_TO_HEIGHT)
-    }
-  }
-
-  let view: Internal
-  if (ratios.length === 0) {
-    view = {
-      ...unknown('view', 'Camera angle', 'Shoulders and hips were not seen clearly.'),
-      view: null,
-    }
-  } else {
-    const seenView = classifyView(median(ratios))
-    view =
-      seenView === expected
-        ? {
-            id: 'view',
-            label: 'Camera angle',
-            status: 'ok',
-            detail: `Filmed ${VIEW_WORDS[seenView]}.`,
-            view: seenView,
-          }
-        : {
-            id: 'view',
-            label: 'Camera angle',
-            status: 'fix',
-            detail: `This looks filmed ${VIEW_WORDS[seenView]}. Turn so the phone sees you ${VIEW_WORDS[expected]}.`,
-            view: seenView,
-          }
-  }
-
-  let steady: Internal
-  if (feetX.length < MIN_FRAMES || heights.length === 0) {
-    steady = unknown('steady', 'Phone still', 'Your feet were not seen long enough to tell.')
-  } else {
-    const spread = Math.max(
-      percentile(feetX, 0.9) - percentile(feetX, 0.1),
-      percentile(feetY, 0.9) - percentile(feetY, 0.1),
-    )
-    const drift = spread / median(heights)
-    steady =
-      drift <= MAX_FEET_DRIFT
-        ? {
-            id: 'steady',
-            label: 'Phone still',
-            status: 'ok',
-            detail: 'Your feet stayed put in the frame.',
-          }
-        : {
-            id: 'steady',
-            label: 'Phone still',
-            status: 'fix',
-            detail: `Your feet moved ${percent(drift)} of your height across the frame. Prop the phone on something so it cannot move.`,
-          }
-  }
-
-  return [view, steady]
+    if (!seen(head) || !seen(ankle) || !inFrame(ankle)) return []
+    return [(ankle.y - head.y) * size.height * NOSE_TO_ANKLE_TO_HEIGHT]
+  })
+  return heights.length > 0 ? median(heights) : null
 }
 
 function visibility(frames: readonly FramingFrame[]): Internal {

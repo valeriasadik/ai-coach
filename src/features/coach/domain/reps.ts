@@ -28,6 +28,9 @@ const MIN_SECONDS_BETWEEN_REPS = 0.8
  */
 const TOP_TOLERANCE_FRACTION = 0.05
 
+/** Share of a rep's depth the hip must go down before it counts as lowering. */
+const DESCENT_START_FRACTION = 0.05
+
 /**
  * Samples without the hip getting any higher before we call it the top.
  *
@@ -47,7 +50,7 @@ const MIN_TOTAL_TRAVEL = 0.04
 export type Rep = {
   /** 1-based, in the order they happened. */
   index: number
-  /** Seconds: standing, before the descent. */
+  /** Seconds: the hip starts to go down. Settling into place comes before. */
   startT: number
   /** Seconds: the lowest point. */
   bottomT: number
@@ -221,9 +224,20 @@ function describe(hip: number[], at: number): Candidate {
     prominence,
     left,
     right,
-    startAt: turningPoint(hip, at, -1, tolerance),
+    startAt: descentStart(hip, turningPoint(hip, at, -1, tolerance), at),
     endAt: turningPoint(hip, at, 1, tolerance),
   }
+}
+
+/**
+ * The last moment before the hip really goes down. From the top, people sway and
+ * brace for a second or two: small movements that are not lowering.
+ */
+function descentStart(hip: number[], top: number, bottom: number): number {
+  const standing = hip[top] + (hip[bottom] - hip[top]) * DESCENT_START_FRACTION
+  let start = bottom
+  while (start > top && hip[start] > standing) start--
+  return start
 }
 
 /**

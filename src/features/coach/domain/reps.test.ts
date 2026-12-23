@@ -215,6 +215,25 @@ describe('rep boundaries', () => {
     expect(rep.startT).toBeGreaterThan(5.5)
   })
 
+  it('does not count settling into place as lowering', () => {
+    // Two seconds of sinking 3% of the rep, as when bracing, then one second down.
+    const SETTLE_SECONDS = 2
+    const settling = Array.from({ length: SETTLE_SECONDS * 10 }, (_, i) => ({
+      ...flat(0.1)[0],
+      t: i / 10,
+      hipY: 0.35 + 0.0075 * (i / (SETTLE_SECONDS * 10)),
+    }))
+    const squat = wave({ reps: 1, seconds: 2, base: 0.3575, depth: 0.25 })
+    const [rep] = findReps([
+      ...settling,
+      ...squat.map((s) => ({ ...s, t: Number((s.t + SETTLE_SECONDS).toFixed(2)) })),
+    ])
+
+    expect(rep.bottomT).toBeCloseTo(3, 1)
+    expect(rep.descentSeconds).toBeLessThanOrEqual(1.1)
+    expect(rep.descentSeconds).toBeGreaterThan(0.7)
+  })
+
   it('keeps the descent and the ascent roughly even on an even rep', () => {
     const [rep] = findReps(wave({ reps: 1, seconds: 8 }))
 

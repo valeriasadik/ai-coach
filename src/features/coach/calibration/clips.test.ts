@@ -47,6 +47,12 @@ describe.skipIf(judgedClips.length === 0)('real clips', () => {
     expect(whole.fix).toEqual(trimmed.fix)
   })
 
+  // In all of them the phone was propped up; the person steps between reps.
+  it.each(judgedClips)('$name: the phone was still', ({ clip }) => {
+    const steady = reviewClip(clip).framing.checks.find(({ id }) => id === 'steady')
+    expect(steady?.status).toBe('ok')
+  })
+
   it.each(judgedClips)('$name: the window keeps the set and drops the walks', ({ clip, truth }) => {
     const window = findSetWindow(posesOf(clip), clip.size)
     if (!window) throw new Error('no window found')

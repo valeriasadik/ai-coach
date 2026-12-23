@@ -53,7 +53,10 @@ export function reviewSet(input: ReviewInput, profile: ExerciseProfile = SQUAT):
   const frames = inWindow(input.frames, window)
   const samples = inWindow(atReviewRate(input.samples), window)
   const analysis = analyseSet(samples)
-  const framing = checkFraming(frames, input.size, profile.view, leg)
+  const framing = checkFraming(frames, input.size, profile.view, {
+    leg,
+    reps: analysis.reps,
+  })
   // Only a confirmed view unlocks view-dependent checks; "unknown" does not.
   const viewConfirmed = framing.checks.some((c) => c.id === 'view' && c.status === 'ok')
 

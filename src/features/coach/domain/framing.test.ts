@@ -96,6 +96,25 @@ describe('checkFraming', () => {
     expect(byId(report, 'steady')?.status).toBe('fix')
   })
 
+  it('does not blame the phone for a step between reps', () => {
+    // One step at the middle of the clip, between a rep before it and one after.
+    const stepped = clip(60, (i) => ({ ankleX: i < 30 ? 0.4 : 0.6 }))
+    const first = { startT: stepped[5].t, endT: stepped[20].t }
+    const second = { startT: stepped[35].t, endT: stepped[50].t }
+
+    const report = checkFraming(stepped, SIZE, 'side', { reps: [first, second] })
+    expect(byId(report, 'steady')?.status).toBe('ok')
+  })
+
+  it('still sees a phone that moves during the reps', () => {
+    const drifting = clip(60, (i) => ({ ankleX: 0.3 + (i % 30) * 0.01 }))
+    const first = { startT: drifting[0].t, endT: drifting[29].t }
+    const second = { startT: drifting[30].t, endT: drifting[59].t }
+
+    const report = checkFraming(drifting, SIZE, 'side', { reps: [first, second] })
+    expect(byId(report, 'steady')?.status).toBe('fix')
+  })
+
   it('flags poor visibility', () => {
     const report = checkFraming(
       clip(30, () => ({ visibility: 0.55 })),
