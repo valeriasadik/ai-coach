@@ -12,9 +12,9 @@ Claude, waiting for Valeria's confirmation).
 ## A. Clips as test data
 - [x] **T01** Move landmarks → `FrameSample` into `domain/frame-sample.ts`, with tests. No change in results
 - [x] **T02** Clip and truth file schemas; dev-only endpoint and "Save clip data" button (acceptance 1)
-- [ ] **T03** Save the seven clips from the app
-- [ ] **T04** `compare`, the clip test and `knownMistakes`; skipped when there are no clips (acceptance 2)
-- [ ] **T05** `npm run calibrate` report; write today's mistakes as the starting point
+- [x] **T03** Save the seven clips from the app
+- [x] **T04** `compare`, the clip test and `knownMistakes`; skipped when there are no clips (acceptance 2)
+- [ ] **T05** `npm run calibrate` report. Today's mistakes were already written in T04, 20 in five of the seven clips
 
 ## B. Only the set counts
 - [ ] **T06** One leg per clip, for measuring and drawing (acceptance 10)
