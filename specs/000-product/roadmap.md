@@ -27,7 +27,7 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 2. **Import my real data** from the trainer's spreadsheets. Own spec. Real data never in git.
 3. **Backend with Supabase** (M4, brought forward): same `DatedRecordRepository` contract, EU region, sign-in, one-time upload of what is in localStorage.
 4. **Use it on my phone**: deploy, sign in, daily use; note what bothers me.
-5. **Put more energy into the coach video** — the strongest part of the product: more exercises beyond the squat, link an analysis to a workout, evolution over time, a shareable result.
+5. **Put more energy into the coach video** — the strongest part of the product: more exercises beyond the squat, link an analysis to a workout, evolution over time, a shareable result. Order and rules: `spec.md` 4.6 (2026-12-23): reliable squat, record and save, compare with last time, reel at the fifth set. Deadlift and live analysis wait.
 6. Later: global dark mode switch, installable PWA.
 
 ## Done outside the milestones
@@ -55,8 +55,8 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 
 ## M5: Coach evolution and sharing
 - Link a pose analysis to a workout exercise and show evolution over time.
-- Storing videos or photos needs its own spec: consent, encryption, deletion, cost.
-- Sharing to social networks: decide what is shared (clip, metrics card) and privacy defaults.
+- Storing full videos or photos, or anything on a server, needs its own spec: consent, encryption, deletion, cost. One short clip per set stays on the phone (`spec.md` 4.6).
+- Sharing: the app exports a file and the user sends it. Decide what it shows (clip, metrics card).
 - Menus approach B: LLM proposes combinations from a validated food catalog; code computes macros and rejects off-target plans.
 - Biweekly questionnaire: stays local; only a minimal consented summary may reach an LLM.
 

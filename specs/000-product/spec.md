@@ -10,11 +10,15 @@ their evolution (photos and exercise videos).
 ## 2. Three purposes
 1. **Personal use**: replace the Excel and Word files from my trainer with one app I use at the gym.
 2. **Product portfolio**: a well-specified, tested product built with SDD.
-3. **LinkedIn and possible sale later**: public demo, progress posts, eventual real users.
+3. **LinkedIn**: public demo and posts about how the product is being built.
+
+The aim is to show a product made end to end, used by a few real people. It is not being
+built to sell.
 
 ## 3. Launch scope (first release is for me only)
 - Single user (me). No auth, no RGPD flow yet.
-- Only computed **metrics** are stored. No videos or photos on a server.
+- Only computed **metrics** are stored, plus one short clip per saved set, on the phone
+  only (4.6). No videos or photos on a server.
 - UI in English.
 - Visual identity: calm, non-judgemental, trend-first (spec 004). See `design-system.md`.
 - Data is local first, behind repository interfaces so a backend can replace it later.
@@ -46,11 +50,53 @@ their evolution (photos and exercise videos).
 
 ### 4.5 Progress media (later)
 - Photos every 15 days and exercise recordings, with evolution view and sharing.
-- First version stores metrics only. Storing media needs its own spec (consent, encryption, deletion).
+- Photos and full videos are not stored. Storing them needs its own spec (consent, encryption, deletion). The one exception is the short clip per set in 4.6.
 
 ### 4.6 AI Coach (existing code, to integrate)
 - Today: on-device squat analysis (reps, depth, speed) plus an optional LLM caption.
 - Integration goal: link an analysis to a workout exercise and show evolution over time.
+- **Where it is going: record, save, see your progress** (decided 2026-12-23).
+
+The flow:
+1. "Record" opens the phone's camera.
+2. The person does the set. The app analyses the video afterwards, on the phone.
+3. They see the reps, the depth and one piece of advice.
+4. "Save this progress?" They enter the weight on the bar and save.
+5. From the second set on, the app compares: "5 kg more than last time, same depth".
+6. At the fifth set of the same exercise, it makes a reel of the improvement.
+
+Order. Each step gets its own spec, and each one is useful even if the next never comes:
+
+| Step | What it gives |
+|---|---|
+| 1. Reliable squat (spec 010: parts A and B, plus depth) | Every rep is found and measured the same way |
+| 2. Record and save | Date, exercise, weight on the bar, the numbers and one short clip |
+| 3. Compare with last time | A reason to come back before the fifth set |
+| 4. Progress reel | Five sets of one exercise in one video |
+
+**January 2027 MVP: steps 1 to 3, for three people.** The reel follows in February: at one
+recorded set a week, nobody has five sets before then. Before the first person uses it:
+- The whole flow works on a real phone, iPhone and Android.
+- It says clearly that it is for adults, that it is not medical advice, and that videos
+  and data stay on the phone.
+- Decide whether "Explain" is on for them: it sends numbers to an LLM, and it costs money.
+
+Not now: the deadlift (own rep counter and checks) and live analysis (the phone may not
+manage camera, skeleton and recording at once, and someone filmed from the side cannot see
+the screen).
+
+Rules:
+- **Improvement means more weight at the same depth, or a better position at the same
+  weight.** More weight with shorter reps is not shown as progress.
+- Position means only what the app measures: depth, and whether the chest falls forward.
+- Sets are compared only when filmed from the same view.
+- **One short clip per set is kept, the best rep, on the phone only.** It is never
+  uploaded, and it can be deleted. Before relying on it, check on a real phone how long
+  the browser keeps it: it may delete stored files.
+- The reel is made on the phone. The app never posts it: the user shares the file with
+  whoever they want.
+
+Still to prove: that anyone besides me wants this. Ask, and watch, three people who train.
 
 ## 5. Principles
 - Deterministic engine decides; LLM phrases, or proposes within validated limits.
@@ -69,7 +115,7 @@ their evolution (photos and exercise videos).
 - Pose analysis depends on filming conditions; show confidence and never over-claim.
 
 ## 8. Out of scope for now
-Auth, accounts, payments, multi-user, server-side media, social sharing, LLM plan generation, automatic routine adaptation, biofeedback questionnaire.
+Auth, accounts, payments, multi-user, server-side media, posting to social networks from the app (the user shares an exported file), LLM plan generation, automatic routine adaptation, biofeedback questionnaire.
 
 ## 9. Milestones (details and tech per milestone in `roadmap.md`)
 - M0: this spec and CLAUDE.md.
@@ -77,7 +123,8 @@ Auth, accounts, payments, multi-user, server-side media, social sharing, LLM pla
 - M2: onboarding and target engine.
 - M3: menus (A), the fixed routine and the biweekly review.
 - M4: backend, auth, RGPD basics.
-- M5: coach video evolution and sharing; LLM menus (B).
+- M5: coach video evolution and sharing; LLM menus (B). The coach steps in 4.6 need no
+  backend, so they can go ahead before M4.
 
 ## 10. Open questions
 - UI visual direction and branding.

@@ -18,7 +18,7 @@ Act as an expert React engineer applying SOLID principles and Clean Code.
 
 ## Hard rules
 - **The model never decides.** Every measurement, target and verdict is deterministic, tested code. An LLM may only phrase or, later, propose options that deterministic code validates.
-- **Video never leaves the device.** Only computed numbers may be stored or sent.
+- **Video never leaves the device.** Only computed numbers may be stored or sent. One exception: a short clip per saved set may be stored, on the device only and never sent (product spec 4.6).
 - **Health data stays local by default.** Never send weight, measurements, nutrition or notes to an LLM.
 - Never commit secrets, real trainer content or personal data. Real seed data is gitignored; the repo ships demo data only.
 - Measure in world space, draw in image space (pose landmarks). Distrust low-visibility joints.
