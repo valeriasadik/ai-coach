@@ -184,6 +184,11 @@ export default function CoachPage() {
         }
       >
         <Step number={3} title="Your video">
+          {showSteps && (
+            <div className="mb-4">
+              <FilmingTips folded={videoUrl !== null} />
+            </div>
+          )}
           <VideoStage
             src={videoUrl}
             videoRef={videoRef}
@@ -219,8 +224,6 @@ export default function CoachPage() {
           {gradeLabel(modelState, videoReady)}
         </Button>
       )}
-
-      {showSteps && !videoUrl && <FilmingTips />}
 
       {busy && (
         <section aria-label="Analysing your set" className="flex flex-col gap-3">
