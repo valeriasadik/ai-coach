@@ -129,7 +129,9 @@ export function drawReplayFrame(ctx: Ctx, input: ReplayFrameInput): void {
 
   drawChips(ctx, state)
   drawTrace(ctx, input, state.rep)
-  drawLive(ctx, input, state.phase, live)
+  // While analysing, the reps found so far are not the whole set: never "Set done".
+  const phase = input.banner && state.phase === 'Set done' ? 'Standing' : state.phase
+  drawLive(ctx, input, phase, live)
   drawVideo(ctx, input)
 
   if (state.setDone && review.fix && !input.banner) drawFix(ctx, review.fix.text)

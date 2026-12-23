@@ -74,7 +74,8 @@ export default function CoachPage() {
   /** Draws each analysed frame as it comes: the analysis you can watch. */
   const drawLive = useCallback(
     (live: LiveFrame) => {
-      const video = videoRef.current
+      // The element the analysis just moved to this frame, not whatever the ref holds now.
+      const video = live.video
       const ctx = liveCanvasRef.current?.getContext('2d')
       if (!video || !ctx) return
       const scale = heightCm ? measureScale(live.frames, heightCm) : null
@@ -169,8 +170,11 @@ export default function CoachPage() {
       )}
 
       {/*
-        The one video element. Visible while choosing; once grading starts the
-        canvas shows it instead, and this keeps decoding frames out of sight.
+        The one video element, rendered in the same place in every phase so
+        React never replaces it. A second element here once meant the analysis
+        read one video while the live canvas drew another, frozen on its first
+        frame. While grading and after, it is moved out of sight and the
+        canvas shows it instead.
       */}
       <div
         className={
@@ -179,40 +183,30 @@ export default function CoachPage() {
             : 'pointer-events-none fixed top-0 left-0 size-px overflow-hidden opacity-0'
         }
       >
-        {showSteps ? (
-          <Step number={3} title="Your video">
-            <VideoStage
-              src={videoUrl}
-              videoRef={videoRef}
-              onChooseVideo={handleFileChange}
-              onLoadedMetadata={() => setVideoReady(true)}
-              disabled={busy}
-            />
-            {videoUrl && (
-              <div className="mt-4 flex flex-col gap-2">
-                <Segmented
-                  label="Accuracy"
-                  options={ACCURACY_OPTIONS}
-                  value={accuracy}
-                  onChange={setAccuracy}
-                />
-                <p className="m-0 text-caption text-ink-soft">
-                  {accuracy === 'best'
-                    ? 'Every frame, 30 a second. Smoothest replay, takes longer.'
-                    : 'One frame in three. About three times quicker.'}
-                </p>
-              </div>
-            )}
-          </Step>
-        ) : (
+        <Step number={3} title="Your video">
           <VideoStage
             src={videoUrl}
             videoRef={videoRef}
             onChooseVideo={handleFileChange}
             onLoadedMetadata={() => setVideoReady(true)}
-            disabled
+            disabled={busy}
           />
-        )}
+          {showSteps && videoUrl && (
+            <div className="mt-4 flex flex-col gap-2">
+              <Segmented
+                label="Accuracy"
+                options={ACCURACY_OPTIONS}
+                value={accuracy}
+                onChange={setAccuracy}
+              />
+              <p className="m-0 text-caption text-ink-soft">
+                {accuracy === 'best'
+                  ? 'Every frame, 30 a second. Smoothest replay, takes longer.'
+                  : 'One frame in three. About three times quicker.'}
+              </p>
+            </div>
+          )}
+        </Step>
       </div>
 
       {showSteps && videoUrl && (

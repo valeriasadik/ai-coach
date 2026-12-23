@@ -20,6 +20,8 @@ const LIVE_REVIEW_EVERY_SECONDS = 1
 
 /** One analysed frame, for drawing the analysis while it happens. */
 export type LiveFrame = {
+  /** The video element being analysed, showing the frame at `t`. Draw from this one. */
+  video: HTMLVideoElement
   t: number
   /** 1-based position and the total number of frames to read. */
   index: number
@@ -152,7 +154,15 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
 
           if (onFrame) {
             if (i % liveEvery === 0) live = reviewSet({ samples: collected, frames: poses, size })
-            onFrame({ t, index: i + 1, total, samples: collected, frames: poses, review: live })
+            onFrame({
+              video,
+              t,
+              index: i + 1,
+              total,
+              samples: collected,
+              frames: poses,
+              review: live,
+            })
           }
 
           setProgress((i + 1) / total)
