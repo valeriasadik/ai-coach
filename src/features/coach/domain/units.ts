@@ -1,4 +1,4 @@
-import { LANDMARK } from './landmarks'
+import { clipLeg } from './landmarks'
 import type { FramingFrame } from './types'
 
 /**
@@ -41,12 +41,11 @@ export type ScaleInfo = {
 export function measureScale(frames: readonly FramingFrame[], heightCm: number): ScaleInfo | null {
   if (!(heightCm >= MIN_HEIGHT_CM && heightCm <= MAX_HEIGHT_CM)) return null
 
+  const leg = clipLeg(frames)
   const standing: { tall: number; t: number; headY: number; floorY: number; x: number }[] = []
   for (const { t, points } of frames) {
     const head = points[NOSE]
-    const left = points[LANDMARK.LEFT_ANKLE]
-    const right = points[LANDMARK.RIGHT_ANKLE]
-    const ankle = right.visibility > left.visibility ? right : left
+    const ankle = points[leg.ankle]
     if (head.visibility >= SEEN && ankle.visibility >= SEEN && ankle.y > head.y) {
       const tall = (ankle.y - head.y) * NOSE_TO_ANKLE_TO_HEIGHT
       // The crown sits above the nose by about a twelfth of the body.

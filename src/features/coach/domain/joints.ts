@@ -1,5 +1,4 @@
-import { LANDMARK, nearSide } from './landmarks'
-import type { FramePoint } from './types'
+import type { Leg } from './landmarks'
 
 /**
  * The joints the app actually measures, in the order a lifter reads a body:
@@ -16,15 +15,11 @@ export type MarkedJoint = {
   index: number
 }
 
-export function markedJoints(points: FramePoint[]): MarkedJoint[] {
-  const side = nearSide(points)
-  const shoulder =
-    side.hip === LANDMARK.RIGHT_HIP ? LANDMARK.RIGHT_SHOULDER : LANDMARK.LEFT_SHOULDER
-
+export function markedJoints(leg: Leg): MarkedJoint[] {
   return [
-    { label: '1', name: 'shoulder', index: shoulder },
-    { label: '2', name: 'hip', index: side.hip },
-    { label: '3', name: 'knee', index: side.knee },
-    { label: '4', name: 'ankle', index: side.ankle },
+    { label: '1', name: 'shoulder', index: leg.shoulder },
+    { label: '2', name: 'hip', index: leg.hip },
+    { label: '3', name: 'knee', index: leg.knee },
+    { label: '4', name: 'ankle', index: leg.ankle },
   ]
 }

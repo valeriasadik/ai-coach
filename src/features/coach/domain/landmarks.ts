@@ -16,51 +16,57 @@ export const LANDMARK = {
   RIGHT_ANKLE: 28,
 } as const
 
-/** The three leg joints on whichever side of the body we decided to measure. */
-export type LegSide = {
+/** The joints of one side of the body that the app measures. */
+export type Leg = {
+  shoulder: number
   hip: number
   knee: number
   ankle: number
-  /** Mean visibility of those three joints, 0 to 1. */
-  confidence: number
 }
 
-function meanVisibility(points: FramePoint[], indices: number[]): number {
-  const total = indices.reduce((sum, i) => sum + points[i].visibility, 0)
-  return total / indices.length
+export const LEFT_LEG: Leg = {
+  shoulder: LANDMARK.LEFT_SHOULDER,
+  hip: LANDMARK.LEFT_HIP,
+  knee: LANDMARK.LEFT_KNEE,
+  ankle: LANDMARK.LEFT_ANKLE,
+}
+
+export const RIGHT_LEG: Leg = {
+  shoulder: LANDMARK.RIGHT_SHOULDER,
+  hip: LANDMARK.RIGHT_HIP,
+  knee: LANDMARK.RIGHT_KNEE,
+  ankle: LANDMARK.RIGHT_ANKLE,
+}
+
+/** How well the model saw this leg in one frame, 0 to 1. Hip, knee and ankle count the same. */
+export function legVisibility(points: readonly FramePoint[], leg: Leg): number {
+  return (
+    (points[leg.hip].visibility + points[leg.knee].visibility + points[leg.ankle].visibility) / 3
+  )
 }
 
 /**
- * Choose the leg facing the camera.
+ * Choose the leg facing the camera, once for the whole clip.
  *
  * The camera only ever sees one side of the body properly; the far leg is
  * behind the near one, so the model estimates it rather than seeing it and its
  * coordinates are unreliable. On the test footage the far knee averages 0.48
  * confidence and the near knee 0.93.
  *
+ * Once, and not frame by frame: in six of the seven calibration clips the best
+ * seen leg changes for a few frames, usually while turning. Following it would
+ * make the measurements jump from one leg to the other.
+ *
  * The choice is made by confidence and never by name, because a mirrored
  * (front-camera) video swaps left and right. Mirroring can change which leg is
  * *called* left. It cannot change which leg is nearest the lens.
  */
-export function nearSide(points: FramePoint[]): LegSide {
-  const left = meanVisibility(points, [LANDMARK.LEFT_HIP, LANDMARK.LEFT_KNEE, LANDMARK.LEFT_ANKLE])
-  const right = meanVisibility(points, [
-    LANDMARK.RIGHT_HIP,
-    LANDMARK.RIGHT_KNEE,
-    LANDMARK.RIGHT_ANKLE,
-  ])
-
-  return right > left
-    ? {
-        hip: LANDMARK.RIGHT_HIP,
-        knee: LANDMARK.RIGHT_KNEE,
-        ankle: LANDMARK.RIGHT_ANKLE,
-        confidence: right,
-      }
-    : {
-        hip: LANDMARK.LEFT_HIP,
-        knee: LANDMARK.LEFT_KNEE,
-        ankle: LANDMARK.LEFT_ANKLE,
-        confidence: left,
-      }
+export function clipLeg(frames: readonly { points: readonly FramePoint[] }[]): Leg {
+  let left = 0
+  let right = 0
+  for (const { points } of frames) {
+    left += legVisibility(points, LEFT_LEG)
+    right += legVisibility(points, RIGHT_LEG)
+  }
+  return right > left ? RIGHT_LEG : LEFT_LEG
 }

@@ -1,102 +1,56 @@
 import { describe, expect, it } from 'vitest'
 import type { FramePoint } from './types'
-import { LANDMARK, nearSide } from './landmarks'
+import { clipLeg, LANDMARK, LEFT_LEG, legVisibility, RIGHT_LEG } from './landmarks'
 
-/**
- * Builds the 33 points MediaPipe returns, with the visibility we want on the
- * leg joints and a default everywhere else.
- */
-function pose(visibility: Partial<Record<number, number>>): FramePoint[] {
-  return Array.from({ length: 33 }, (_, i) => ({
-    x: 0,
-    y: 0,
-    z: 0,
-    visibility: visibility[i] ?? 0.5,
-    presence: 1,
-  })) as FramePoint[]
+/** One frame where hip, knee and ankle of each leg are seen this well. */
+function frame(left: number, right: number): { points: FramePoint[] } {
+  const points = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0.5 }))
+  for (const i of [LEFT_LEG.hip, LEFT_LEG.knee, LEFT_LEG.ankle]) points[i].visibility = left
+  for (const i of [RIGHT_LEG.hip, RIGHT_LEG.knee, RIGHT_LEG.ankle]) points[i].visibility = right
+  return { points }
 }
 
-const LEFT_LEG = [LANDMARK.LEFT_HIP, LANDMARK.LEFT_KNEE, LANDMARK.LEFT_ANKLE]
-const RIGHT_LEG = [LANDMARK.RIGHT_HIP, LANDMARK.RIGHT_KNEE, LANDMARK.RIGHT_ANKLE]
-
-function legVisibility(indices: number[], value: number) {
-  return Object.fromEntries(indices.map((i) => [i, value]))
+function frames(count: number, left: number, right: number) {
+  return Array.from({ length: count }, () => frame(left, right))
 }
 
-describe('nearSide', () => {
-  it('picks the right leg when the camera is on the right', () => {
-    // Real numbers from the test footage: far leg 0.48, near leg 0.93.
-    const points = pose({
-      ...legVisibility(LEFT_LEG, 0.48),
-      ...legVisibility(RIGHT_LEG, 0.93),
-    })
-
-    const side = nearSide(points)
-
-    expect(side.knee).toBe(LANDMARK.RIGHT_KNEE)
-    expect(side.hip).toBe(LANDMARK.RIGHT_HIP)
-    expect(side.ankle).toBe(LANDMARK.RIGHT_ANKLE)
-  })
-
-  it('picks the left leg when the camera is on the left', () => {
-    const points = pose({
-      ...legVisibility(LEFT_LEG, 0.93),
-      ...legVisibility(RIGHT_LEG, 0.48),
-    })
-
-    expect(nearSide(points).knee).toBe(LANDMARK.LEFT_KNEE)
-  })
-
-  it('reports the confidence of the leg it chose, not the other one', () => {
-    const points = pose({
-      ...legVisibility(LEFT_LEG, 0.2),
-      ...legVisibility(RIGHT_LEG, 0.9),
-    })
-
-    expect(nearSide(points).confidence).toBeCloseTo(0.9)
-  })
-
+describe('legVisibility', () => {
   it('averages the three joints rather than trusting one', () => {
     // A knee that is briefly well seen does not rescue a leg that is not.
-    const points = pose({
-      [LANDMARK.LEFT_HIP]: 0.1,
-      [LANDMARK.LEFT_KNEE]: 0.99,
-      [LANDMARK.LEFT_ANKLE]: 0.1,
-      ...legVisibility(RIGHT_LEG, 0.7),
-    })
+    const { points } = frame(0.1, 0.7)
+    points[LANDMARK.LEFT_KNEE].visibility = 1
 
-    expect(nearSide(points).knee).toBe(LANDMARK.RIGHT_KNEE)
+    expect(legVisibility(points, LEFT_LEG)).toBeCloseTo(0.4)
+    expect(legVisibility(points, RIGHT_LEG)).toBeCloseTo(0.7)
+  })
+})
+
+describe('clipLeg', () => {
+  // Real numbers from the test footage: far leg 0.48, near leg 0.93.
+  it('picks the leg the camera sees better', () => {
+    expect(clipLeg(frames(10, 0.48, 0.93))).toBe(RIGHT_LEG)
+    expect(clipLeg(frames(10, 0.93, 0.48))).toBe(LEFT_LEG)
+  })
+
+  it('keeps one leg when the other is seen better for a few frames', () => {
+    const clip = [...frames(4, 0.9, 0.6), ...frames(40, 0.5, 0.9), ...frames(4, 0.9, 0.6)]
+    expect(clipLeg(clip)).toBe(RIGHT_LEG)
   })
 
   it('is unaffected by mirroring, which is the whole point', () => {
     // A front-camera video is mirrored, so the leg MediaPipe calls "left" is
     // physically the right one. Choosing by confidence rather than by name
     // means we still measure the leg nearest the lens.
-    const asRecorded = pose({
-      ...legVisibility(LEFT_LEG, 0.48),
-      ...legVisibility(RIGHT_LEG, 0.93),
-    })
-    const mirrored = pose({
-      ...legVisibility(LEFT_LEG, 0.93),
-      ...legVisibility(RIGHT_LEG, 0.48),
-    })
+    const recorded = frame(0.48, 0.93)
+    const mirrored = frame(0.93, 0.48)
 
-    // Different indices, but in both cases it is the leg with 0.93.
-    expect(nearSide(asRecorded).confidence).toBeCloseTo(0.93)
-    expect(nearSide(mirrored).confidence).toBeCloseTo(0.93)
-    expect(nearSide(asRecorded).knee).not.toBe(nearSide(mirrored).knee)
+    expect(legVisibility(recorded.points, clipLeg([recorded]))).toBeCloseTo(0.93)
+    expect(legVisibility(mirrored.points, clipLeg([mirrored]))).toBeCloseTo(0.93)
   })
 
-  it('still returns a usable side when both legs are badly seen', () => {
-    // Refusing the frame is a decision for the caller, not for this function.
-    const points = pose({
-      ...legVisibility(LEFT_LEG, 0.1),
-      ...legVisibility(RIGHT_LEG, 0.2),
-    })
-
-    const side = nearSide(points)
-
-    expect(side.knee).toBe(LANDMARK.RIGHT_KNEE)
-    expect(side.confidence).toBeLessThan(0.5)
+  it('still returns a leg when both are badly seen, or nothing was', () => {
+    // Refusing the clip is a decision for the caller, not for this function.
+    expect(clipLeg(frames(3, 0.1, 0.2))).toBe(RIGHT_LEG)
+    expect(clipLeg([])).toBe(LEFT_LEG)
   })
 })

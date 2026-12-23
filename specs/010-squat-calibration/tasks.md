@@ -17,7 +17,7 @@ Claude, waiting for Valeria's confirmation).
 - [x] **T05** `npm run calibrate` report. Today's mistakes were already written in T04, 20 in five of the seven clips
 
 ## B. Only the set counts
-- [ ] **T06** One leg per clip, for measuring and drawing (acceptance 10)
+- [x] **T06** One leg per clip, for measuring and drawing (acceptance 10)
 - **T07** Withdrawn: the review already reads both modes at the same rate (spec B8)
 - [ ] **T08** `findSetWindow`, tested on synthetic walking and on the clips
 - [ ] **T09** `reviewSet`, set-up checks and scale read only the window (acceptance 4)

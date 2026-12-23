@@ -1,4 +1,5 @@
 import { markedJoints } from '../domain/joints'
+import type { Leg } from '../domain/landmarks'
 import { poseAt, replayState, valuesAt } from '../domain/replay'
 import type { SetReview } from '../domain/review'
 import type { FramePoint, FrameSample, FramingFrame } from '../domain/types'
@@ -320,13 +321,14 @@ function drawVideo(ctx: Ctx, input: ReplayFrameInput) {
   ctx.drawImage(input.video, x, y, w, h)
 
   const pose = poseAt(input.frames, input.t)
-  if (pose) drawSkeleton(ctx, pose, { x, y, w, h })
+  if (pose) drawSkeleton(ctx, pose, input.review.leg, { x, y, w, h })
   ctx.restore()
 }
 
 function drawSkeleton(
   ctx: Ctx,
   pose: FramePoint[],
+  leg: Leg,
   area: { x: number; y: number; w: number; h: number },
 ) {
   const at = (p: FramePoint) => [area.x + p.x * area.w, area.y + p.y * area.h] as const
@@ -350,7 +352,7 @@ function drawSkeleton(
   // The joints that feed a number are numbered, like the key in the app.
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  for (const joint of markedJoints(pose)) {
+  for (const joint of markedJoints(leg)) {
     const p = pose[joint.index]
     if (p.visibility < SEEN) continue
     const [x, y] = at(p)

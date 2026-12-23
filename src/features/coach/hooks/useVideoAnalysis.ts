@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
-import { toFrameSample } from '../domain/frame-sample'
-import { nearSide } from '../domain/landmarks'
+import { toFrameSample, toFrameSamples } from '../domain/frame-sample'
+import { clipLeg } from '../domain/landmarks'
 import { isReadyToAnalyse, seekTo, wakeDecoder } from '../media/video'
 import type { MonotonicClock } from '../domain/monotonic-clock'
 import type { SetAnalysis } from '../domain/analysis'
@@ -146,7 +146,8 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
             }))
             poses.push({ t, points })
             worldPoses.push(world.map(({ x, y, z }) => ({ x, y, z })))
-            collected.push(toFrameSample({ t, points, world, size, side: nearSide(points) }))
+            // Provisional: the best leg so far. All are measured again at the end.
+            collected.push(toFrameSample({ t, points, world, size, leg: clipLeg(poses) }))
           }
 
           if (onFrame) {
@@ -165,10 +166,11 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
           setProgress((i + 1) / total)
         }
 
-        setSamples(collected)
+        const measured = toFrameSamples(poses, worldPoses, size)
+        setSamples(measured)
         setFrames(poses)
         setCapture({ size, world: worldPoses })
-        setReview(reviewSet({ samples: collected, frames: poses, size }))
+        setReview(reviewSet({ samples: measured, frames: poses, size }))
       } catch (err) {
         // Without this the rejection is unhandled, the loop dies silently and
         // progress stays stuck - the button looks frozen for the rest of the

@@ -1,7 +1,7 @@
 import { angle, trunkLeanDegrees } from './geometry'
-import { LANDMARK, type LegSide } from './landmarks'
+import { clipLeg, legVisibility, type Leg } from './landmarks'
 import type { FrameSize } from './framing'
-import type { FramePoint, FrameSample, Point3D } from './types'
+import type { FramePoint, FrameSample, FramingFrame, Point3D } from './types'
 
 export type PoseOfFrame = {
   /** Seconds into the video. */
@@ -13,7 +13,7 @@ export type PoseOfFrame = {
   /** Size of the video frame, in pixels. */
   size: FrameSize
   /** The leg to measure. */
-  side: LegSide
+  leg: Leg
 }
 
 /**
@@ -23,16 +23,23 @@ export type PoseOfFrame = {
  * comes from world space, because on screen it would be distorted. The trunk is
  * the deliberate exception: see trunkLeanDegrees.
  */
-export function toFrameSample({ t, points, world, size, side }: PoseOfFrame): FrameSample {
-  const shoulder =
-    side.hip === LANDMARK.RIGHT_HIP ? LANDMARK.RIGHT_SHOULDER : LANDMARK.LEFT_SHOULDER
-
+export function toFrameSample({ t, points, world, size, leg }: PoseOfFrame): FrameSample {
   return {
     t,
-    hipY: points[side.hip].y,
-    kneeY: points[side.knee].y,
-    kneeAngle: angle(world[side.hip], world[side.knee], world[side.ankle]),
-    trunkLean: trunkLeanDegrees(points[shoulder], points[side.hip], size.width, size.height),
-    confidence: side.confidence,
+    hipY: points[leg.hip].y,
+    kneeY: points[leg.knee].y,
+    kneeAngle: angle(world[leg.hip], world[leg.knee], world[leg.ankle]),
+    trunkLean: trunkLeanDegrees(points[leg.shoulder], points[leg.hip], size.width, size.height),
+    confidence: legVisibility(points, leg),
   }
+}
+
+/** Every frame of a clip, all measured on the same leg. `world` follows the order of `frames`. */
+export function toFrameSamples(
+  frames: readonly FramingFrame[],
+  world: readonly (readonly Point3D[])[],
+  size: FrameSize,
+): FrameSample[] {
+  const leg = clipLeg(frames)
+  return frames.map(({ t, points }, i) => toFrameSample({ t, points, world: world[i], size, leg }))
 }

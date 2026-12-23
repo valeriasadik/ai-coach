@@ -1,24 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { toFrameSample } from './frame-sample'
-import { LANDMARK, type LegSide } from './landmarks'
+import { toFrameSample, toFrameSamples } from './frame-sample'
+import { LANDMARK, LEFT_LEG, RIGHT_LEG, type Leg } from './landmarks'
 import type { FramePoint, Point3D } from './types'
 
 const POINTS_IN_A_POSE = 33
 /** Portrait, like a phone clip: fractions of x and y are worth different pixels. */
 const SIZE = { width: 500, height: 1000 }
 
-const LEFT: LegSide = {
-  hip: LANDMARK.LEFT_HIP,
-  knee: LANDMARK.LEFT_KNEE,
-  ankle: LANDMARK.LEFT_ANKLE,
-  confidence: 0.9,
-}
-const RIGHT: LegSide = {
-  hip: LANDMARK.RIGHT_HIP,
-  knee: LANDMARK.RIGHT_KNEE,
-  ankle: LANDMARK.RIGHT_ANKLE,
-  confidence: 0.8,
-}
+const LEFT_SEEN = 0.9
+const RIGHT_SEEN = 0.8
 
 function screenPoints(): FramePoint[] {
   const points = Array.from({ length: POINTS_IN_A_POSE }, () => ({ x: 0, y: 0, visibility: 1 }))
@@ -30,6 +20,9 @@ function screenPoints(): FramePoint[] {
   points[LANDMARK.RIGHT_SHOULDER] = { x: 0.3, y: 0.2, visibility: 1 }
   points[LANDMARK.RIGHT_HIP] = { x: 0.3, y: 0.55, visibility: 1 }
   points[LANDMARK.RIGHT_KNEE] = { x: 0.3, y: 0.75, visibility: 1 }
+  for (const i of [LEFT_LEG.hip, LEFT_LEG.knee, LEFT_LEG.ankle]) points[i].visibility = LEFT_SEEN
+  for (const i of [RIGHT_LEG.hip, RIGHT_LEG.knee, RIGHT_LEG.ankle])
+    points[i].visibility = RIGHT_SEEN
   return points
 }
 
@@ -44,23 +37,56 @@ function worldPoints(): Point3D[] {
   return world
 }
 
-function sampleOf(side: LegSide) {
-  return toFrameSample({ t: 1.5, points: screenPoints(), world: worldPoints(), size: SIZE, side })
+function sampleOf(leg: Leg) {
+  return toFrameSample({ t: 1.5, points: screenPoints(), world: worldPoints(), size: SIZE, leg })
 }
 
 describe('toFrameSample', () => {
   it('reads hip and knee height from the screen, on the leg it is given', () => {
-    expect(sampleOf(LEFT)).toMatchObject({ t: 1.5, hipY: 0.6, kneeY: 0.7, confidence: 0.9 })
-    expect(sampleOf(RIGHT)).toMatchObject({ t: 1.5, hipY: 0.55, kneeY: 0.75, confidence: 0.8 })
+    expect(sampleOf(LEFT_LEG)).toMatchObject({
+      t: 1.5,
+      hipY: 0.6,
+      kneeY: 0.7,
+      confidence: expect.closeTo(LEFT_SEEN),
+    })
+    expect(sampleOf(RIGHT_LEG)).toMatchObject({
+      t: 1.5,
+      hipY: 0.55,
+      kneeY: 0.75,
+      confidence: expect.closeTo(RIGHT_SEEN),
+    })
   })
 
   it('measures the knee in world space', () => {
-    expect(sampleOf(LEFT).kneeAngle).toBeCloseTo(90)
-    expect(sampleOf(RIGHT).kneeAngle).toBeCloseTo(180)
+    expect(sampleOf(LEFT_LEG).kneeAngle).toBeCloseTo(90)
+    expect(sampleOf(RIGHT_LEG).kneeAngle).toBeCloseTo(180)
   })
 
   it('measures the trunk in pixels, with the shoulder of the same side', () => {
-    expect(sampleOf(LEFT).trunkLean).toBeCloseTo(45)
-    expect(sampleOf(RIGHT).trunkLean).toBeCloseTo(0)
+    expect(sampleOf(LEFT_LEG).trunkLean).toBeCloseTo(45)
+    expect(sampleOf(RIGHT_LEG).trunkLean).toBeCloseTo(0)
+  })
+})
+
+describe('toFrameSamples', () => {
+  it('measures one leg from start to end, even where the other is seen better', () => {
+    const swapped = screenPoints()
+    for (const i of [RIGHT_LEG.hip, RIGHT_LEG.knee, RIGHT_LEG.ankle]) swapped[i].visibility = 1
+    const frames = [
+      { t: 0, points: screenPoints() },
+      { t: 0.1, points: swapped },
+      { t: 0.2, points: screenPoints() },
+      { t: 0.3, points: screenPoints() },
+    ]
+
+    const samples = toFrameSamples(
+      frames,
+      frames.map(() => worldPoints()),
+      SIZE,
+    )
+
+    // 0.6 is the left hip; the right one is at 0.55.
+    expect(samples.map((s) => s.hipY)).toEqual([0.6, 0.6, 0.6, 0.6])
+    expect(samples.map((s) => s.t)).toEqual([0, 0.1, 0.2, 0.3])
   })
 })

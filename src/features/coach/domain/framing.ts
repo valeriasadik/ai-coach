@@ -1,4 +1,4 @@
-import { LANDMARK } from './landmarks'
+import { clipLeg, LANDMARK, type Leg } from './landmarks'
 import type { FramePoint, FramingFrame } from './types'
 
 /**
@@ -69,13 +69,6 @@ function inFrame(point: FramePoint): boolean {
   return point.x > EDGE && point.x < 1 - EDGE && point.y > EDGE && point.y < 1 - EDGE
 }
 
-/** The ankle the camera sees better in this frame. */
-function nearAnkle(points: FramePoint[]): FramePoint {
-  const left = points[LANDMARK.LEFT_ANKLE]
-  const right = points[LANDMARK.RIGHT_ANKLE]
-  return right.visibility > left.visibility ? right : left
-}
-
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b)
   const middle = Math.floor(sorted.length / 2)
@@ -121,10 +114,11 @@ export function checkFraming(
     }
   }
 
+  const leg = clipLeg(frames)
   const checks = [
-    wholeBody(frames),
-    distance(frames),
-    ...viewAndSteady(frames, size, expected),
+    wholeBody(frames, leg),
+    distance(frames, leg),
+    ...viewAndSteady(frames, size, expected, leg),
     visibility(frames),
   ]
   const viewCheck = checks.find((check) => check.id === 'view')
@@ -138,14 +132,14 @@ export function checkFraming(
 
 type Internal = FramingCheck & { view?: CameraView | null }
 
-function wholeBody(frames: readonly FramingFrame[]): Internal {
+function wholeBody(frames: readonly FramingFrame[], leg: Leg): Internal {
   let complete = 0
   let headCut = 0
   let feetCut = 0
 
   for (const { points } of frames) {
     const head = points[NOSE]
-    const ankle = nearAnkle(points)
+    const ankle = points[leg.ankle]
     const headOk = seen(head) && inFrame(head)
     const feetOk = seen(ankle) && inFrame(ankle)
     if (headOk && feetOk) complete++
@@ -172,11 +166,11 @@ function wholeBody(frames: readonly FramingFrame[]): Internal {
   }
 }
 
-function distance(frames: readonly FramingFrame[]): Internal {
+function distance(frames: readonly FramingFrame[], leg: Leg): Internal {
   const fills: number[] = []
   for (const { points } of frames) {
     const head = points[NOSE]
-    const ankle = nearAnkle(points)
+    const ankle = points[leg.ankle]
     if (seen(head) && seen(ankle) && inFrame(head) && inFrame(ankle)) {
       fills.push((ankle.y - head.y) * NOSE_TO_ANKLE_TO_HEIGHT)
     }
@@ -214,6 +208,7 @@ function viewAndSteady(
   frames: readonly FramingFrame[],
   size: FrameSize,
   expected: CameraView,
+  leg: Leg,
 ): Internal[] {
   const ratios: number[] = []
   const heights: number[] = []
@@ -236,7 +231,7 @@ function viewAndSteady(
     }
 
     const head = points[NOSE]
-    const ankle = nearAnkle(points)
+    const ankle = points[leg.ankle]
     if (seen(ankle) && inFrame(ankle)) {
       feetX.push(ankle.x * size.width)
       feetY.push(ankle.y * size.height)

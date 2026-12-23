@@ -3,10 +3,13 @@ import { evaluateRep, type ExerciseProfile, type RepChecks } from './checks'
 import { SQUAT } from './exercises/squat'
 import { chooseFix, type Fix } from './fix'
 import { checkFraming, type FrameSize, type FramingReport } from './framing'
+import { clipLeg, type Leg } from './landmarks'
 import type { FrameSample, FramingFrame } from './types'
 
 export type SetReview = {
   profile: ExerciseProfile
+  /** The leg the clip is measured on, so that what is drawn is what is measured. */
+  leg: Leg
   analysis: SetAnalysis
   framing: FramingReport
   reps: RepChecks[]
@@ -54,6 +57,7 @@ export function reviewSet(input: ReviewInput, profile: ExerciseProfile = SQUAT):
 
   return {
     profile,
+    leg: clipLeg(input.frames),
     analysis,
     framing,
     reps,
