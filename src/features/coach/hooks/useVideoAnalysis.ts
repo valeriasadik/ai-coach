@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
-import { angle, trunkLeanDegrees } from '../domain/geometry'
-import { LANDMARK, nearSide } from '../domain/landmarks'
+import { toFrameSample } from '../domain/frame-sample'
+import { nearSide } from '../domain/landmarks'
 import { isReadyToAnalyse, seekTo, wakeDecoder } from '../media/video'
 import type { MonotonicClock } from '../domain/monotonic-clock'
 import type { SetAnalysis } from '../domain/analysis'
@@ -122,34 +122,17 @@ export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): V
           await seekTo(video, t)
 
           const result = landmarker.detectForVideo(video, clock.timestampFor(t))
-          const points = result.landmarks[0]
+          const landmarks = result.landmarks[0]
           const world = result.worldLandmarks[0]
 
-          if (points && world) {
-            poses.push({
-              t,
-              points: points.map(({ x, y, visibility }) => ({ x, y, visibility: visibility ?? 0 })),
-            })
-            const side = nearSide(points)
-            const shoulder =
-              side.hip === LANDMARK.RIGHT_HIP ? LANDMARK.RIGHT_SHOULDER : LANDMARK.LEFT_SHOULDER
-
-            collected.push({
-              t,
-              // hipY comes from the normalized points (screen space) because it
-              // is a position; kneeAngle comes from world space because it is a
-              // measurement. That split is deliberate.
-              hipY: points[side.hip].y,
-              kneeY: points[side.knee].y,
-              kneeAngle: angle(world[side.hip], world[side.knee], world[side.ankle]),
-              trunkLean: trunkLeanDegrees(
-                points[shoulder],
-                points[side.hip],
-                size.width,
-                size.height,
-              ),
-              confidence: side.confidence,
-            })
+          if (landmarks && world) {
+            const points = landmarks.map(({ x, y, visibility }) => ({
+              x,
+              y,
+              visibility: visibility ?? 0,
+            }))
+            poses.push({ t, points })
+            collected.push(toFrameSample({ t, points, world, size, side: nearSide(points) }))
           }
 
           if (onFrame) {
