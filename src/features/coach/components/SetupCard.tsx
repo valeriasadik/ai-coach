@@ -9,11 +9,17 @@ const WORDS: Record<FramingStatus, string> = {
   unknown: 'Not judged',
 }
 
+type Props = {
+  framing: FramingReport
+  /** False when the set could not be told apart from the rest of the clip. */
+  setFound: boolean
+}
+
 /**
  * How the clip was filmed. "Not judged" is shown as such: the card never
  * reassures about something it could not see.
  */
-export function SetupCard({ framing }: { framing: FramingReport }) {
+export function SetupCard({ framing, setFound }: Props) {
   const toChange = framing.checks.filter((check) => check.status === 'fix').length
 
   return (
@@ -43,6 +49,11 @@ export function SetupCard({ framing }: { framing: FramingReport }) {
           </li>
         ))}
       </ul>
+      {!setFound && (
+        <p className="m-0 mt-3 text-caption text-ink-soft">
+          We could not tell your set from the walk to the phone, so the whole clip was used.
+        </p>
+      )}
       {!framing.ready && (
         <p className="m-0 mt-3 text-caption text-ink-soft">
           Results below still count, but checks that need a better set-up show as not measured.

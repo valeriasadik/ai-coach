@@ -79,6 +79,9 @@ Then, the window:
   3. The window is the longest run of those frames, ignoring gaps up to 0.5 s.
 - `reviewSet` cuts samples and frames to the window before anything else, and returns the
   window so the set-up card can say when none was found. `measureScale` uses it too.
+- `reps.ts`: a dip is compared with the **median** dip of the clip, not the biggest. In
+  `bad-squat-2` the last steps made one real rep look deeper and hid the shallowest one.
+  In the seven clips every rep moves the hip 0.061 or more, everything else 0.023 or less.
 - `reps.ts`: the start of a rep is where the hip has gone down 5% of that rep's depth,
   instead of the highest point before it.
 - `framing.ts`: the steady check takes the median feet drift **within** each rep.

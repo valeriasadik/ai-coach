@@ -1,9 +1,12 @@
 import { smooth } from './signal'
+import { median } from './stats'
 import type { FrameSample } from './types'
 
 /**
  * A dip counts as a repetition when it stands out at least this much compared
- * with the clearest dip in the clip.
+ * with a typical dip of the clip: the median, so that one odd movement cannot
+ * hide the real repetitions. On the calibration clips the shallowest repetition
+ * is 0.58 of the median, and the clearest movement that is not one is 0.16.
  *
  * The measure is PROMINENCE: how far the hip drops below the standing
  * positions either side of it, not how low it sits in the frame. That
@@ -38,7 +41,7 @@ const TOP_PATIENCE = 5
 /** How far either side a sample must be the lowest point to be a candidate. */
 const PEAK_WINDOW = 2
 
-/** The hip must move at least this much overall, or nobody is squatting. */
+/** A dip, and the whole signal, must move at least this much, or nobody is squatting. */
 const MIN_TOTAL_TRAVEL = 0.04
 
 export type Rep = {
@@ -98,28 +101,28 @@ export function findReps(samples: FrameSample[]): Rep[] {
 
   if (Math.max(...hip) - Math.min(...hip) < MIN_TOTAL_TRAVEL) return []
 
-  const candidates = localPeaks(hip).map((at) => describe(hip, at))
+  const candidates = localPeaks(hip)
+    .map((at) => describe(hip, at))
+    .filter((c) => c.prominence >= MIN_TOTAL_TRAVEL)
   if (candidates.length === 0) return []
-
-  const clearest = Math.max(...candidates.map((c) => c.prominence))
-  if (clearest < MIN_TOTAL_TRAVEL) return []
-
-  const real = candidates.filter((c) => c.prominence >= clearest * MIN_PROMINENCE_FRACTION)
 
   // A flat bottom gives several candidates in a row and a wobble gives two
   // close together: keep whichever stands out most in each cluster.
-  const bottoms: Candidate[] = []
+  const dips: Candidate[] = []
 
-  for (const candidate of real) {
-    const previous = bottoms[bottoms.length - 1]
+  for (const candidate of candidates) {
+    const previous = dips[dips.length - 1]
 
     if (previous && times[candidate.at] - times[previous.at] < MIN_SECONDS_BETWEEN_REPS) {
-      if (candidate.prominence > previous.prominence) bottoms[bottoms.length - 1] = candidate
+      if (candidate.prominence > previous.prominence) dips[dips.length - 1] = candidate
       continue
     }
 
-    bottoms.push(candidate)
+    dips.push(candidate)
   }
+
+  const typical = median(dips.map((dip) => dip.prominence))
+  const bottoms = dips.filter((dip) => dip.prominence >= typical * MIN_PROMINENCE_FRACTION)
 
   return bottoms.map((bottom, n) => {
     const within = samples.slice(bottom.startAt, bottom.endAt + 1)

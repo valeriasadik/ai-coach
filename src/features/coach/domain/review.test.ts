@@ -41,9 +41,9 @@ function squatSet(shape: SetShape = {}): FrameSample[] {
 }
 
 /** Framing frames for a well-filmed side view, or a front-on one. */
-function frames(view: 'side' | 'front' = 'side'): FramingFrame[] {
+function frames(view: 'side' | 'front' = 'side', seconds = 30): FramingFrame[] {
   const half = view === 'side' ? 0.015 : 0.125
-  return Array.from({ length: 30 }, (_, i) => {
+  return Array.from({ length: seconds * 10 }, (_, i) => {
     const points: FramePoint[] = Array.from({ length: 33 }, () => ({
       x: 0.5,
       y: 0.5,
@@ -145,6 +145,56 @@ describe('reviewSet (squat)', () => {
     expect(first.pauseSeconds).toBeGreaterThan(0)
     expect(review.fix).toMatchObject({ kind: 'fix', checkId: 'lowering' })
     expect(review.fix?.text).toMatch(/^Lower slower: 1\.\d s down on average, aim for 2 s\.$/)
+  })
+})
+
+describe('reviewSet reads only the set', () => {
+  const WALK_SECONDS = 3
+  const set = squatSet()
+  const setEnd = WALK_SECONDS + set[set.length - 1].t
+
+  /** The same set with a walk from the phone before it and back to it after. */
+  function filmedAlone(): { samples: FrameSample[]; frames: FramingFrame[] } {
+    const walk = (from: number): FrameSample[] =>
+      Array.from({ length: WALK_SECONDS * 10 }, (_, i) => ({
+        ...set[0],
+        t: Number((from + i / 10).toFixed(2)),
+        // Each step near the phone moves the hip more than a squat does.
+        hipY: 0.45 + 0.3 * Math.sin((i / 10) * Math.PI) ** 2,
+      }))
+    const middle = set.map((s) => ({ ...s, t: Number((s.t + WALK_SECONDS).toFixed(2)) }))
+    const samples = [...walk(0), ...middle, ...walk(setEnd + 0.1)]
+
+    const shape = frames('side', 1)[0].points
+    const near = shape.map((p) => ({
+      ...p,
+      x: 0.5 + (p.x - 0.5) * 1.5,
+      y: 0.9 + (p.y - 0.85) * 1.5,
+    }))
+    return {
+      samples,
+      frames: samples.map(({ t }) => ({
+        t,
+        points: t < WALK_SECONDS || t > setEnd ? near : shape,
+      })),
+    }
+  }
+
+  it('gives the same reps, checks, set-up and fix as the clip without the walks', () => {
+    const alone = reviewSet({ ...filmedAlone(), size: SIZE })
+    const trimmed = reviewSet({ samples: set, frames: frames(), size: SIZE })
+
+    expect(alone.window).toEqual({ start: WALK_SECONDS, end: setEnd })
+    expect(alone.analysis.reps).toHaveLength(4)
+    expect(alone.reps.map(statuses)).toEqual(trimmed.reps.map(statuses))
+    expect(alone.framing).toEqual(trimmed.framing)
+    expect(alone.fix).toEqual(trimmed.fix)
+  })
+
+  it('reads the whole clip when no set can be told apart', () => {
+    const review = reviewSet({ samples: set, frames: frames('side', 1), size: SIZE })
+    expect(review.window).toBeNull()
+    expect(review.analysis.reps).toHaveLength(4)
   })
 })
 

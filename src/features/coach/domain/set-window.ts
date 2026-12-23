@@ -50,6 +50,14 @@ export function findSetWindow(frames: readonly FramingFrame[], size: FrameSize):
   return longest && duration(longest) >= MIN_WINDOW_SECONDS ? longest : null
 }
 
+/** The part of a clip's data that belongs to the set; all of it when no set was found. */
+export function inWindow<T extends { t: number }>(
+  items: readonly T[],
+  window: SetWindow | null,
+): T[] {
+  return window ? items.filter(({ t }) => t >= window.start && t <= window.end) : [...items]
+}
+
 function duration({ start, end }: SetWindow): number {
   return end - start
 }

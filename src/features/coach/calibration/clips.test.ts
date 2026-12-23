@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest'
+import type { SetReview } from '../domain/review'
 import { findSetWindow } from '../domain/set-window'
 import { compare } from './compare'
 import { loadJudgedClips } from './load-clips'
 import { posesOf, reviewClip } from './review-clip'
 
 const judgedClips = loadJudgedClips().map((judged) => ({ name: judged.truth.clip, ...judged }))
+
+/**
+ * Lowering and speed are left out: they sit so close to their limits that one
+ * tenth of a second changes them, and they will stop counting (spec D).
+ */
+const TECHNIQUE = ['depth', 'standUp', 'trunk']
+
+function technique({ reps }: SetReview) {
+  return reps.map(({ checks }) =>
+    checks.filter(({ id }) => TECHNIQUE.includes(id)).map(({ id, status }) => [id, status]),
+  )
+}
 
 /**
  * The coach against a trainer, on real clips. They are personal, so they are
@@ -22,6 +35,16 @@ describe.skipIf(judgedClips.length === 0)('real clips', () => {
       truth.knownMistakes.filter((mistake) => !mistakes.includes(mistake)),
       'fixed: remove them from knownMistakes',
     ).toEqual([])
+  })
+
+  it.each(judgedClips)('$name: same result as with the walks cut by hand', ({ clip, truth }) => {
+    const { start, end } = truth.set
+    const frames = clip.frames.filter(({ t }) => t >= start && t <= end)
+    const whole = reviewClip(clip)
+    const trimmed = reviewClip({ ...clip, frames })
+
+    expect(technique(whole)).toEqual(technique(trimmed))
+    expect(whole.fix).toEqual(trimmed.fix)
   })
 
   it.each(judgedClips)('$name: the window keeps the set and drops the walks', ({ clip, truth }) => {

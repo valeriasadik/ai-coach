@@ -4,12 +4,15 @@ import { SQUAT } from './exercises/squat'
 import { chooseFix, type Fix } from './fix'
 import { checkFraming, type FrameSize, type FramingReport } from './framing'
 import { clipLeg, type Leg } from './landmarks'
+import { findSetWindow, inWindow, type SetWindow } from './set-window'
 import type { FrameSample, FramingFrame } from './types'
 
 export type SetReview = {
   profile: ExerciseProfile
   /** The leg the clip is measured on, so that what is drawn is what is measured. */
   leg: Leg
+  /** The part of the clip that was reviewed; null when no set was found and all of it was. */
+  window: SetWindow | null
   analysis: SetAnalysis
   framing: FramingReport
   reps: RepChecks[]
@@ -41,13 +44,16 @@ export type ReviewInput = {
 
 /**
  * Everything the coach says about one clip, in one object: set-up, reps,
- * checks and the one fix. Pure, so the whole coach is testable without a
+ * checks and the one fix. Walking to and from the phone is left out. Pure, so the whole coach is testable without a
  * video or a model.
  */
 export function reviewSet(input: ReviewInput, profile: ExerciseProfile = SQUAT): SetReview {
-  const samples = atReviewRate(input.samples)
+  const leg = clipLeg(input.frames)
+  const window = findSetWindow(input.frames, input.size)
+  const frames = inWindow(input.frames, window)
+  const samples = inWindow(atReviewRate(input.samples), window)
   const analysis = analyseSet(samples)
-  const framing = checkFraming(input.frames, input.size, profile.view)
+  const framing = checkFraming(frames, input.size, profile.view, leg)
   // Only a confirmed view unlocks view-dependent checks; "unknown" does not.
   const viewConfirmed = framing.checks.some((c) => c.id === 'view' && c.status === 'ok')
 
@@ -57,7 +63,8 @@ export function reviewSet(input: ReviewInput, profile: ExerciseProfile = SQUAT):
 
   return {
     profile,
-    leg: clipLeg(input.frames),
+    leg,
+    window,
     analysis,
     framing,
     reps,

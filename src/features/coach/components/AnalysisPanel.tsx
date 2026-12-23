@@ -20,7 +20,7 @@ export function AnalysisPanel({ analysis, review, samples }: Props) {
   return (
     <div className="flex flex-col gap-4">
       {review.fix && <FixCard fix={review.fix} />}
-      <SetupCard framing={review.framing} />
+      <SetupCard framing={review.framing} setFound={review.window !== null} />
       <RepChecksPanel reps={review.reps} results={analysis.reps} />
       <RepTable analysis={analysis} />
       {samples.length > 0 && <SignalChart samples={[...samples]} reps={analysis.reps} />}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LEFT_LEG } from './landmarks'
-import { findSetWindow } from './set-window'
+import { findSetWindow, inWindow } from './set-window'
 import type { FramingFrame } from './types'
 
 const SIZE = { width: 1080, height: 1920 }
@@ -25,6 +25,18 @@ function clip(...stretches: Stretch[]): FramingFrame[] {
   }
   return frames
 }
+
+describe('inWindow', () => {
+  const items = [{ t: 0 }, { t: 1 }, { t: 2 }, { t: 3 }]
+
+  it('keeps what falls inside, both ends included', () => {
+    expect(inWindow(items, { start: 1, end: 2 })).toEqual([{ t: 1 }, { t: 2 }])
+  })
+
+  it('keeps everything when there is no window', () => {
+    expect(inWindow(items, null)).toEqual(items)
+  })
+})
 
 describe('findSetWindow', () => {
   it('leaves out the walk from the phone and back', () => {

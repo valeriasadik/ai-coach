@@ -1,4 +1,4 @@
-import { clipLeg } from './landmarks'
+import { clipLeg, type Leg } from './landmarks'
 import type { FramingFrame } from './types'
 
 /**
@@ -38,10 +38,13 @@ export type ScaleInfo = {
  * the maths ("171 cm is 1,070 px, so one pixel is 0.16 cm") on that frame.
  * null when head and feet were not seen together often enough.
  */
-export function measureScale(frames: readonly FramingFrame[], heightCm: number): ScaleInfo | null {
+export function measureScale(
+  frames: readonly FramingFrame[],
+  heightCm: number,
+  leg: Leg = clipLeg(frames),
+): ScaleInfo | null {
   if (!(heightCm >= MIN_HEIGHT_CM && heightCm <= MAX_HEIGHT_CM)) return null
 
-  const leg = clipLeg(frames)
   const standing: { tall: number; t: number; headY: number; floorY: number; x: number }[] = []
   for (const { t, points } of frames) {
     const head = points[NOSE]

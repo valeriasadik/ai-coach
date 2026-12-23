@@ -3,6 +3,7 @@ import { Button } from '../../../shared/ui/Button'
 import { Meter } from '../../../shared/ui/Meter'
 import { Notice } from '../../../shared/ui/Notice'
 import type { SetReview } from '../domain/review'
+import { inWindow } from '../domain/set-window'
 import type { FrameSample, FramingFrame } from '../domain/types'
 import { measureScale } from '../domain/units'
 import { drawReplayFrame, REPLAY_HEIGHT, REPLAY_WIDTH } from '../media/draw-replay'
@@ -50,8 +51,8 @@ export function ReplayStage({
   const [exporting, setExporting] = useState<ExportState>({ kind: 'idle' })
 
   const scaleInfo = useMemo(
-    () => (heightCm ? measureScale(frames, heightCm) : null),
-    [frames, heightCm],
+    () => (heightCm ? measureScale(inWindow(frames, review.window), heightCm, review.leg) : null),
+    [frames, heightCm, review],
   )
   const scale = scaleInfo?.cmPerFrameHeight ?? null
   const [duration, setDuration] = useState(0)

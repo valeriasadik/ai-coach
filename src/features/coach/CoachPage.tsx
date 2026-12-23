@@ -11,6 +11,7 @@ import { HeightSetting } from './components/HeightSetting'
 import { ReplayStage } from './components/ReplayStage'
 import { Step } from './components/StepsCard'
 import { VideoStage } from './components/VideoStage'
+import { inWindow } from './domain/set-window'
 import { measureScale } from './domain/units'
 import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
 import { useHeight } from './hooks/useHeight'
@@ -84,7 +85,9 @@ export default function CoachPage() {
       const video = live.video
       const ctx = liveCanvasRef.current?.getContext('2d')
       if (!video || !ctx) return
-      const scale = heightCm ? measureScale(live.frames, heightCm) : null
+      const scale = heightCm
+        ? measureScale(inWindow(live.frames, live.review.window), heightCm, live.review.leg)
+        : null
       drawReplayFrame(ctx, {
         video,
         videoWidth: video.videoWidth,

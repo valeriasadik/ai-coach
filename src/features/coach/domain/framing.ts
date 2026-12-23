@@ -77,6 +77,7 @@ export function checkFraming(
   frames: readonly FramingFrame[],
   size: FrameSize,
   expected: CameraView,
+  leg: Leg = clipLeg(frames),
 ): FramingReport {
   if (frames.length < MIN_FRAMES || size.width <= 0 || size.height <= 0) {
     const detail = 'Not enough of the clip showed a person to judge this.'
@@ -93,7 +94,6 @@ export function checkFraming(
     }
   }
 
-  const leg = clipLeg(frames)
   const checks = [
     wholeBody(frames, leg),
     distance(frames, leg),

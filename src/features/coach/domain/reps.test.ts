@@ -94,6 +94,17 @@ describe('findReps', () => {
     expect(findReps(samples)).toHaveLength(1)
   })
 
+  it('keeps a shallow rep when one dip of the set looks much bigger', () => {
+    // From a real clip: walking to the phone at the end made one rep look
+    // deeper, and next to it the shallowest rep no longer counted.
+    const depths = [0.11, 0.09, 0.06, 0.16, 0.13, 0.1]
+    const samples = depths.flatMap((depth, i) =>
+      wave({ reps: 1, seconds: 3, depth }).map((s) => ({ ...s, t: s.t + i * 3 })),
+    )
+
+    expect(findReps(samples)).toHaveLength(6)
+  })
+
   it('puts bottomT at the lowest point, not at the start of the descent', () => {
     const samples = wave({ reps: 1, seconds: 12 })
     const [rep] = findReps(samples)
