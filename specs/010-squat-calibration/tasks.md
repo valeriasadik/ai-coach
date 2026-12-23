@@ -19,7 +19,7 @@ Claude, waiting for Valeria's confirmation).
 ## B. Only the set counts
 - [x] **T06** One leg per clip, for measuring and drawing (acceptance 10)
 - **T07** Withdrawn: the review already reads both modes at the same rate (spec B8)
-- [ ] **T08** `findSetWindow`, tested on synthetic walking and on the clips
+- [x] **T08** `findSetWindow`, tested on synthetic walking and on the clips
 - [ ] **T09** `reviewSet`, set-up checks and scale read only the window (acceptance 4)
 - [ ] **T10** A rep starts when the hip really goes down; steady check per rep (acceptance 3)
 

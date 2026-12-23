@@ -1,5 +1,6 @@
-import { clipLeg, LANDMARK, type Leg } from './landmarks'
-import type { FramePoint, FramingFrame } from './types'
+import { clipLeg, inFrame, LANDMARK, seen, type Leg } from './landmarks'
+import { median, percentile } from './stats'
+import type { FramingFrame } from './types'
 
 /**
  * Is the camera set up so the numbers can be trusted?
@@ -33,9 +34,6 @@ export type FramingReport = {
 export type FrameSize = { width: number; height: number }
 
 const NOSE = 0
-/** Points closer to the edge than this are treated as cut off. */
-const EDGE = 0.01
-const SEEN = 0.5
 /** Share of frames that must show the whole body. */
 const WHOLE_BODY_SHARE = 0.9
 /** Body height as a share of frame height. */
@@ -59,25 +57,6 @@ const VIEW_WORDS: Record<CameraView, string> = {
   side: 'from the side',
   angled: 'at an angle',
   front: 'from the front',
-}
-
-function seen(point: FramePoint | undefined): point is FramePoint {
-  return point !== undefined && point.visibility >= SEEN
-}
-
-function inFrame(point: FramePoint): boolean {
-  return point.x > EDGE && point.x < 1 - EDGE && point.y > EDGE && point.y < 1 - EDGE
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b)
-  const middle = Math.floor(sorted.length / 2)
-  return sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle]
-}
-
-function percentile(values: number[], share: number): number {
-  const sorted = [...values].sort((a, b) => a - b)
-  return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]
 }
 
 function percent(share: number): string {

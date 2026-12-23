@@ -16,6 +16,18 @@ export const LANDMARK = {
   RIGHT_ANKLE: 28,
 } as const
 
+const SEEN = 0.5
+/** Points closer to the edge than this are treated as cut off. */
+const EDGE = 0.01
+
+export function seen(point: FramePoint | undefined): point is FramePoint {
+  return point !== undefined && point.visibility >= SEEN
+}
+
+export function inFrame(point: FramePoint): boolean {
+  return point.x > EDGE && point.x < 1 - EDGE && point.y > EDGE && point.y < 1 - EDGE
+}
+
 /** The joints of one side of the body that the app measures. */
 export type Leg = {
   shoulder: number

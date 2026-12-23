@@ -60,7 +60,17 @@ First, a steadier signal, because the window is built on it:
 Then, the window:
 
 - `domain/set-window.ts`: `findSetWindow(frames, size)` → `{ start, end } | null`.
-- First rule to try:
+- Rule used (the first one below failed on three clips):
+  1. Body size per frame = torso + thigh + shin length in pixels, on the near side.
+  2. A frame belongs to the set when its body size is **not more than 15% above** the
+     clip's median and the near foot is in frame. A smaller body or a hidden head never
+     ends the set.
+  3. The window is the longest run of those frames, ignoring gaps up to 0.5 s. Shorter
+     than 2 s means no window.
+- Any limit from 10% to 25% keeps every rep in the seven clips. Known limits: standing
+  still or stepping before the first rep stays in the window (up to 3.8 s), and the set
+  must last longer than the walks, or the median describes the walks.
+- First rule, dropped:
   1. Body size per frame = torso + thigh + shin length in pixels, on the near side. Side
      on, this hardly changes between standing and squatting, but grows when walking
      towards the phone.
@@ -73,9 +83,10 @@ Then, the window:
   instead of the highest point before it.
 - `framing.ts`: the steady check takes the median feet drift **within** each rep.
 
-Risk: from the front, bending shortens the body in the image, so rule 2 may drop the
-bottom of a rep. `good-squat-in-front` covers this. If 15% does not work on all seven
-clips, change the rule, not the clips.
+The first rule lost reps in three of the seven clips. From the front, bending shortens
+the body in the image to about 60% (`good-squat-in-front`). In `bad-squat-3` and
+`good-squat-2` the head leaves the frame at the bottom. We changed the rule, not the
+clips.
 
 ## Part C — balance and feet
 
