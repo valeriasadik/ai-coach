@@ -31,3 +31,20 @@ export function seekTo(video: HTMLVideoElement, time: number, timeoutMs = 3000):
 export function isReadyToAnalyse(video: HTMLVideoElement): boolean {
   return Number.isFinite(video.duration) && video.duration > 0 && video.readyState >= 2
 }
+
+/**
+ * Play for an instant, then pause. Some browsers (hardware decoders on
+ * Windows and Android) hand out blank frames for a video that was never
+ * played; one play wakes the decoder. Muted, and called from the Grade
+ * click, so autoplay rules allow it. If the browser refuses, the seeks
+ * still work and nothing is lost.
+ */
+export async function wakeDecoder(video: HTMLVideoElement): Promise<void> {
+  video.muted = true
+  try {
+    await video.play()
+  } catch {
+    // Not allowed or not needed: carry on with plain seeking.
+  }
+  video.pause()
+}

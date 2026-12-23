@@ -14,7 +14,6 @@ import { VideoStage } from './components/VideoStage'
 import { measureScale } from './domain/units'
 import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
 import { useHeight } from './hooks/useHeight'
-import { useSkeletonOverlay } from './hooks/useSkeletonOverlay'
 import { useVideoAnalysis, type Accuracy, type LiveFrame } from './hooks/useVideoAnalysis'
 import { drawReplayFrame, REPLAY_HEIGHT, REPLAY_WIDTH } from './media/draw-replay'
 
@@ -62,21 +61,11 @@ export default function CoachPage() {
   const [heightCm, setHeightCm] = useHeight()
 
   const videoRef = useRef<HTMLVideoElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const liveCanvasRef = useRef<HTMLCanvasElement>(null)
   const [liveLabel, setLiveLabel] = useState('')
 
   const { landmarkerRef, state: modelState, error: modelError, load, clock } = usePoseLandmarker()
-  const overlay = useSkeletonOverlay({ videoRef, canvasRef, landmarkerRef, clock })
-
-  // The analysis needs the model to itself, so it stops the overlay and wipes
-  // the skeleton the overlay left behind before it starts walking the clip.
-  const prepareForAnalysis = useCallback(() => {
-    overlay.stop()
-    overlay.clear()
-  }, [overlay])
-
-  const analysis = useVideoAnalysis({ videoRef, landmarkerRef, clock, prepare: prepareForAnalysis })
+  const analysis = useVideoAnalysis({ videoRef, landmarkerRef, clock })
 
   const graded = analysis.review !== null && analysis.samples !== null && analysis.frames !== null
   const hasReps = graded && (analysis.review?.analysis.reps.length ?? 0) > 0
@@ -114,8 +103,6 @@ export default function CoachPage() {
 
   function clearVideo() {
     if (videoUrl) URL.revokeObjectURL(videoUrl)
-    overlay.stop()
-    overlay.clear()
     analysis.reset()
     setVideoReady(false)
     setVideoUrl(null)
@@ -197,11 +184,8 @@ export default function CoachPage() {
             <VideoStage
               src={videoUrl}
               videoRef={videoRef}
-              canvasRef={canvasRef}
               onChooseVideo={handleFileChange}
               onLoadedMetadata={() => setVideoReady(true)}
-              onPlay={overlay.start}
-              onPause={overlay.stop}
               disabled={busy}
             />
             {videoUrl && (
@@ -224,7 +208,6 @@ export default function CoachPage() {
           <VideoStage
             src={videoUrl}
             videoRef={videoRef}
-            canvasRef={canvasRef}
             onChooseVideo={handleFileChange}
             onLoadedMetadata={() => setVideoReady(true)}
             disabled

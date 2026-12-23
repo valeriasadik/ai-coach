@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { isReadyToAnalyse, seekTo } from './video'
+import { isReadyToAnalyse, seekTo, wakeDecoder } from './video'
 
 /**
  * A stand-in for a <video> element with only the parts these functions touch.
@@ -100,5 +100,31 @@ describe('isReadyToAnalyse', () => {
   it('rejects a stream with no duration', () => {
     const video = { ...fakeVideo(), duration: Infinity }
     expect(isReadyToAnalyse(video as unknown as HTMLVideoElement)).toBe(false)
+  })
+})
+
+describe('wakeDecoder', () => {
+  it('plays muted then pauses', async () => {
+    const calls: string[] = []
+    const video = {
+      muted: false,
+      play: () => {
+        calls.push('play')
+        return Promise.resolve()
+      },
+      pause: () => calls.push('pause'),
+    } as unknown as HTMLVideoElement
+    await wakeDecoder(video)
+    expect(video.muted).toBe(true)
+    expect(calls).toEqual(['play', 'pause'])
+  })
+
+  it('carries on when the browser refuses to play', async () => {
+    const video = {
+      muted: false,
+      play: () => Promise.reject(new DOMException('Not allowed', 'NotAllowedError')),
+      pause: () => undefined,
+    } as unknown as HTMLVideoElement
+    await expect(wakeDecoder(video)).resolves.toBeUndefined()
   })
 })

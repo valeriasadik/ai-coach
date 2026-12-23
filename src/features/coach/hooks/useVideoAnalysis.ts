@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import type { PoseLandmarker } from '@mediapipe/tasks-vision'
 import { angle, trunkLeanDegrees } from '../domain/geometry'
 import { LANDMARK, nearSide } from '../domain/landmarks'
-import { isReadyToAnalyse, seekTo } from '../media/video'
+import { isReadyToAnalyse, seekTo, wakeDecoder } from '../media/video'
 import type { MonotonicClock } from '../domain/monotonic-clock'
 import type { SetAnalysis } from '../domain/analysis'
 import { reviewSet, type SetReview } from '../domain/review'
@@ -34,12 +34,6 @@ type Options = {
   videoRef: React.RefObject<HTMLVideoElement | null>
   landmarkerRef: React.RefObject<PoseLandmarker | null>
   clock: MonotonicClock
-  /**
-   * Runs once before the walk starts. The analysis needs exclusive use of the
-   * model, so this is where the caller stops the overlay loop. Required rather
-   * than optional, because forgetting it is the bug that broke the app.
-   */
-  prepare: () => void
 }
 
 export type AnalyseOptions = {
@@ -69,12 +63,7 @@ export type VideoAnalysis = {
  * Every later feature - rep detection, checks, the replay - reads the arrays
  * this produces and nothing else.
  */
-export function useVideoAnalysis({
-  videoRef,
-  landmarkerRef,
-  clock,
-  prepare,
-}: Options): VideoAnalysis {
+export function useVideoAnalysis({ videoRef, landmarkerRef, clock }: Options): VideoAnalysis {
   const [progress, setProgress] = useState<number | null>(null)
   const [samples, setSamples] = useState<FrameSample[] | null>(null)
   const [review, setReview] = useState<SetReview | null>(null)
@@ -105,8 +94,8 @@ export function useVideoAnalysis({
       }
 
       runningRef.current = true
-      prepare()
-      video.pause()
+      // First, before any other await, so it still counts as part of the click.
+      await wakeDecoder(video)
 
       const step = ACCURACY[accuracy]
       const total = Math.max(1, Math.floor((video.duration - 0.05) / step) + 1)
@@ -182,7 +171,7 @@ export function useVideoAnalysis({
         setProgress(null)
       }
     },
-    [videoRef, landmarkerRef, clock, prepare],
+    [videoRef, landmarkerRef, clock],
   )
 
   return {
