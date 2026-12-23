@@ -11,6 +11,7 @@
     "postinstall": "node scripts/copy-wasm.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "calibrate": "vitest run --config vitest.calibrate.config.ts",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

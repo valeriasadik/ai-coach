@@ -14,7 +14,7 @@ Claude, waiting for Valeria's confirmation).
 - [x] **T02** Clip and truth file schemas; dev-only endpoint and "Save clip data" button (acceptance 1)
 - [x] **T03** Save the seven clips from the app
 - [x] **T04** `compare`, the clip test and `knownMistakes`; skipped when there are no clips (acceptance 2)
-- [ ] **T05** `npm run calibrate` report. Today's mistakes were already written in T04, 20 in five of the seven clips
+- [x] **T05** `npm run calibrate` report. Today's mistakes were already written in T04, 20 in five of the seven clips
 
 ## B. Only the set counts
 - [ ] **T06** One leg per clip, for measuring and drawing (acceptance 10)

@@ -9,51 +9,60 @@ const SAME_REP_SECONDS = 0.3
 const ROUNDING_SLACK = 1e-6
 
 type JudgedRep = TruthFile['reps'][number]
-type Judged = 'feet' | 'balance' | 'depth' | 'fullStand'
+export type Judged = 'feet' | 'balance' | 'depth' | 'fullStand'
 type Verdict = JudgedRep[Judged]
 
 /** What the trainer judges, and the check of the coach that answers it. */
-const CHECK_IDS: Record<Judged, string> = {
+export const CHECK_IDS: Record<Judged, string> = {
   feet: 'feet',
   balance: 'balance',
   depth: 'depth',
   fullStand: 'standUp',
 }
-const JUDGED = Object.keys(CHECK_IDS) as Judged[]
+export const JUDGED = Object.keys(CHECK_IDS) as Judged[]
 
 const EXPECTED_STATUS: Record<Exclude<Verdict, 'unsure'>, CheckResult['status']> = {
   ok: 'met',
   fault: 'not-met',
 }
 
-type FoundRep = { bottomT: number; checks: RepChecks['checks'] }
+export type FoundRep = { bottomT: number; checks: RepChecks['checks'] }
+export type PairedReps = {
+  /** Every judged rep, with the one the coach found, if any. */
+  pairs: { judged: JudgedRep; found: FoundRep | null }[]
+  /** Reps the coach found that the trainer did not see. */
+  extra: FoundRep[]
+}
 
-/**
- * Where the coach and the trainer disagree, one sentence each. The sentences
- * are also the entries of `knownMistakes`, so they must not change by chance.
- */
-export function compare(review: SetReview, truth: TruthFile): string[] {
+export function pairReps(review: SetReview, truth: TruthFile): PairedReps {
   const found: FoundRep[] = review.analysis.reps.map((rep, i) => ({
     bottomT: rep.bottomT,
     checks: review.reps[i].checks,
   }))
   const matched = new Set<FoundRep>()
 
-  const perRep = truth.reps.flatMap((judged) => {
-    const rep = closest(
-      found.filter((candidate) => !matched.has(candidate)),
-      judged.bottomT,
-    )
-    if (!rep) return [`rep at ${seconds(judged.bottomT)}: not found`]
-    matched.add(rep)
-    return compareRep(rep, judged)
+  const pairs = truth.reps.map((judged) => {
+    const free = found.filter((candidate) => !matched.has(candidate))
+    const rep = closest(free, judged.bottomT)
+    if (rep) matched.add(rep)
+    return { judged, found: rep }
   })
+  return { pairs, extra: found.filter((rep) => !matched.has(rep)) }
+}
 
-  const extra = found
-    .filter((rep) => !matched.has(rep))
-    .map((rep) => `extra rep at ${seconds(rep.bottomT)}`)
+/**
+ * Where the coach and the trainer disagree, one sentence each. The sentences
+ * are also the entries of `knownMistakes`, so they must not change by chance.
+ */
+export function compare(review: SetReview, truth: TruthFile): string[] {
+  const { pairs, extra } = pairReps(review, truth)
 
-  return [...perRep, ...extra, ...compareFix(review.fix, truth.fix)]
+  const perRep = pairs.flatMap(({ judged, found }) =>
+    found ? compareRep(found, judged) : [`rep at ${seconds(judged.bottomT)}: not found`],
+  )
+  const madeUp = extra.map((rep) => `extra rep at ${seconds(rep.bottomT)}`)
+
+  return [...perRep, ...madeUp, ...compareFix(review.fix, truth.fix)]
 }
 
 function closest(reps: readonly FoundRep[], t: number): FoundRep | null {
@@ -62,15 +71,19 @@ function closest(reps: readonly FoundRep[], t: number): FoundRep | null {
   return near.sort((a, b) => distance(a) - distance(b))[0] ?? null
 }
 
+/** `status` is undefined when the coach has no such check yet. */
+export function disagree(status: CheckResult['status'] | undefined, verdict: Verdict): boolean {
+  if (verdict === 'unsure') return false
+  // A check that does not exist yet can only miss faults.
+  if (status === undefined) return verdict === 'fault'
+  return status !== EXPECTED_STATUS[verdict]
+}
+
 function compareRep(rep: FoundRep, judged: JudgedRep): string[] {
   return JUDGED.flatMap((what) => {
     const verdict = judged[what]
-    if (verdict === 'unsure') return []
-
     const status = rep.checks.find((check) => check.id === CHECK_IDS[what])?.status
-    // A check that does not exist yet can only miss faults.
-    if (status === undefined && verdict === 'ok') return []
-    if (status === EXPECTED_STATUS[verdict]) return []
+    if (!disagree(status, verdict)) return []
     return [
       `rep at ${seconds(judged.bottomT)}: ${what} is ${verdict}, coach says ${status ?? 'nothing'}`,
     ]
