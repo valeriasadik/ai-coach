@@ -31,6 +31,11 @@ export type FrameSample = {
    * the floor. Measured in image space - see thighAngleDegrees.
    */
   thighAngle: number
+  /**
+   * Distance between the ankles from front to back, as a share of the shin's
+   * length on screen. NaN when an ankle was not seen.
+   */
+  ankleGap: number
   /** Knee angle in degrees, measured in 3D world space (not on screen). */
   kneeAngle: number
   /**

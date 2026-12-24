@@ -203,6 +203,7 @@ saving sets over time.
 |---|---|---|---|---|---|
 | 2026-12-24 | Depth | Hip up to 0.01 of the frame above the knee | Thigh angle: met below 18°, not met above 26°, borderline between | The five reps judged `ok` read 14.5° to 18.0°; the eight judged `fault`, 27.0° to 58.0° | "Bad squat 2" at 15.9 s is `ok` and reads 18.01°: borderline. The limit touches the good reps |
 | 2026-12-24 | Depth, start of borderline | 18° | 20° (approved by Valeria) | The reps judged `ok` go up to 18.0° (18.5° if the clip is sampled at other moments) and those judged `unsure` start at 20.9°: 20° falls in the gap | Nothing in the seven clips. The gap is under 3° wide |
+| 2026-12-24 | Feet level | No check | Ankles up to 40% of a shin apart | The five reps judged `fault` read 71% to 145%; those judged `ok`, 1% to 20% | Nothing in the seven clips. No clip has feet between 20% and 70%, so a small stagger is not proven either way |
 | 2026-12-24 | Full stand | 160° | 155° | "Bad squat 3" at 9.1 s and 12.1 s: judged `ok`, read 156° and 157° | A knee that stops between 155° and 160° is no longer reported. No clip has a rep judged `fault`, so the limit is only known not to be too strict |
 
 ## 10. Acceptance

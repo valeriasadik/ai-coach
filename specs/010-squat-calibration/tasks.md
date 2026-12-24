@@ -3,8 +3,9 @@
 Spec: `spec.md`. Plan: `plan.md`. One task at a time, one commit per task, and
 `npm run check` green before each.
 
-**For the January MVP** (product spec 4.6): A, B, T12, T14 and T15. T11, T13 and the rest
-follow while people are using it.
+**For the January MVP** (product spec 4.6): A, B, C, T14 and T15. T11 and T13 joined on
+2026-12-24: without them the bad clips get the wrong advice. The rest follows while
+people are using it.
 
 Done before starting: the seven truth files are in `data/private/clips/` (judged by
 Claude, waiting for Valeria's confirmation).
@@ -24,7 +25,7 @@ Claude, waiting for Valeria's confirmation).
 - [x] **T10** A rep starts when the hip really goes down; steady check per rep (acceptance 3)
 
 ## C. Checks that see the fault
-- [ ] **T11** Feet check and `requires` (acceptance 6)
+- [x] **T11** Feet check and `requires` (acceptance 6)
 - [x] **T12** "Borderline" result: rules, count, fix, screens and `compare`
 - [ ] **T13** Trunk and shin balance replaces the old trunk check; choose its borderline width (acceptance 5)
 

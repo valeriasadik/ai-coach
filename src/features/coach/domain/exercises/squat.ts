@@ -1,6 +1,14 @@
 import type { CheckDefinition, ExerciseProfile, MeasuredStatus } from '../checks'
 import { metWhen, sampleAt } from '../checks'
+import { median } from '../stats'
 
+/**
+ * Distance between the ankles, in shins. In the calibration clips, level feet
+ * stay under 0.2 and staggered ones start at 0.7.
+ */
+const LEVEL_FEET_GAP = 0.4
+/** Seconds either side of the bottom where the feet are read. */
+const FEET_WINDOW_SECONDS = 0.15
 /**
  * Thigh above horizontal at the bottom. In the calibration clips, the reps
  * judged deep enough go up to 18°, the doubtful ones start at 21° and the shallow
@@ -17,9 +25,37 @@ const STANDING_KNEE_DEGREES = 155
 const STAND_GRACE_SECONDS = 0.3
 const EXTRA_LEAN_DEGREES = 5
 
+function percent(share: number): string {
+  return `${Math.round(share * 100)}%`
+}
+
 function list(reps: readonly number[]): string {
   if (reps.length === 1) return `rep ${reps[0]}`
   return `reps ${reps.slice(0, -1).join(', ')} and ${reps[reps.length - 1]}`
+}
+
+const feet: CheckDefinition = {
+  id: 'feet',
+  label: 'Feet level',
+  target: `ankles less than ${percent(LEVEL_FEET_GAP)} of a shin apart, front to back`,
+  needsView: true,
+  measure: ({ rep, samples }) => {
+    // The far ankle is half hidden, so one frame can be wrong by a lot. The feet do
+    // not move at the bottom: the median of a few frames is the same, and steadier.
+    const gaps = samples
+      .filter((s) => Math.abs(s.t - rep.bottomT) <= FEET_WINDOW_SECONDS)
+      .map((s) => s.ankleGap)
+      .filter(Number.isFinite)
+    if (gaps.length === 0) return null
+    const gap = median(gaps)
+    return {
+      status: metWhen(gap <= LEVEL_FEET_GAP),
+      value: `${percent(gap)} of a shin apart`,
+      raw: gap,
+    }
+  },
+  fix: (failures, measured) =>
+    `Set your feet level before you go down: in ${failures.length} of ${measured} reps one foot was ahead.`,
 }
 
 function depthStatus(thighAngle: number): MeasuredStatus {
@@ -38,6 +74,7 @@ const depth: CheckDefinition = {
   label: 'Depth',
   target: `thigh less than ${DEEP_ENOUGH_DEGREES}° above level`,
   needsView: true,
+  requires: ['feet'],
   measure: ({ rep, samples }) => {
     // The lowest moment itself. The frames around it are already higher: their
     // median reads about 1° more, and up to 2.
@@ -82,6 +119,7 @@ const trunk: CheckDefinition = {
   label: 'Trunk like your most upright rep',
   target: `within ${EXTRA_LEAN_DEGREES}° of it`,
   needsView: true,
+  requires: ['feet'],
   measure: ({ rep, set }) => {
     const leans = set.reps.map((r) => r.trunkLean).filter(Number.isFinite)
     if (leans.length === 0 || !Number.isFinite(rep.trunkLean)) return null
@@ -102,13 +140,13 @@ const trunk: CheckDefinition = {
 }
 
 /**
- * The squat, filmed from the side. Check order is fix priority: position before
- * range, because going lower in a bad position makes it worse. Tempo and speed
+ * The squat, filmed from the side. Check order is fix priority: feet first,
+ * then position, then range, because going lower in a bad position makes it worse. Tempo and speed
  * are not technique: they are shown as information, not checked.
  */
 export const SQUAT: ExerciseProfile = {
   id: 'squat',
   name: 'Squat',
   view: 'side',
-  checks: [trunk, depth, standUp],
+  checks: [feet, trunk, depth, standUp],
 }

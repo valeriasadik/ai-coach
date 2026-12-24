@@ -1,5 +1,5 @@
 import { angle, thighAngleDegrees, trunkLeanDegrees } from './geometry'
-import { clipLeg, legVisibility, type Leg } from './landmarks'
+import { clipLeg, LANDMARK, legVisibility, seen, type Leg } from './landmarks'
 import type { FrameSize } from './framing'
 import type { FramePoint, FrameSample, FramingFrame, Point3D } from './types'
 
@@ -30,8 +30,24 @@ export function toFrameSample({ t, points, world, size, leg }: PoseOfFrame): Fra
     thighAngle: thighAngleDegrees(points[leg.hip], points[leg.knee], size.width, size.height),
     kneeAngle: angle(world[leg.hip], world[leg.knee], world[leg.ankle]),
     trunkLean: trunkLeanDegrees(points[leg.shoulder], points[leg.hip], size.width, size.height),
+    ankleGap: ankleGap(points, leg, size),
     confidence: legVisibility(points, leg),
   }
+}
+
+/**
+ * Only the horizontal distance: from the side it is front to back, while the far
+ * foot is always a little higher on screen because it is further away.
+ */
+function ankleGap(points: readonly FramePoint[], leg: Leg, size: FrameSize): number {
+  const left = points[LANDMARK.LEFT_ANKLE]
+  const right = points[LANDMARK.RIGHT_ANKLE]
+  if (!seen(left) || !seen(right)) return Number.NaN
+
+  const knee = points[leg.knee]
+  const ankle = points[leg.ankle]
+  const shin = Math.hypot((knee.x - ankle.x) * size.width, (knee.y - ankle.y) * size.height)
+  return shin > 0 ? (Math.abs(left.x - right.x) * size.width) / shin : Number.NaN
 }
 
 /** Every frame of a clip, all measured on the same leg. `world` follows the order of `frames`. */

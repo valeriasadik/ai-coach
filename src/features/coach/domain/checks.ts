@@ -10,7 +10,7 @@ export type MeasuredStatus = 'met' | 'borderline' | 'not-met'
  *
  * Neither "borderline" nor "not measured" counts towards the score, in either
  * direction. "Not measured" is not a polite "met": it means the body part was
- * not seen, or the camera angle cannot show it.
+ * not seen, the camera angle cannot show it, or a check it requires failed.
  */
 export type CheckStatus = MeasuredStatus | 'not-measured'
 
@@ -55,6 +55,11 @@ export type CheckDefinition = {
   target: string
   /** True when the check only works from the profile's camera view. */
   needsView: boolean
+  /**
+   * Checks that must not fail for this one to mean anything, by id. When one
+   * does, this check is not measured. One that was not seen does not block it.
+   */
+  requires?: readonly string[]
   /** null when the numbers it needs were not seen. */
   measure: (context: RepContext) => Measurement | null
   /** The single sentence to show when this check is the one to fix. */
@@ -74,6 +79,8 @@ export type ExerciseProfile = {
 /** Below this a rep's joints were guessed rather than seen. */
 export const MIN_REP_CONFIDENCE = 0.5
 
+const NOT_MEASURED = { status: 'not-measured', value: null, raw: null } as const
+
 export function evaluateRep(
   profile: ExerciseProfile,
   context: RepContext,
@@ -81,12 +88,16 @@ export function evaluateRep(
 ): RepChecks {
   const seen = context.rep.confidence >= MIN_REP_CONFIDENCE
 
-  const checks = profile.checks.map((definition): CheckResult => {
+  const measured = profile.checks.map((definition): CheckResult => {
     const base = { id: definition.id, label: definition.label, target: definition.target }
     const measurable = seen && (!definition.needsView || viewConfirmed)
     const measurement = measurable ? definition.measure(context) : null
-    if (!measurement) return { ...base, status: 'not-measured', value: null, raw: null }
-    return { ...base, ...measurement }
+    return measurement ? { ...base, ...measurement } : { ...base, ...NOT_MEASURED }
+  })
+  const failed = new Set(measured.filter((c) => c.status === 'not-met').map((c) => c.id))
+  const checks = measured.map((check, i): CheckResult => {
+    const blocked = profile.checks[i].requires?.some((id) => failed.has(id))
+    return blocked ? { ...check, ...NOT_MEASURED } : check
   })
   const count = (status: CheckStatus) => checks.filter((check) => check.status === status).length
   const met = count('met')

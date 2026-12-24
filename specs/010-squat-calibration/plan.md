@@ -96,7 +96,8 @@ clips.
 - `FrameSample` gains `shinLean` and `ankleGap` (÷ shin length), both in image space.
 - `exercises/squat.ts`: `balance` replaces `trunk`; `feet` is new.
 - `CheckDefinition` gains an optional `requires: string[]`. Depth and balance require
-  `feet`: when it is not met, they are "not measured". The rule stays in the squat
+  `feet`: when it fails, they are "not measured". When the feet could not
+  be seen, they are still measured. The rule stays in the squat
   profile, so `checks.ts` knows nothing about squats and another exercise can reuse it.
 - `CheckStatus` gains `'borderline'`, and a measurement returns `met`, `borderline` or
   `not-met`. Each check owns its band, next to its limit. In `checks.ts`, borderline is
@@ -105,7 +106,9 @@ clips.
 - Every place that shows a check (panel, table, replay, export) gets the word
   "Borderline", in a neutral colour. "Explain" gets no check results, so it does not change.
 - `compare`: borderline against `ok` or `fault` is a difference.
-- Values at the bottom are the median of the frames within 0.15 s of it, not one frame.
+- The feet value is the median of the frames within 0.15 s of the bottom, not one frame:
+  the far ankle is half hidden and single frames jump. Frames where it was not seen are
+  left out.
 - `RepTable` keeps showing trunk lean as a number.
 
 Fix texts:
@@ -123,8 +126,8 @@ Fix texts:
 - Full stand goes from 160° to 155°, with no borderline range (spec section 9).
 - `lowering` and `speed` leave the squat profile. Their values stay on screen, where
   `RepChecksPanel` and `RepTable` already show them.
-- Profile order: feet, balance, depth, full stand. Until T11 and T13, the trunk check
-  holds the place of balance, and there is no feet check.
+- Profile order: feet, balance, depth, full stand. Until T13, the trunk check
+  holds the place of balance.
 
 ## Units (spec section 6)
 

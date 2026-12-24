@@ -31,6 +31,25 @@ function evaluate(exercise: ExerciseProfile, index = 1) {
   return evaluateRep(exercise, { rep, samples: [] } as unknown as RepContext, true)
 }
 
+describe('a check that requires another one', () => {
+  const depth = { ...check('depth', 'not-met'), requires: ['feet'] }
+  const statusWith = (feet: CheckDefinition) =>
+    evaluate(profile(depth, feet)).checks.find(({ id }) => id === 'depth')?.status
+
+  it('is not measured when that one fails, in any order', () => {
+    const rep = evaluate(profile(depth, check('feet', 'not-met')))
+
+    expect(rep.checks[0]).toMatchObject({ status: 'not-measured', value: null, raw: null })
+    expect(rep).toMatchObject({ met: 0, judged: 1 })
+  })
+
+  it('is measured when that one is met, borderline or could not be seen', () => {
+    expect(statusWith(check('feet', 'met'))).toBe('not-met')
+    expect(statusWith(check('feet', 'borderline'))).toBe('not-met')
+    expect(statusWith(check('feet', null))).toBe('not-met')
+  })
+})
+
 describe('a borderline check', () => {
   it('keeps its number, and counts neither as met nor as failed', () => {
     const rep = evaluate(profile(check('a', 'met'), check('b', 'borderline'), check('c', null)))

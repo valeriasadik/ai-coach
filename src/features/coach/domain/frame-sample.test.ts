@@ -72,6 +72,29 @@ describe('toFrameSample', () => {
   })
 })
 
+describe('ankleGap', () => {
+  /** A left shin 200 px long, and the ankles 100 px apart from front to back. */
+  function sampleWith(farVisibility: number, farY = 0.9) {
+    const points = screenPoints()
+    points[LANDMARK.LEFT_KNEE] = { x: 0.5, y: 0.7, visibility: 1 }
+    points[LANDMARK.LEFT_ANKLE] = { x: 0.5, y: 0.9, visibility: 1 }
+    points[LANDMARK.RIGHT_ANKLE] = { x: 0.7, y: farY, visibility: farVisibility }
+    return toFrameSample({ t: 0, points, world: worldPoints(), size: SIZE, leg: LEFT_LEG })
+  }
+
+  it('is the distance between the ankles as a share of the shin', () => {
+    expect(sampleWith(0.9).ankleGap).toBeCloseTo(0.5)
+  })
+
+  it('ignores the height: the far foot is always a little higher on screen', () => {
+    expect(sampleWith(0.9, 0.85).ankleGap).toBeCloseTo(0.5)
+  })
+
+  it('is NaN when the far ankle was guessed', () => {
+    expect(sampleWith(0.3).ankleGap).toBeNaN()
+  })
+})
+
 describe('toFrameSamples', () => {
   it('measures one leg from start to end, even where the other is seen better', () => {
     const swapped = screenPoints()

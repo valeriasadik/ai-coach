@@ -13,6 +13,8 @@ type SetShape = {
   period?: number
   /** Thigh above horizontal at the bottom, degrees. */
   bottomThigh?: number
+  /** Distance between the ankles on the first rep, in shins. */
+  firstRepAnkleGap?: number
   confidence?: number
   /** Extra trunk lean on the last rep, degrees. */
   lastRepLean?: number
@@ -20,7 +22,14 @@ type SetShape = {
 
 /** A side-on squat set, sampled ten times a second, with a second still at each end. */
 function squatSet(shape: SetShape = {}): FrameSample[] {
-  const { reps = 4, period = 5, bottomThigh = 10, confidence = 0.95, lastRepLean = 0 } = shape
+  const {
+    reps = 4,
+    period = 5,
+    bottomThigh = 10,
+    firstRepAnkleGap = 0.1,
+    confidence = 0.95,
+    lastRepLean = 0,
+  } = shape
   const standing = 0.45
   const travel = 0.15
   const standingThigh = 85
@@ -33,6 +42,7 @@ function squatSet(shape: SetShape = {}): FrameSample[] {
     samples.push({
       t: Number(t.toFixed(2)),
       hipY: standing + travel * depth,
+      ankleGap: repIndex === 0 ? firstRepAnkleGap : 0.1,
       thighAngle: standingThigh + (bottomThigh - standingThigh) * depth,
       kneeAngle: 175 - 105 * depth,
       trunkLean: 10 + 25 * depth + (repIndex === reps - 1 ? lastRepLean * depth : 0),
@@ -72,6 +82,7 @@ describe('reviewSet (squat)', () => {
     expect(review.reps).toHaveLength(4)
     for (const rep of review.reps) {
       expect(statuses(rep)).toEqual({
+        feet: 'met',
         trunk: 'met',
         depth: 'met',
         standUp: 'met',
@@ -98,6 +109,26 @@ describe('reviewSet (squat)', () => {
     })
   })
 
+  it('fixes the feet first, and does not judge the rest of that rep', () => {
+    const review = reviewSet({
+      samples: squatSet({ reps: 3, bottomThigh: 35, firstRepAnkleGap: 0.8 }),
+      frames: frames(),
+      size: SIZE,
+    })
+    expect(statuses(review.reps[0])).toEqual({
+      feet: 'not-met',
+      trunk: 'not-measured',
+      depth: 'not-measured',
+      standUp: 'met',
+    })
+    expect(statuses(review.reps[1])).toMatchObject({ feet: 'met', depth: 'not-met' })
+    expect(review.fix).toEqual({
+      kind: 'fix',
+      checkId: 'feet',
+      text: 'Set your feet level before you go down: in 1 of 3 reps one foot was ahead.',
+    })
+  })
+
   it('fixes the position before the depth', () => {
     const review = reviewSet({
       samples: squatSet({ reps: 2, bottomThigh: 35, lastRepLean: 12 }),
@@ -115,7 +146,7 @@ describe('reviewSet (squat)', () => {
       size: SIZE,
     })
     expect(statuses(review.reps[0])).toMatchObject({ depth: 'borderline' })
-    expect(review.reps[0]).toMatchObject({ met: 2, judged: 2, borderline: 1 })
+    expect(review.reps[0]).toMatchObject({ met: 3, judged: 3, borderline: 1 })
     expect(review.fix?.kind).toBe('none')
   })
 
@@ -233,8 +264,8 @@ describe('chooseFix', () => {
   it('ignores a single odd rep in a long set', () => {
     const reps: RepChecks[] = [1, 2, 3, 4, 5, 6].map((rep) => ({
       rep,
-      met: rep === 6 ? 2 : 3,
-      judged: 3,
+      met: rep === 6 ? 3 : 4,
+      judged: 4,
       borderline: 0,
       checks: SQUAT.checks.map((definition) => ({
         id: definition.id,
