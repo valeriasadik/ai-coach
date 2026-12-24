@@ -3,10 +3,10 @@ import { metWhen, sampleAt } from '../checks'
 
 /**
  * Thigh above horizontal at the bottom. In the calibration clips, the reps
- * judged deep enough go up to 18° and the shallow ones start at 26°. In between
- * the trainer was not sure either, so the app says "borderline".
+ * judged deep enough go up to 18°, the doubtful ones start at 21° and the shallow
+ * ones at 27°. Where the trainer was not sure either, the app says "borderline".
  */
-const DEEP_ENOUGH_DEGREES = 18
+const DEEP_ENOUGH_DEGREES = 20
 const SHALLOW_DEGREES = 26
 /**
  * Below a straight leg's 180° because the model reads it bent: down to 156° in a

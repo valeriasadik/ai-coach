@@ -37,8 +37,8 @@ function measure(id: string, rep: Rep) {
 describe('depth', () => {
   it.each<[number, CheckStatus]>([
     [-5, 'met'],
-    [17.9, 'met'],
-    [18, 'borderline'],
+    [18.5, 'met'],
+    [20, 'borderline'],
     [23, 'borderline'],
     [26, 'borderline'],
     [26.1, 'not-met'],
