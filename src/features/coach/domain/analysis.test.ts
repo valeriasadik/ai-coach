@@ -31,7 +31,7 @@ function set({
     samples.push({
       t: Number(t.toFixed(2)),
       hipY: base,
-      kneeY: 0.6,
+      thighAngle: 20,
       kneeAngle: 175,
       trunkLean: 8,
       confidence,
@@ -47,7 +47,7 @@ function set({
       samples.push({
         t: Number(t.toFixed(2)),
         hipY: base + (depth * (1 - Math.cos(phase))) / 2,
-        kneeY: 0.6,
+        thighAngle: 20,
         kneeAngle: 175 - (90 * (1 - Math.cos(phase))) / 2,
         trunkLean: 12,
         confidence,
@@ -61,7 +61,7 @@ function set({
       samples.push({
         t: Number(t.toFixed(2)),
         hipY: base,
-        kneeY: 0.6,
+        thighAngle: 20,
         kneeAngle: 175,
         trunkLean: 8,
         confidence,
@@ -139,7 +139,7 @@ describe('analyseSet', () => {
       standing.push({
         t: Number(t.toFixed(2)),
         hipY: 0.35,
-        kneeY: 0.6,
+        thighAngle: 20,
         kneeAngle: 175,
         trunkLean: 12,
         confidence: 0.95,

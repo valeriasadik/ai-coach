@@ -22,9 +22,9 @@ describe('poseAt', () => {
 describe('valuesAt', () => {
   it('reports rising speed only while the hip goes up', () => {
     const samples = [
-      { t: 0, hipY: 0.6, kneeY: 0.58, kneeAngle: 70, trunkLean: 30, confidence: 1 },
-      { t: 0.1, hipY: 0.55, kneeY: 0.58, kneeAngle: 90, trunkLean: 25, confidence: 1 },
-      { t: 0.2, hipY: 0.6, kneeY: 0.58, kneeAngle: 70, trunkLean: 30, confidence: 1 },
+      { t: 0, hipY: 0.6, thighAngle: 20, kneeAngle: 70, trunkLean: 30, confidence: 1 },
+      { t: 0.1, hipY: 0.55, thighAngle: 20, kneeAngle: 90, trunkLean: 25, confidence: 1 },
+      { t: 0.2, hipY: 0.6, thighAngle: 20, kneeAngle: 70, trunkLean: 30, confidence: 1 },
     ]
     expect(valuesAt(samples, 0.05)).toMatchObject({ kneeAngle: 80, riseSpeed: expect.closeTo(0.5) })
     expect(valuesAt(samples, 0.15)?.riseSpeed).toBe(0)

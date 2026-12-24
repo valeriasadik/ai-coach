@@ -11,8 +11,8 @@ type SetShape = {
   reps?: number
   /** Seconds per rep: half of it is the lowering. */
   period?: number
-  /** Lowest hip y; the knee sits at 0.58, so 0.6 is below knee height. */
-  bottomHipY?: number
+  /** Thigh above horizontal at the bottom, degrees. */
+  bottomThigh?: number
   confidence?: number
   /** Extra trunk lean on the last rep, degrees. */
   lastRepLean?: number
@@ -20,8 +20,10 @@ type SetShape = {
 
 /** A side-on squat set, sampled ten times a second, with a second still at each end. */
 function squatSet(shape: SetShape = {}): FrameSample[] {
-  const { reps = 4, period = 5, bottomHipY = 0.6, confidence = 0.95, lastRepLean = 0 } = shape
+  const { reps = 4, period = 5, bottomThigh = 10, confidence = 0.95, lastRepLean = 0 } = shape
   const standing = 0.45
+  const travel = 0.15
+  const standingThigh = 85
   const samples: FrameSample[] = []
   const total = reps * period + 2
   for (let t = 0; t <= total + 1e-9; t += 0.1) {
@@ -30,8 +32,8 @@ function squatSet(shape: SetShape = {}): FrameSample[] {
     const repIndex = Math.floor((t - 1) / period)
     samples.push({
       t: Number(t.toFixed(2)),
-      hipY: standing + (bottomHipY - standing) * depth,
-      kneeY: 0.58,
+      hipY: standing + travel * depth,
+      thighAngle: standingThigh + (bottomThigh - standingThigh) * depth,
       kneeAngle: 175 - 105 * depth,
       trunkLean: 10 + 25 * depth + (repIndex === reps - 1 ? lastRepLean * depth : 0),
       confidence,
@@ -86,7 +88,7 @@ describe('reviewSet (squat)', () => {
 
   it('picks depth before tempo when a set is both shallow and fast', () => {
     const review = reviewSet({
-      samples: squatSet({ period: 2.4, bottomHipY: 0.54 }),
+      samples: squatSet({ period: 2.4, bottomThigh: 35 }),
       frames: frames(),
       size: SIZE,
     })
@@ -94,8 +96,19 @@ describe('reviewSet (squat)', () => {
     expect(review.fix).toEqual({
       kind: 'fix',
       checkId: 'depth',
-      text: 'Go a little lower: in 4 of 4 reps your hip stayed above knee height.',
+      text: 'Go a little lower: in 4 of 4 reps your hip stayed well above your knee.',
     })
+  })
+
+  it('does not ask to go lower when the depth is borderline', () => {
+    const review = reviewSet({
+      samples: squatSet({ bottomThigh: 23 }),
+      frames: frames(),
+      size: SIZE,
+    })
+    expect(statuses(review.reps[0])).toMatchObject({ depth: 'borderline' })
+    expect(review.reps[0]).toMatchObject({ met: 4, judged: 4, borderline: 1 })
+    expect(review.fix?.kind).toBe('none')
   })
 
   it('names the reps that leaned more', () => {
@@ -112,7 +125,7 @@ describe('reviewSet (squat)', () => {
 
   it('does not pretend to measure side-view checks on a front-on clip', () => {
     const review = reviewSet({
-      samples: squatSet({ bottomHipY: 0.54 }),
+      samples: squatSet({ bottomThigh: 35 }),
       frames: frames('front'),
       size: SIZE,
     })

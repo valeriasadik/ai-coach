@@ -29,7 +29,7 @@ function wave({
     samples.push({
       t: Number(t.toFixed(2)),
       hipY: base + (depth * (1 - Math.cos(phase))) / 2,
-      kneeY: 0.6,
+      thighAngle: 20,
       kneeAngle: 170,
       trunkLean: 12,
       confidence: 0.95,
@@ -45,7 +45,7 @@ function flat(seconds = 12, step = 0.1): FrameSample[] {
     samples.push({
       t: Number(t.toFixed(2)),
       hipY: 0.4,
-      kneeY: 0.6,
+      thighAngle: 20,
       kneeAngle: 175,
       trunkLean: 12,
       confidence: 0.95,
@@ -170,7 +170,7 @@ describe('findReps with a drifting camera', () => {
       samples.push({
         t: Number(t.toFixed(2)),
         hipY: 0.52,
-        kneeY: 0.6,
+        thighAngle: 20,
         kneeAngle: 172,
         trunkLean: 12,
         confidence: 0.95,
@@ -190,7 +190,7 @@ describe('rep boundaries', () => {
       samples.push({
         t: Number(t.toFixed(2)),
         hipY: 0.35,
-        kneeY: 0.6,
+        thighAngle: 20,
         kneeAngle: 175,
         trunkLean: 8,
         confidence: 0.95,
@@ -201,7 +201,7 @@ describe('rep boundaries', () => {
       samples.push({
         t: Number(t.toFixed(2)),
         hipY: 0.35 + (0.25 * (1 - Math.cos(phase))) / 2,
-        kneeY: 0.6,
+        thighAngle: 20,
         kneeAngle: 120,
         trunkLean: 20,
         confidence: 0.95,

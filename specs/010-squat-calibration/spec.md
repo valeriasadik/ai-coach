@@ -113,7 +113,7 @@ To make this possible, turning landmarks into a `FrameSample` moves from
    - Balance: the width is chosen with `npm run calibrate`, from the reps judged
      `unsure`, and written in the log.
    - Feet: none for now. No rep falls between 23% and 68%.
-   - Full stand: decided when the 160° limit is reviewed (D4).
+   - Full stand: none for now. No clip has a rep judged as not standing up (D4).
    - The band may not hide mistakes: "borderline" on a rep judged `ok` or `fault` is a
      disagreement in the clip test.
 
@@ -128,8 +128,8 @@ To make this possible, turning landmarks into a `FrameSample` moves from
 3. **Lowering time and rise speed stop being checks.** They leave "N of M checks met",
    the exported score and the one fix. They stay on screen as information, where they
    already are: phase times per rep, and speed in the comparison table.
-4. **Full stand** stays at 160° for now. "Bad squat 3" fails it with 156–159° while
-   looking almost straight, so it is reviewed with the ground truth.
+4. **Full stand** goes from 160° to **155°**, reviewed with the ground truth. "Bad squat
+   3" read 156–157° in two reps judged `ok`: the model sees that straight leg bent.
 5. New order for the one fix: feet, balance, depth, full stand. Position comes before
    range: asking someone to go lower in a bad position makes it worse.
 
@@ -201,7 +201,8 @@ saving sets over time.
 
 | Date | Threshold | Old | New | Clips that justify it | What got worse |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-24 | Depth | Hip up to 0.01 of the frame above the knee | Thigh angle: met below 18°, not met above 26°, borderline between | The five reps judged `ok` read 14.5° to 18.0°; the eight judged `fault`, 27.0° to 58.0° | "Bad squat 2" at 15.9 s is `ok` and reads 18.01°: borderline. The limit touches the good reps |
+| 2026-12-24 | Full stand | 160° | 155° | "Bad squat 3" at 9.1 s and 12.1 s: judged `ok`, read 156° and 157° | A knee that stops between 155° and 160° is no longer reported. No clip has a rep judged `fault`, so the limit is only known not to be too strict |
 
 ## 10. Acceptance
 

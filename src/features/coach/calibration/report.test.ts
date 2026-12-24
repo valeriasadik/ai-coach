@@ -6,7 +6,7 @@ import { reportClip } from './report'
 const REVIEW = {
   analysis: { reps: [{ bottomT: 4.1 }, { bottomT: 9 }] },
   reps: [
-    { checks: [{ id: 'depth', status: 'not-met', value: 'Hip above knee height', raw: 0.059 }] },
+    { checks: [{ id: 'depth', status: 'not-met', value: 'Thigh 31° above level', raw: 31.2 }] },
     { checks: [] },
   ],
   fix: { kind: 'fix', checkId: 'depth', text: 'Go a little lower.' },
@@ -31,7 +31,7 @@ describe('reportClip', () => {
 
   it('puts the measure between both verdicts and marks a disagreement', () => {
     const depth = lines.find((line) => line.includes('depth'))
-    expect(depth).toMatch(/4\.0 s +depth +0\.059 +Hip above knee height +fault +ok +≠$/)
+    expect(depth).toMatch(/4\.0 s +depth +31\.200 +Thigh 31° above level +fault +ok +≠$/)
   })
 
   it('does not mark what the trainer was unsure of', () => {

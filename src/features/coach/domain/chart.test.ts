@@ -9,7 +9,7 @@ function wave(reps: number, seconds = 12, step = 0.1): FrameSample[] {
     samples.push({
       t: Number(t.toFixed(2)),
       hipY: 0.35 + (0.25 * (1 - Math.cos(phase))) / 2,
-      kneeY: 0.6,
+      thighAngle: 20,
       kneeAngle: 170,
       trunkLean: 12,
       confidence: 0.95,
@@ -61,7 +61,7 @@ describe('buildChart', () => {
     const samples: FrameSample[] = Array.from({ length: 40 }, (_, i) => ({
       t: i * 0.1,
       hipY: 0.3 + (i / 39) * 0.3,
-      kneeY: 0.6,
+      thighAngle: 20,
       kneeAngle: 175,
       trunkLean: 12,
       confidence: 0.9,
@@ -89,7 +89,7 @@ describe('buildChart', () => {
     const still: FrameSample[] = Array.from({ length: 50 }, (_, i) => ({
       t: i * 0.1,
       hipY: 0.4,
-      kneeY: 0.6,
+      thighAngle: 20,
       kneeAngle: 175,
       trunkLean: 12,
       confidence: 0.9,

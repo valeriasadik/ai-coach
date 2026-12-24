@@ -1,9 +1,18 @@
-import type { CheckDefinition, ExerciseProfile } from '../checks'
+import type { CheckDefinition, ExerciseProfile, MeasuredStatus } from '../checks'
 import { metWhen, sampleAt } from '../checks'
 
-/** Hip y may sit this far above knee y (fraction of frame) and still count as level. */
-const DEPTH_TOLERANCE = 0.01
-const STANDING_KNEE_DEGREES = 160
+/**
+ * Thigh above horizontal at the bottom. In the calibration clips, the reps
+ * judged deep enough go up to 18° and the shallow ones start at 26°. In between
+ * the trainer was not sure either, so the app says "borderline".
+ */
+const DEEP_ENOUGH_DEGREES = 18
+const SHALLOW_DEGREES = 26
+/**
+ * Below a straight leg's 180° because the model reads it bent: down to 156° in a
+ * clip where the person stands tall between reps.
+ */
+const STANDING_KNEE_DEGREES = 155
 /** Seconds after the rise to keep looking for the knee to straighten. */
 const STAND_GRACE_SECONDS = 0.3
 const EXTRA_LEAN_DEGREES = 5
@@ -15,25 +24,35 @@ function list(reps: readonly number[]): string {
   return `reps ${reps.slice(0, -1).join(', ')} and ${reps[reps.length - 1]}`
 }
 
+function depthStatus(thighAngle: number): MeasuredStatus {
+  if (thighAngle < DEEP_ENOUGH_DEGREES) return 'met'
+  return thighAngle > SHALLOW_DEGREES ? 'not-met' : 'borderline'
+}
+
+function describeThigh(thighAngle: number): string {
+  const degrees = Math.round(thighAngle)
+  if (degrees === 0) return 'Thigh level'
+  return `Thigh ${Math.abs(degrees)}° ${degrees > 0 ? 'above' : 'below'} level`
+}
+
 const depth: CheckDefinition = {
   id: 'depth',
-  label: 'Hip to knee height',
-  target: 'hip level with the knee',
+  label: 'Depth',
+  target: `thigh less than ${DEEP_ENOUGH_DEGREES}° above level`,
   needsView: true,
   measure: ({ rep, samples }) => {
+    // The lowest moment itself. The frames around it are already higher: their
+    // median reads about 1° more, and up to 2.
     const bottom = sampleAt(samples, rep.bottomT)
-    if (!bottom || !Number.isFinite(bottom.kneeY) || !Number.isFinite(bottom.hipY)) return null
-    // y grows downwards: a hip lower than the knee has the larger y.
-    const gap = bottom.kneeY - bottom.hipY
-    const met = gap <= DEPTH_TOLERANCE
+    if (!bottom || !Number.isFinite(bottom.thighAngle)) return null
     return {
-      status: metWhen(met),
-      value: met ? 'Hip at knee height or lower' : 'Hip above knee height',
-      raw: gap,
+      status: depthStatus(bottom.thighAngle),
+      value: describeThigh(bottom.thighAngle),
+      raw: bottom.thighAngle,
     }
   },
   fix: (failures, measured) =>
-    `Go a little lower: in ${failures.length} of ${measured} reps your hip stayed above knee height.`,
+    `Go a little lower: in ${failures.length} of ${measured} reps your hip stayed well above your knee.`,
 }
 
 const standUp: CheckDefinition = {

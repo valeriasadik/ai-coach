@@ -27,10 +27,10 @@ export type FrameSample = {
    */
   hipY: number
   /**
-   * Near-side knee height, same scale as `hipY`. At the bottom of a squat,
-   * `hipY >= kneeY` means the hip reached knee height. NaN when not seen.
+   * How far the thigh points above horizontal, in degrees. 0 is parallel with
+   * the floor. Measured in image space - see thighAngleDegrees.
    */
-  kneeY: number
+  thighAngle: number
   /** Knee angle in degrees, measured in 3D world space (not on screen). */
   kneeAngle: number
   /**

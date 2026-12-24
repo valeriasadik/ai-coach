@@ -42,17 +42,15 @@ function sampleOf(leg: Leg) {
 }
 
 describe('toFrameSample', () => {
-  it('reads hip and knee height from the screen, on the leg it is given', () => {
+  it('reads the hip height from the screen, on the leg it is given', () => {
     expect(sampleOf(LEFT_LEG)).toMatchObject({
       t: 1.5,
       hipY: 0.6,
-      kneeY: 0.7,
       confidence: expect.closeTo(LEFT_SEEN),
     })
     expect(sampleOf(RIGHT_LEG)).toMatchObject({
       t: 1.5,
       hipY: 0.55,
-      kneeY: 0.75,
       confidence: expect.closeTo(RIGHT_SEEN),
     })
   })
@@ -65,6 +63,12 @@ describe('toFrameSample', () => {
   it('measures the trunk in pixels, with the shoulder of the same side', () => {
     expect(sampleOf(LEFT_LEG).trunkLean).toBeCloseTo(45)
     expect(sampleOf(RIGHT_LEG).trunkLean).toBeCloseTo(0)
+  })
+
+  it('measures the thigh in pixels', () => {
+    // Left: the knee is 50 px ahead of the hip and 100 px below it.
+    expect(sampleOf(LEFT_LEG).thighAngle).toBeCloseTo(63.43, 1)
+    expect(sampleOf(RIGHT_LEG).thighAngle).toBeCloseTo(90)
   })
 })
 

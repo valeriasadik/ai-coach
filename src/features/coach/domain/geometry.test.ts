@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Point3D } from './types'
-import { angle, trunkLeanDegrees } from './geometry'
+import { angle, thighAngleDegrees, trunkLeanDegrees } from './geometry'
 
 /** A landmark with only the fields the geometry actually reads. */
 function point(x: number, y: number, z = 0): Point3D {
@@ -106,5 +106,32 @@ describe('trunkLeanDegrees', () => {
 
   it('returns NaN rather than a number when the frame size is unknown', () => {
     expect(Number.isNaN(trunkLeanDegrees({ x: 0.5, y: 0.3 }, { x: 0.5, y: 0.5 }, 0, 0))).toBe(true)
+  })
+})
+
+describe('thighAngleDegrees', () => {
+  const W = 500
+  const H = 1000
+  const hip = { x: 0.4, y: 0.6 }
+
+  it('is 0 with the hip level with the knee, and 90 standing straight', () => {
+    expect(thighAngleDegrees(hip, { x: 0.6, y: 0.6 }, W, H)).toBeCloseTo(0)
+    expect(thighAngleDegrees(hip, { x: 0.4, y: 0.8 }, W, H)).toBeCloseTo(90)
+  })
+
+  it('is negative with the hip below the knee', () => {
+    expect(thighAngleDegrees(hip, { x: 0.6, y: 0.5 }, W, H)).toBeCloseTo(-45)
+  })
+
+  it('is the same facing left or right', () => {
+    const right = thighAngleDegrees(hip, { x: 0.6, y: 0.65 }, W, H)
+    const left = thighAngleDegrees(hip, { x: 0.2, y: 0.65 }, W, H)
+
+    expect(left).toBeCloseTo(right)
+  })
+
+  it('is NaN when there is nothing to measure', () => {
+    expect(thighAngleDegrees(hip, hip, W, H)).toBeNaN()
+    expect(thighAngleDegrees(hip, { x: 0.6, y: 0.6 }, 0, 0)).toBeNaN()
   })
 })

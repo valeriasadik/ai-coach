@@ -57,3 +57,28 @@ export function trunkLeanDegrees(
 
   return (Math.atan2(horizontal, vertical) * 180) / Math.PI
 }
+
+/**
+ * How far the thigh points above horizontal, in degrees. 0 is level (parallel
+ * with the floor), 90 is standing, and below 0 the hip is lower than the knee.
+ *
+ * An angle and not a height difference, so it is the same near the camera and
+ * far from it. Measured in the image for the reasons in trunkLeanDegrees, so it
+ * is only right for a camera at the side.
+ */
+export function thighAngleDegrees(
+  hip: { x: number; y: number },
+  knee: { x: number; y: number },
+  frameWidth: number,
+  frameHeight: number,
+): number {
+  if (frameWidth <= 0 || frameHeight <= 0) return Number.NaN
+
+  const horizontal = Math.abs(knee.x - hip.x) * frameWidth
+  // y grows downwards: a hip above the knee has the smaller y.
+  const above = (knee.y - hip.y) * frameHeight
+
+  if (horizontal === 0 && above === 0) return Number.NaN
+
+  return (Math.atan2(above, horizontal) * 180) / Math.PI
+}

@@ -115,7 +115,12 @@ Fix texts:
 ## Part D — depth and the count
 
 - `FrameSample` gains `thighAngle` (above horizontal, image space); `depth` uses it:
-  met below 18°, borderline from 18° to 26°, not met above 26°.
+  met below 18°, borderline from 18° to 26°, not met above 26°. It replaces `kneeY`,
+  which nothing else read.
+- Depth is read at the lowest sample only, not as the median of the frames within 0.15 s
+  of it, as first planned. Those frames are already higher, so the median reads about 1°
+  more (up to 2°), and the 18° and 26° limits came from the lowest point.
+- Full stand goes from 160° to 155°, with no borderline range (spec section 9).
 - `lowering` and `speed` leave the squat profile. Their values stay on screen, where
   `RepChecksPanel` and `RepTable` already show them.
 - Profile order: feet, balance, depth, full stand.
