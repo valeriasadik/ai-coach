@@ -7,16 +7,8 @@ import { posesOf, reviewClip } from './review-clip'
 
 const judgedClips = loadJudgedClips().map((judged) => ({ name: judged.truth.clip, ...judged }))
 
-/**
- * Lowering and speed are left out: they sit so close to their limits that one
- * tenth of a second changes them, and they will stop counting (spec D).
- */
-const TECHNIQUE = ['depth', 'standUp', 'trunk']
-
-function technique({ reps }: SetReview) {
-  return reps.map(({ checks }) =>
-    checks.filter(({ id }) => TECHNIQUE.includes(id)).map(({ id, status }) => [id, status]),
-  )
+function statuses({ reps }: SetReview) {
+  return reps.map(({ checks }) => checks.map(({ id, status }) => [id, status]))
 }
 
 /**
@@ -43,7 +35,7 @@ describe.skipIf(judgedClips.length === 0)('real clips', () => {
     const whole = reviewClip(clip)
     const trimmed = reviewClip({ ...clip, frames })
 
-    expect(technique(whole)).toEqual(technique(trimmed))
+    expect(statuses(whole)).toEqual(statuses(trimmed))
     expect(whole.fix).toEqual(trimmed.fix)
   })
 

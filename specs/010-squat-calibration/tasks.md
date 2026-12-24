@@ -30,7 +30,7 @@ Claude, waiting for Valeria's confirmation).
 
 ## D. Depth and the count
 - [x] **T14** Depth from the thigh angle, with its borderline range; review the 160° full stand (acceptance 12)
-- [ ] **T15** Lowering and speed leave the count, the score and the fix; new fix order (acceptance 7)
+- [x] **T15** Lowering and speed leave the count, the score and the fix; new fix order (acceptance 7)
 
 ## Proof
 - [ ] **T16** "Best" and "Faster" agree: same reps, same fix, and live speed within 10% (acceptance 11)

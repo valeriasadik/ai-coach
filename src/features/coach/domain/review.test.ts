@@ -72,11 +72,9 @@ describe('reviewSet (squat)', () => {
     expect(review.reps).toHaveLength(4)
     for (const rep of review.reps) {
       expect(statuses(rep)).toEqual({
+        trunk: 'met',
         depth: 'met',
         standUp: 'met',
-        trunk: 'met',
-        lowering: 'met',
-        speed: 'met',
       })
       expect(repScore(rep)).toBe(100)
     }
@@ -86,18 +84,28 @@ describe('reviewSet (squat)', () => {
     })
   })
 
-  it('picks depth before tempo when a set is both shallow and fast', () => {
+  it('asks to go lower when every rep is shallow', () => {
     const review = reviewSet({
-      samples: squatSet({ period: 2.4, bottomThigh: 35 }),
+      samples: squatSet({ bottomThigh: 35 }),
       frames: frames(),
       size: SIZE,
     })
-    expect(statuses(review.reps[0])).toMatchObject({ depth: 'not-met', lowering: 'not-met' })
+    expect(statuses(review.reps[0])).toMatchObject({ depth: 'not-met' })
     expect(review.fix).toEqual({
       kind: 'fix',
       checkId: 'depth',
       text: 'Go a little lower: in 4 of 4 reps your hip stayed well above your knee.',
     })
+  })
+
+  it('fixes the position before the depth', () => {
+    const review = reviewSet({
+      samples: squatSet({ reps: 2, bottomThigh: 35, lastRepLean: 12 }),
+      frames: frames(),
+      size: SIZE,
+    })
+    expect(statuses(review.reps[1])).toMatchObject({ depth: 'not-met', trunk: 'not-met' })
+    expect(review.fix).toMatchObject({ kind: 'fix', checkId: 'trunk' })
   })
 
   it('does not ask to go lower when the depth is borderline', () => {
@@ -107,7 +115,7 @@ describe('reviewSet (squat)', () => {
       size: SIZE,
     })
     expect(statuses(review.reps[0])).toMatchObject({ depth: 'borderline' })
-    expect(review.reps[0]).toMatchObject({ met: 4, judged: 4, borderline: 1 })
+    expect(review.reps[0]).toMatchObject({ met: 2, judged: 2, borderline: 1 })
     expect(review.fix?.kind).toBe('none')
   })
 
@@ -131,7 +139,7 @@ describe('reviewSet (squat)', () => {
     })
     expect(review.framing.ready).toBe(false)
     expect(statuses(review.reps[0])).toMatchObject({ depth: 'not-measured', trunk: 'not-measured' })
-    expect(review.reps[0]).toMatchObject({ judged: 3, met: 3 })
+    expect(review.reps[0]).toMatchObject({ judged: 1, met: 1 })
     // The shallow depth cannot be seen from the front, so it is not the fix.
     expect(review.fix?.kind).toBe('none')
   })
@@ -156,8 +164,18 @@ describe('reviewSet (squat)', () => {
     expect(first.descentSeconds).toBeGreaterThan(1.2)
     expect(first.descentSeconds).toBeLessThanOrEqual(1.8)
     expect(first.pauseSeconds).toBeGreaterThan(0)
-    expect(review.fix).toMatchObject({ kind: 'fix', checkId: 'lowering' })
-    expect(review.fix?.text).toMatch(/^Lower slower: 1\.\d s down on average, aim for 2 s\.$/)
+  })
+
+  it('gives the same checks, score and fix whatever the tempo', () => {
+    const review = (period: number) =>
+      reviewSet({ samples: squatSet({ period }), frames: frames(), size: SIZE })
+    const slow = review(5)
+    const fast = review(2)
+
+    expect(fast.analysis.reps[0].descentSeconds).toBeLessThan(1.2)
+    expect(fast.reps.map(statuses)).toEqual(slow.reps.map(statuses))
+    expect(fast.reps.map(repScore)).toEqual(slow.reps.map(repScore))
+    expect(fast.fix).toEqual(slow.fix)
   })
 })
 
@@ -215,16 +233,16 @@ describe('chooseFix', () => {
   it('ignores a single odd rep in a long set', () => {
     const reps: RepChecks[] = [1, 2, 3, 4, 5, 6].map((rep) => ({
       rep,
-      met: rep === 6 ? 4 : 5,
-      judged: 5,
+      met: rep === 6 ? 2 : 3,
+      judged: 3,
       borderline: 0,
       checks: SQUAT.checks.map((definition) => ({
         id: definition.id,
         label: definition.label,
         target: definition.target,
-        status: definition.id === 'lowering' && rep === 6 ? 'not-met' : 'met',
+        status: definition.id === 'depth' && rep === 6 ? 'not-met' : 'met',
         value: '',
-        raw: 1.5,
+        raw: 30,
       })),
     }))
     expect(chooseFix(SQUAT, reps).kind).toBe('none')

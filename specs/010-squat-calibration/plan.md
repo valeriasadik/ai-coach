@@ -123,7 +123,8 @@ Fix texts:
 - Full stand goes from 160° to 155°, with no borderline range (spec section 9).
 - `lowering` and `speed` leave the squat profile. Their values stay on screen, where
   `RepChecksPanel` and `RepTable` already show them.
-- Profile order: feet, balance, depth, full stand.
+- Profile order: feet, balance, depth, full stand. Until T11 and T13, the trunk check
+  holds the place of balance, and there is no feet check.
 
 ## Units (spec section 6)
 

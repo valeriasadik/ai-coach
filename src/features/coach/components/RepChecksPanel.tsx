@@ -34,7 +34,7 @@ function summary({ checks, met, judged, borderline }: RepChecks): {
 
 /**
  * What a trainer checks, rep by rep. The count is of clear answers only:
- * "3 of 3 met, 2 not measured" is honest where "3 of 5" would not be.
+ * "1 of 1 met, 2 not measured" is honest where "1 of 3" would not be.
  */
 export function RepChecksPanel({ reps, results }: Props) {
   if (reps.length === 0) return null

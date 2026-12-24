@@ -17,7 +17,7 @@ export type CheckStatus = MeasuredStatus | 'not-measured'
 export type CheckResult = {
   id: string
   label: string
-  /** What the check asks for, such as "at least 2 s". */
+  /** What the check asks for, such as "within 5° of it". */
   target: string
   status: CheckStatus
   /** What was measured, ready to show; null when not measured. */
@@ -102,7 +102,7 @@ export function evaluateRep(
 
 /**
  * Met ÷ judged, out of 100. Only for the shareable image: in the app the
- * count ("4 of 5 checks met") is shown instead. null when nothing had a clear answer,
+ * count ("2 of 3 met") is shown instead. null when nothing had a clear answer,
  * because 0 would claim every check failed.
  */
 export function repScore(rep: RepChecks): number | null {

@@ -122,9 +122,9 @@ To make this possible, turning landmarks into a `FrameSample` moves from
 1. **Depth** is measured as the thigh's angle above horizontal at the bottom, not as a
    share of the frame. Today the same tolerance is worth about 2 cm close to the phone
    and 4 cm far from it.
-2. Starting limit: **22° or less**, halfway between the reps judged deep enough (up to
-   18°) and those judged shallow (from 26°). Reps in between were judged `unsure`, and
-   the app calls them "borderline" (C3).
+2. Limit: **less than 20°** is deep enough and **more than 26°** is not. The reps judged
+   deep enough go up to 18° and those judged shallow start at 27°. Reps in between were
+   judged `unsure`, and the app calls them "borderline" (C3).
 3. **Lowering time and rise speed stop being checks.** They leave "N of M checks met",
    the exported score and the one fix. They stay on screen as information, where they
    already are: phase times per rep, and speed in the comparison table.

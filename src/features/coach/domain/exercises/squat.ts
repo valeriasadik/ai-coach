@@ -16,8 +16,6 @@ const STANDING_KNEE_DEGREES = 155
 /** Seconds after the rise to keep looking for the knee to straighten. */
 const STAND_GRACE_SECONDS = 0.3
 const EXTRA_LEAN_DEGREES = 5
-const LOWERING_TARGET_SECONDS = 2
-const SPEED_HELD_SHARE = 0.9
 
 function list(reps: readonly number[]): string {
   if (reps.length === 1) return `rep ${reps[0]}`
@@ -103,52 +101,14 @@ const trunk: CheckDefinition = {
   },
 }
 
-const lowering: CheckDefinition = {
-  id: 'lowering',
-  label: 'Lowering',
-  target: `at least ${LOWERING_TARGET_SECONDS} s`,
-  needsView: false,
-  measure: ({ rep }) => {
-    if (!Number.isFinite(rep.descentSeconds) || rep.descentSeconds <= 0) return null
-    return {
-      status: metWhen(rep.descentSeconds >= LOWERING_TARGET_SECONDS),
-      value: `${rep.descentSeconds.toFixed(1)} s`,
-      raw: rep.descentSeconds,
-    }
-  },
-  fix: (failures) => {
-    const average = failures.reduce((sum, f) => sum + f.raw, 0) / failures.length
-    return `Lower slower: ${average.toFixed(1)} s down on average, aim for ${LOWERING_TARGET_SECONDS} s.`
-  },
-}
-
-const speed: CheckDefinition = {
-  id: 'speed',
-  label: 'Rise speed held',
-  target: `${Math.round(SPEED_HELD_SHARE * 100)}% of your fastest rep or more`,
-  needsView: false,
-  measure: ({ rep }) => {
-    if (!Number.isFinite(rep.speedRatio) || rep.speedRatio <= 0) return null
-    return {
-      status: metWhen(rep.speedRatio >= SPEED_HELD_SHARE),
-      value: `${Math.round(rep.speedRatio * 100)}%`,
-      raw: rep.speedRatio,
-    }
-  },
-  fix: (failures) => {
-    const first = failures[0]
-    const slowest = Math.min(...failures.map((f) => f.raw))
-    return `Your rise slowed from rep ${first.rep}, down to ${Math.round(slowest * 100)}% of your fastest. That is where the set got hard: note it for your next set.`
-  },
-}
-
 /**
- * The squat, filmed from the side. Check order is fix priority: range of
- * motion first, then position, then tempo, then fatigue.
+ * The squat, filmed from the side. Check order is fix priority: position before
+ * range, because going lower in a bad position makes it worse. Tempo and speed
+ * are not technique: they are shown as information, not checked.
  */
 export const SQUAT: ExerciseProfile = {
   id: 'squat',
   name: 'Squat',
   view: 'side',
-  checks: [depth, standUp, trunk, lowering, speed],
+  checks: [trunk, depth, standUp],
 }
