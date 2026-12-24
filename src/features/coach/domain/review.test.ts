@@ -42,6 +42,7 @@ function squatSet(shape: SetShape = {}): FrameSample[] {
     samples.push({
       t: Number(t.toFixed(2)),
       hipY: standing + travel * depth,
+      shinLean: 20 * depth,
       ankleGap: repIndex === 0 ? firstRepAnkleGap : 0.1,
       thighAngle: standingThigh + (bottomThigh - standingThigh) * depth,
       kneeAngle: 175 - 105 * depth,
@@ -83,7 +84,7 @@ describe('reviewSet (squat)', () => {
     for (const rep of review.reps) {
       expect(statuses(rep)).toEqual({
         feet: 'met',
-        trunk: 'met',
+        balance: 'met',
         depth: 'met',
         standUp: 'met',
       })
@@ -117,7 +118,7 @@ describe('reviewSet (squat)', () => {
     })
     expect(statuses(review.reps[0])).toEqual({
       feet: 'not-met',
-      trunk: 'not-measured',
+      balance: 'not-measured',
       depth: 'not-measured',
       standUp: 'met',
     })
@@ -131,12 +132,16 @@ describe('reviewSet (squat)', () => {
 
   it('fixes the position before the depth', () => {
     const review = reviewSet({
-      samples: squatSet({ reps: 2, bottomThigh: 35, lastRepLean: 12 }),
+      samples: squatSet({ reps: 2, bottomThigh: 35, lastRepLean: 40 }),
       frames: frames(),
       size: SIZE,
     })
-    expect(statuses(review.reps[1])).toMatchObject({ depth: 'not-met', trunk: 'not-met' })
-    expect(review.fix).toMatchObject({ kind: 'fix', checkId: 'trunk' })
+    expect(statuses(review.reps[1])).toMatchObject({ depth: 'not-met', balance: 'not-met' })
+    expect(review.fix).toEqual({
+      kind: 'fix',
+      checkId: 'balance',
+      text: 'Keep your chest up: in 1 of 2 reps it fell forward while your hips stayed back.',
+    })
   })
 
   it('does not ask to go lower when the depth is borderline', () => {
@@ -150,15 +155,28 @@ describe('reviewSet (squat)', () => {
     expect(review.fix?.kind).toBe('none')
   })
 
-  it('names the reps that leaned more', () => {
+  it('judges each rep on its own, not against the most upright one', () => {
     const review = reviewSet({
-      samples: squatSet({ lastRepLean: 12 }),
+      samples: squatSet({ lastRepLean: -30 }),
       frames: frames(),
       size: SIZE,
     })
-    expect(review.reps.map((rep) => statuses(rep).trunk)).toEqual(['met', 'met', 'met', 'not-met'])
-    expect(review.reps[3].checks.find((c) => c.id === 'trunk')?.value).toBe('47°, +12°')
-    // One rep in four is under the "a third of the reps" bar: not the fix.
+    expect(review.reps.map((rep) => statuses(rep).balance)).toEqual(['met', 'met', 'met', 'met'])
+  })
+
+  it('does not make one rep with the chest down the fix of a longer set', () => {
+    const review = reviewSet({
+      samples: squatSet({ lastRepLean: 40 }),
+      frames: frames(),
+      size: SIZE,
+    })
+    expect(review.reps.map((rep) => statuses(rep).balance)).toEqual([
+      'met',
+      'met',
+      'met',
+      'not-met',
+    ])
+    // One rep in four is under the "a third of the reps" bar.
     expect(review.fix?.kind).toBe('none')
   })
 
@@ -169,7 +187,10 @@ describe('reviewSet (squat)', () => {
       size: SIZE,
     })
     expect(review.framing.ready).toBe(false)
-    expect(statuses(review.reps[0])).toMatchObject({ depth: 'not-measured', trunk: 'not-measured' })
+    expect(statuses(review.reps[0])).toMatchObject({
+      depth: 'not-measured',
+      balance: 'not-measured',
+    })
     expect(review.reps[0]).toMatchObject({ judged: 1, met: 1 })
     // The shallow depth cannot be seen from the front, so it is not the fix.
     expect(review.fix?.kind).toBe('none')

@@ -27,7 +27,7 @@ Claude, waiting for Valeria's confirmation).
 ## C. Checks that see the fault
 - [x] **T11** Feet check and `requires` (acceptance 6)
 - [x] **T12** "Borderline" result: rules, count, fix, screens and `compare`
-- [ ] **T13** Trunk and shin balance replaces the old trunk check; choose its borderline width (acceptance 5)
+- [x] **T13** Trunk and shin balance replaces the old trunk check; choose its borderline width (acceptance 5)
 
 ## D. Depth and the count
 - [x] **T14** Depth from the thigh angle, with its borderline range; review the 160° full stand (acceptance 12)

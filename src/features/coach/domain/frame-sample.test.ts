@@ -65,6 +65,15 @@ describe('toFrameSample', () => {
     expect(sampleOf(RIGHT_LEG).trunkLean).toBeCloseTo(0)
   })
 
+  it('measures the shin in pixels', () => {
+    const points = screenPoints()
+    // The knee is 100 px above the ankle and 100 px ahead of it.
+    points[LANDMARK.LEFT_ANKLE] = { x: 0.3, y: 0.8, visibility: 1 }
+    const sample = toFrameSample({ t: 0, points, world: worldPoints(), size: SIZE, leg: LEFT_LEG })
+
+    expect(sample.shinLean).toBeCloseTo(45)
+  })
+
   it('measures the thigh in pixels', () => {
     // Left: the knee is 50 px ahead of the hip and 100 px below it.
     expect(sampleOf(LEFT_LEG).thighAngle).toBeCloseTo(63.43, 1)

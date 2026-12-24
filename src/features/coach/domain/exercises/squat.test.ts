@@ -6,12 +6,19 @@ import { SQUAT } from './squat'
 const BOTTOM_T = 2
 const END_T = 3
 
-type Rep = { thighAngle?: number; straightest?: number; ankleGaps?: [number, number, number] }
+type Rep = {
+  /** Trunk and shin lean at the bottom. */
+  leans?: [number, number]
+  thighAngle?: number
+  straightest?: number
+  ankleGaps?: [number, number, number]
+}
 
 /** One rep: the bottom, and standing again after it. */
 function context({
   thighAngle = 10,
   straightest = 175,
+  leans: [trunkLean, shinLean] = [60, 30],
   ankleGaps = [0.1, 0.1, 0.1],
 }: Rep): RepContext {
   const sample = (t: number, values: Partial<FrameSample>) => ({
@@ -19,6 +26,7 @@ function context({
     hipY: 0.5,
     thighAngle: 80,
     ankleGap: 0.1,
+    shinLean: 0,
     kneeAngle: 90,
     trunkLean: 20,
     confidence: 1,
@@ -26,7 +34,7 @@ function context({
   })
   const samples = [
     sample(BOTTOM_T - 0.1, { ankleGap: ankleGaps[0] }),
-    sample(BOTTOM_T, { thighAngle, ankleGap: ankleGaps[1] }),
+    sample(BOTTOM_T, { thighAngle, trunkLean, shinLean, ankleGap: ankleGaps[1] }),
     sample(BOTTOM_T + 0.1, { ankleGap: ankleGaps[2] }),
     sample(END_T, { kneeAngle: straightest }),
   ]
@@ -57,6 +65,35 @@ describe('feet', () => {
   it('is not measured when the far foot was never seen', () => {
     const { NaN: hidden } = Number
     expect(measure('feet', { ankleGaps: [hidden, hidden, hidden] })).toBeNull()
+  })
+})
+
+describe('balance', () => {
+  it.each<[number, number, CheckStatus]>([
+    [60, 30, 'met'],
+    [67, 24.1, 'met'],
+    [68, 25, 'borderline'],
+    [70, 25, 'borderline'],
+    [70.2, 25, 'not-met'],
+    [84, 31, 'not-met'],
+  ])('with the trunk at %d° and the shin at %d° is %s', (trunk, shin, status) => {
+    expect(measure('balance', { leans: [trunk, shin] })?.status).toBe(status)
+  })
+
+  it('never calls an upright trunk a fault', () => {
+    expect(measure('balance', { leans: [5, 46] })).toMatchObject({
+      status: 'met',
+      value: 'Trunk 41° less forward than shin',
+    })
+  })
+
+  it('shows the difference', () => {
+    expect(measure('balance', { leans: [60, 30] })?.value).toBe('Trunk 30° more forward than shin')
+    expect(measure('balance', { leans: [40, 40.2] })?.value).toBe('Trunk in line with shin')
+  })
+
+  it('is not measured when a lean is missing', () => {
+    expect(measure('balance', { leans: [60, Number.NaN] })).toBeNull()
   })
 })
 

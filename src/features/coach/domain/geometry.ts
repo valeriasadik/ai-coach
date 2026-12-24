@@ -82,3 +82,28 @@ export function thighAngleDegrees(
 
   return (Math.atan2(above, horizontal) * 180) / Math.PI
 }
+
+/**
+ * How far the shin is tilted from upright, in degrees: positive with the knee
+ * ahead of the ankle, negative with it behind. Forward is where the thigh points,
+ * from hip to knee, so it does not matter which way the person faces.
+ *
+ * Measured in the image for the reasons in trunkLeanDegrees.
+ */
+export function shinLeanDegrees(
+  hip: { x: number; y: number },
+  knee: { x: number; y: number },
+  ankle: { x: number; y: number },
+  frameWidth: number,
+  frameHeight: number,
+): number {
+  if (frameWidth <= 0 || frameHeight <= 0) return Number.NaN
+
+  const forward = knee.x >= hip.x ? 1 : -1
+  const ahead = (knee.x - ankle.x) * forward * frameWidth
+  const vertical = Math.abs(ankle.y - knee.y) * frameHeight
+
+  if (ahead === 0 && vertical === 0) return Number.NaN
+
+  return (Math.atan2(ahead, vertical) * 180) / Math.PI
+}

@@ -1,4 +1,4 @@
-import { angle, thighAngleDegrees, trunkLeanDegrees } from './geometry'
+import { angle, shinLeanDegrees, thighAngleDegrees, trunkLeanDegrees } from './geometry'
 import { clipLeg, LANDMARK, legVisibility, seen, type Leg } from './landmarks'
 import type { FrameSize } from './framing'
 import type { FramePoint, FrameSample, FramingFrame, Point3D } from './types'
@@ -20,8 +20,8 @@ export type PoseOfFrame = {
  * Turns the pose of one frame into the numbers every rule reads.
  *
  * The hip height comes from the points on screen. The knee angle comes from
- * world space, because on screen it would be distorted. The trunk and the thigh
- * are the deliberate exceptions: see trunkLeanDegrees.
+ * world space, because on screen it would be distorted. The trunk, the thigh
+ * and the shin are the deliberate exceptions: see trunkLeanDegrees.
  */
 export function toFrameSample({ t, points, world, size, leg }: PoseOfFrame): FrameSample {
   return {
@@ -30,6 +30,13 @@ export function toFrameSample({ t, points, world, size, leg }: PoseOfFrame): Fra
     thighAngle: thighAngleDegrees(points[leg.hip], points[leg.knee], size.width, size.height),
     kneeAngle: angle(world[leg.hip], world[leg.knee], world[leg.ankle]),
     trunkLean: trunkLeanDegrees(points[leg.shoulder], points[leg.hip], size.width, size.height),
+    shinLean: shinLeanDegrees(
+      points[leg.hip],
+      points[leg.knee],
+      points[leg.ankle],
+      size.width,
+      size.height,
+    ),
     ankleGap: ankleGap(points, leg, size),
     confidence: legVisibility(points, leg),
   }

@@ -10,6 +10,13 @@ const LEVEL_FEET_GAP = 0.4
 /** Seconds either side of the bottom where the feet are read. */
 const FEET_WINDOW_SECONDS = 0.15
 /**
+ * Trunk lean minus shin lean at the bottom. A limit from our own clips, not from
+ * science: the reps judged good go up to 43° and those with the chest down start
+ * at 45°. That is less than the model's noise, so in between it is borderline.
+ */
+const CHEST_UP_DEGREES = 43
+const CHEST_DOWN_DEGREES = 45
+/**
  * Thigh above horizontal at the bottom. In the calibration clips, the reps
  * judged deep enough go up to 18°, the doubtful ones start at 21° and the shallow
  * ones at 27°. Where the trainer was not sure either, the app says "borderline".
@@ -23,15 +30,9 @@ const SHALLOW_DEGREES = 26
 const STANDING_KNEE_DEGREES = 155
 /** Seconds after the rise to keep looking for the knee to straighten. */
 const STAND_GRACE_SECONDS = 0.3
-const EXTRA_LEAN_DEGREES = 5
 
 function percent(share: number): string {
   return `${Math.round(share * 100)}%`
-}
-
-function list(reps: readonly number[]): string {
-  if (reps.length === 1) return `rep ${reps[0]}`
-  return `reps ${reps.slice(0, -1).join(', ')} and ${reps[reps.length - 1]}`
 }
 
 const feet: CheckDefinition = {
@@ -58,9 +59,42 @@ const feet: CheckDefinition = {
     `Set your feet level before you go down: in ${failures.length} of ${measured} reps one foot was ahead.`,
 }
 
-function depthStatus(thighAngle: number): MeasuredStatus {
-  if (thighAngle < DEEP_ENOUGH_DEGREES) return 'met'
-  return thighAngle > SHALLOW_DEGREES ? 'not-met' : 'borderline'
+/** For checks with a borderline range between clearly good and clearly not. */
+function lowIsGood(value: number, metBelow: number, notMetAbove: number): MeasuredStatus {
+  if (value < metBelow) return 'met'
+  return value > notMetAbove ? 'not-met' : 'borderline'
+}
+
+function describeBalance(difference: number): string {
+  const degrees = Math.round(difference)
+  if (degrees === 0) return 'Trunk in line with shin'
+  return `Trunk ${Math.abs(degrees)}° ${degrees > 0 ? 'more' : 'less'} forward than shin`
+}
+
+/**
+ * A trunk much further forward than the shin means the chest fell and the hips
+ * stayed back. Each rep is judged on its own: comparing with the most upright one
+ * made a whole set look bad when that one was odd.
+ */
+const balance: CheckDefinition = {
+  id: 'balance',
+  label: 'Chest up',
+  target: `trunk less than ${CHEST_UP_DEGREES}° more forward than shin`,
+  needsView: true,
+  requires: ['feet'],
+  measure: ({ rep, samples }) => {
+    const bottom = sampleAt(samples, rep.bottomT)
+    if (!bottom) return null
+    const difference = bottom.trunkLean - bottom.shinLean
+    if (!Number.isFinite(difference)) return null
+    return {
+      status: lowIsGood(difference, CHEST_UP_DEGREES, CHEST_DOWN_DEGREES),
+      value: describeBalance(difference),
+      raw: difference,
+    }
+  },
+  fix: (failures, measured) =>
+    `Keep your chest up: in ${failures.length} of ${measured} reps it fell forward while your hips stayed back.`,
 }
 
 function describeThigh(thighAngle: number): string {
@@ -81,7 +115,7 @@ const depth: CheckDefinition = {
     const bottom = sampleAt(samples, rep.bottomT)
     if (!bottom || !Number.isFinite(bottom.thighAngle)) return null
     return {
-      status: depthStatus(bottom.thighAngle),
+      status: lowIsGood(bottom.thighAngle, DEEP_ENOUGH_DEGREES, SHALLOW_DEGREES),
       value: describeThigh(bottom.thighAngle),
       raw: bottom.thighAngle,
     }
@@ -114,31 +148,6 @@ const standUp: CheckDefinition = {
   },
 }
 
-const trunk: CheckDefinition = {
-  id: 'trunk',
-  label: 'Trunk like your most upright rep',
-  target: `within ${EXTRA_LEAN_DEGREES}° of it`,
-  needsView: true,
-  requires: ['feet'],
-  measure: ({ rep, set }) => {
-    const leans = set.reps.map((r) => r.trunkLean).filter(Number.isFinite)
-    if (leans.length === 0 || !Number.isFinite(rep.trunkLean)) return null
-    const extra = rep.trunkLean - Math.min(...leans)
-    return {
-      status: metWhen(extra <= EXTRA_LEAN_DEGREES),
-      value:
-        extra < 0.5
-          ? `${Math.round(rep.trunkLean)}°, the most upright`
-          : `${Math.round(rep.trunkLean)}°, +${Math.round(extra)}°`,
-      raw: extra,
-    }
-  },
-  fix: (failures) => {
-    const most = Math.round(Math.max(...failures.map((f) => f.raw)))
-    return `Keep your chest as upright as your best rep: ${list(failures.map((f) => f.rep))} leaned up to ${most}° more.`
-  },
-}
-
 /**
  * The squat, filmed from the side. Check order is fix priority: feet first,
  * then position, then range, because going lower in a bad position makes it worse. Tempo and speed
@@ -148,5 +157,5 @@ export const SQUAT: ExerciseProfile = {
   id: 'squat',
   name: 'Squat',
   view: 'side',
-  checks: [feet, trunk, depth, standUp],
+  checks: [feet, balance, depth, standUp],
 }

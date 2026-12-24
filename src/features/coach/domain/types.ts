@@ -43,6 +43,11 @@ export type FrameSample = {
    * Measured in image space on purpose - see trunkLeanDegrees.
    */
   trunkLean: number
+  /**
+   * How far the shin is tilted from upright, in degrees. Positive with the knee
+   * ahead of the ankle. Measured in image space, like the trunk.
+   */
+  shinLean: number
   /** How well the model could see the leg we measured, 0 to 1. */
   confidence: number
 }

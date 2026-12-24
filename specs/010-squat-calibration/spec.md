@@ -92,7 +92,7 @@ To make this possible, turning landmarks into a `FrameSample` moves from
    - At the bottom: trunk lean minus shin lean, both in degrees from vertical, in
      image space, side view only.
    - Too high means the chest falls forward while the hips stay back.
-   - Starting limit: **45° or less**, from section 4. It is a hypothesis that comes
+   - Limit: **more than 45°** is not met, from section 4. It is a hypothesis that comes
      **only from our own clips**. Published work uses the same measure to tell whether
      the hip or the knee works harder, calls anything above 10° "hip biased", and does
      not call any value a fault (section 11). Our good reps are at 26° to 43°.
@@ -110,8 +110,9 @@ To make this possible, turning landmarks into a `FrameSample` moves from
    - It is shown with its number. It counts neither as met nor as failed, so it is left
      out of "N of M checks met", and it never causes the one fix.
    - Depth: from **20° to 26°**, the range where the reps were judged `unsure`.
-   - Balance: the width is chosen with `npm run calibrate`, from the reps judged
-     `unsure`, and written in the log.
+   - Balance: from **43° to 45°**, between the highest rep judged `ok` and the lowest
+     judged `fault`. The reps judged `unsure` could not give a width: all of them have
+     staggered feet, so their balance is not measured.
    - Feet: none for now. No rep falls between 23% and 68%.
    - Full stand: none for now. No clip has a rep judged as not standing up (D4).
    - The band may not hide mistakes: "borderline" on a rep judged `ok` or `fault` is a
@@ -204,7 +205,13 @@ saving sets over time.
 | 2026-12-24 | Depth | Hip up to 0.01 of the frame above the knee | Thigh angle: met below 18°, not met above 26°, borderline between | The five reps judged `ok` read 14.5° to 18.0°; the eight judged `fault`, 27.0° to 58.0° | "Bad squat 2" at 15.9 s is `ok` and reads 18.01°: borderline. The limit touches the good reps |
 | 2026-12-24 | Depth, start of borderline | 18° | 20° (approved by Valeria) | The reps judged `ok` go up to 18.0° (18.5° if the clip is sampled at other moments) and those judged `unsure` start at 20.9°: 20° falls in the gap | Nothing in the seven clips. The gap is under 3° wide |
 | 2026-12-24 | Feet level | No check | Ankles up to 40% of a shin apart | The five reps judged `fault` read 71% to 145%; those judged `ok`, 1% to 20% | Nothing in the seven clips. No clip has feet between 20% and 70%, so a small stagger is not proven either way |
+| 2026-12-24 | Balance | Trunk within 5° of the most upright rep | Trunk minus shin: met below 43°, not met above 45°, borderline between | Reps judged `ok` read up to 42.9°; those judged `fault`, 45.2° to 52.2° | Nothing in the seven clips, but the gap is only 2° and sampling the clip at other moments moves a rep by up to 4°: two reps then fall in the borderline range. The weakest limit of the four |
 | 2026-12-24 | Full stand | 160° | 155° | "Bad squat 3" at 9.1 s and 12.1 s: judged `ok`, read 156° and 157° | A knee that stops between 155° and 160° is no longer reported. No clip has a rep judged `fault`, so the limit is only known not to be too strict |
+
+After these changes the coach and the ground truth agree on all seven clips (20
+disagreements at the start). **This is not proof that it works:** the limits were chosen on
+these same clips, one person appears in them as the lifter, and no trainer has confirmed the
+ground truth. The proof is T17 and T18, on clips the rules have never seen.
 
 ## 10. Acceptance
 

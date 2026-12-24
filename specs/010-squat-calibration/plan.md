@@ -106,6 +106,7 @@ clips.
 - Every place that shows a check (panel, table, replay, export) gets the word
   "Borderline", in a neutral colour. "Explain" gets no check results, so it does not change.
 - `compare`: borderline against `ok` or `fault` is a difference.
+- Balance is read at the lowest sample, like depth.
 - The feet value is the median of the frames within 0.15 s of the bottom, not one frame:
   the far ankle is half hidden and single frames jump. Frames where it was not seen are
   left out.
@@ -126,8 +127,7 @@ Fix texts:
 - Full stand goes from 160° to 155°, with no borderline range (spec section 9).
 - `lowering` and `speed` leave the squat profile. Their values stay on screen, where
   `RepChecksPanel` and `RepTable` already show them.
-- Profile order: feet, balance, depth, full stand. Until T13, the trunk check
-  holds the place of balance.
+- Profile order: feet, balance, depth, full stand.
 
 ## Units (spec section 6)
 

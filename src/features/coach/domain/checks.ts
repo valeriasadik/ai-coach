@@ -17,7 +17,7 @@ export type CheckStatus = MeasuredStatus | 'not-measured'
 export type CheckResult = {
   id: string
   label: string
-  /** What the check asks for, such as "within 5° of it". */
+  /** What the check asks for, such as "knee 155° or straighter". */
   target: string
   status: CheckStatus
   /** What was measured, ready to show; null when not measured. */

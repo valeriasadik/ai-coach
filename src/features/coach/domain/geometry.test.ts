@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Point3D } from './types'
-import { angle, thighAngleDegrees, trunkLeanDegrees } from './geometry'
+import { angle, shinLeanDegrees, thighAngleDegrees, trunkLeanDegrees } from './geometry'
 
 /** A landmark with only the fields the geometry actually reads. */
 function point(x: number, y: number, z = 0): Point3D {
@@ -133,5 +133,35 @@ describe('thighAngleDegrees', () => {
   it('is NaN when there is nothing to measure', () => {
     expect(thighAngleDegrees(hip, hip, W, H)).toBeNaN()
     expect(thighAngleDegrees(hip, { x: 0.6, y: 0.6 }, 0, 0)).toBeNaN()
+  })
+})
+
+describe('shinLeanDegrees', () => {
+  const W = 500
+  const H = 1000
+  const ankle = { x: 0.5, y: 0.8 }
+  // The knee is 100 px above the ankle and 100 px to its right.
+  const knee = { x: 0.7, y: 0.7 }
+  const hipBehind = { x: 0.4, y: 0.6 }
+  const hipInFront = { x: 0.9, y: 0.6 }
+
+  it('is 0 with the knee straight above the ankle', () => {
+    expect(shinLeanDegrees(hipBehind, { x: 0.5, y: 0.7 }, ankle, W, H)).toBeCloseTo(0)
+  })
+
+  it('is positive with the knee ahead of the ankle, facing either way', () => {
+    const mirror = (p: { x: number; y: number }) => ({ x: 1 - p.x, y: p.y })
+
+    expect(shinLeanDegrees(hipBehind, knee, ankle, W, H)).toBeCloseTo(45)
+    expect(shinLeanDegrees(mirror(hipBehind), mirror(knee), mirror(ankle), W, H)).toBeCloseTo(45)
+  })
+
+  it('is negative with the knee behind the ankle', () => {
+    expect(shinLeanDegrees(hipInFront, knee, ankle, W, H)).toBeCloseTo(-45)
+  })
+
+  it('is NaN when there is nothing to measure', () => {
+    expect(shinLeanDegrees(hipBehind, ankle, ankle, W, H)).toBeNaN()
+    expect(shinLeanDegrees(hipBehind, knee, ankle, 0, 0)).toBeNaN()
   })
 })
