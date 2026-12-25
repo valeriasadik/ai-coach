@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { poseAt, replayState, valuesAt } from './replay'
+import { poseAt, replayState, riseSpeedAt, valuesAt } from './replay'
 import type { SetReview } from './review'
-import type { FramePoint, FramingFrame } from './types'
+import type { FramePoint, FrameSample, FramingFrame } from './types'
 
 function frame(t: number, x: number): FramingFrame {
   const points: FramePoint[] = Array.from({ length: 33 }, () => ({ x, y: 0.5, visibility: 0.9 }))
@@ -19,42 +19,57 @@ describe('poseAt', () => {
   })
 })
 
+function sample(t: number, hipY: number, kneeAngle = 90): FrameSample {
+  return {
+    t,
+    hipY,
+    kneeAngle,
+    thighAngle: 20,
+    ankleGap: 0.1,
+    shinLean: 25,
+    trunkLean: 30,
+    confidence: 1,
+  }
+}
+
 describe('valuesAt', () => {
-  it('reports rising speed only while the hip goes up', () => {
-    const samples = [
-      {
-        t: 0,
-        hipY: 0.6,
-        thighAngle: 20,
-        ankleGap: 0.1,
-        shinLean: 25,
-        kneeAngle: 70,
-        trunkLean: 30,
-        confidence: 1,
-      },
-      {
-        t: 0.1,
-        hipY: 0.55,
-        thighAngle: 20,
-        ankleGap: 0.1,
-        shinLean: 25,
-        kneeAngle: 90,
-        trunkLean: 25,
-        confidence: 1,
-      },
-      {
-        t: 0.2,
-        hipY: 0.6,
-        thighAngle: 20,
-        ankleGap: 0.1,
-        shinLean: 25,
-        kneeAngle: 70,
-        trunkLean: 30,
-        confidence: 1,
-      },
-    ]
-    expect(valuesAt(samples, 0.05)).toMatchObject({ kneeAngle: 80, riseSpeed: expect.closeTo(0.5) })
-    expect(valuesAt(samples, 0.15)?.riseSpeed).toBe(0)
+  it('blends the analysed samples around the moment', () => {
+    const samples = [sample(0, 0.6, 70), sample(0.1, 0.55, 90)]
+    expect(valuesAt(samples, 0.05)).toMatchObject({ kneeAngle: 80, hipY: expect.closeTo(0.575) })
+  })
+})
+
+describe('riseSpeedAt', () => {
+  /** The hip going from `from` to `to` in one second, read `perSecond` times. */
+  function move(from: number, to: number, perSecond: number): FrameSample[] {
+    return Array.from({ length: perSecond + 1 }, (_, i) =>
+      sample(i / perSecond, from + ((to - from) * i) / perSecond),
+    )
+  }
+
+  it('is the speed of the hip going up, and 0 going down', () => {
+    expect(riseSpeedAt(move(0.6, 0.4, 10), 0.5)).toBeCloseTo(0.2)
+    expect(riseSpeedAt(move(0.4, 0.6, 10), 0.5)).toBe(0)
+  })
+
+  it('is hardly changed by a point that shakes, however close the frames are', () => {
+    const shaking = move(0.6, 0.4, 30).map((s, i) => ({
+      ...s,
+      hipY: s.hipY + (i % 2 === 0 ? 0.002 : -0.002),
+    }))
+    expect(riseSpeedAt(shaking, 0.5)).toBeGreaterThan(0.18)
+    expect(riseSpeedAt(shaking, 0.5)).toBeLessThan(0.22)
+  })
+
+  it('uses only the time it has at the first and last frame', () => {
+    expect(riseSpeedAt(move(0.6, 0.4, 10), 0)).toBeCloseTo(0.2)
+    expect(riseSpeedAt(move(0.6, 0.4, 10), 1)).toBeCloseTo(0.2)
+  })
+
+  it('is 0 with nothing to compare', () => {
+    expect(riseSpeedAt([], 0.5)).toBe(0)
+    expect(riseSpeedAt([sample(0, 0.5)], 0)).toBe(0)
+    expect(riseSpeedAt(move(0.6, 0.4, 10), 3)).toBe(0)
   })
 })
 

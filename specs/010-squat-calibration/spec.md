@@ -232,6 +232,11 @@ ground truth. The proof is T17 and T18, on clips the rules have never seen.
 9. The 100 cm check in section 6 is done and its result is recorded here.
 10. A clip where the best-seen leg changes for a few frames is measured on one leg only.
 11. "Best" and "Faster" find the same reps in all seven clips, with the same fix.
+    *Checked on 2026-12-25 with the model running in "Faster", against the saved clips
+    ("Best"): met in the seven. With the same points, the results are identical, live speed
+    included. But the model does not see the same points in both modes: thigh angles moved by
+    up to 5°, and in "Bad squat 3" the first rep went from shallow to borderline, with its
+    feet not seen. The live speed was not compared with the model running.*
 12. A rep with the thigh at 23° is "borderline" for depth: not met, not failed, and not a
     reason for "Go a little lower".
 

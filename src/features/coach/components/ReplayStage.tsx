@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button } from '../../../shared/ui/Button'
 import { Meter } from '../../../shared/ui/Meter'
 import { Notice } from '../../../shared/ui/Notice'
-import type { SetReview } from '../domain/review'
+import { samplesOfSet, type SetReview } from '../domain/review'
 import { inWindow } from '../domain/set-window'
 import type { FrameSample, FramingFrame } from '../domain/types'
 import { measureScale } from '../domain/units'
@@ -55,6 +55,7 @@ export function ReplayStage({
     [frames, heightCm, review],
   )
   const scale = scaleInfo?.cmPerFrameHeight ?? null
+  const setSamples = useMemo(() => samplesOfSet(samples, review.window), [samples, review])
   const [duration, setDuration] = useState(0)
 
   const draw = useCallback(() => {
@@ -69,10 +70,11 @@ export function ReplayStage({
       review,
       frames,
       samples,
+      setSamples,
       scale,
     })
     setTime(video.currentTime)
-  }, [videoRef, review, frames, samples, scale])
+  }, [videoRef, review, frames, samples, setSamples, scale])
 
   const stopLoop = useCallback(() => {
     cancelAnimationFrame(rafRef.current)
@@ -167,6 +169,7 @@ export function ReplayStage({
         review,
         frames,
         samples,
+        setSamples,
         scale,
         heightCm,
         scaleInfo,

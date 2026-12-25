@@ -27,13 +27,27 @@ export type SetReview = {
  */
 export const REVIEW_STEP_SECONDS = 0.1
 
-export function atReviewRate(samples: readonly FrameSample[]): FrameSample[] {
-  const kept: FrameSample[] = []
-  for (const sample of samples) {
-    const last = kept[kept.length - 1]
-    if (!last || sample.t - last.t >= REVIEW_STEP_SECONDS - 1e-6) kept.push(sample)
-  }
-  return kept
+/** How far from its moment a frame may be, in seconds: only the rounding of its time. */
+const SAME_MOMENT_SECONDS = 0.005
+
+/**
+ * The frames at 0, 0.1, 0.2 s... Both accuracies read those moments, so what is kept
+ * is the same. Counting from the last frame kept would not be: where the body is lost
+ * for a while, each accuracy would carry on from a different frame.
+ */
+export function atReviewRate<T extends { t: number }>(items: readonly T[]): T[] {
+  return items.filter(({ t }) => {
+    const moment = Math.round(t / REVIEW_STEP_SECONDS) * REVIEW_STEP_SECONDS
+    return Math.abs(t - moment) <= SAME_MOMENT_SECONDS
+  })
+}
+
+/** What the set is measured on: the same moments at either accuracy, without the walks. */
+export function samplesOfSet(
+  samples: readonly FrameSample[],
+  window: SetWindow | null,
+): FrameSample[] {
+  return inWindow(atReviewRate(samples), window)
 }
 
 export type ReviewInput = {
@@ -49,9 +63,10 @@ export type ReviewInput = {
  */
 export function reviewSet(input: ReviewInput, profile: ExerciseProfile = SQUAT): SetReview {
   const leg = clipLeg(input.frames)
-  const window = findSetWindow(input.frames, input.size)
-  const frames = inWindow(input.frames, window)
-  const samples = inWindow(atReviewRate(input.samples), window)
+  const poses = atReviewRate(input.frames)
+  const window = findSetWindow(poses, input.size)
+  const frames = inWindow(poses, window)
+  const samples = samplesOfSet(input.samples, window)
   const analysis = analyseSet(samples)
   const framing = checkFraming(frames, input.size, profile.view, {
     leg,

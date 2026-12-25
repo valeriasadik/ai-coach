@@ -34,6 +34,6 @@ Claude, waiting for Valeria's confirmation).
 - [x] **T15** Lowering and speed leave the count, the score and the fix; new fix order (acceptance 7)
 
 ## Proof
-- [ ] **T16** "Best" and "Faster" agree: same reps, same fix, and live speed within 10% (acceptance 11)
+- [x] **T16** "Best" and "Faster" agree: same reps, same fix, and live speed within 10% (acceptance 11)
 - [ ] **T17** Valeria films: two new clips, one good and one bad, judged before grading; one clip with the 100 cm stick
 - [ ] **T18** Final test on the new clips and the 100 cm check; results written in the spec (acceptance 8, 9)

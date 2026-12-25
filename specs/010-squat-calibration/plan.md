@@ -131,8 +131,13 @@ Fix texts:
 
 ## Units (spec section 6)
 
-- `replay.ts`: the live rise speed is measured over 0.2 s instead of between two
-  neighbouring frames, so "Best" and "Faster" agree.
+- `replay.ts`: the live rise speed is measured from 0.2 s before to 0.2 s after, on the
+  same ten samples a second as the review, and only inside the set. Between neighbouring
+  frames "Best" read up to 40% more than "Faster". A longer time alone still left one rep
+  at 11%.
+- `atReviewRate` keeps the frames at 0, 0.1, 0.2 s... instead of counting from the last one
+  kept, and the set window is searched on them too. Where the model lost the body, each mode
+  carried on from a different frame: one rise lasted 2.8 s in one and 2.2 s in the other.
 - The 100 cm check needs Valeria's clip with the stick.
 
 ## How each part is proved

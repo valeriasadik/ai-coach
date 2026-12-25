@@ -14,6 +14,9 @@ import type { FramePoint, FrameSample, FramingFrame } from './types'
 /** Further than this from an analysed frame, the pose is not shown rather than guessed. */
 const MAX_GAP_SECONDS = 0.35
 
+/** Seconds before and after a moment between which its speed is measured. */
+const SPEED_REACH_SECONDS = 0.2
+
 export type Phase = 'Getting ready' | 'Lowering' | 'Bottom' | 'Rising' | 'Standing' | 'Set done'
 
 export type ReplayState = {
@@ -70,22 +73,36 @@ export type LiveValues = {
   hipY: number
   kneeAngle: number
   trunkLean: number
-  /** Upward speed of the hip now, frame-heights per second; 0 while lowering. */
-  riseSpeed: number
 }
 
 export function valuesAt(samples: readonly FrameSample[], t: number): LiveValues | null {
   const found = bracket(samples, t)
   if (!found) return null
   const [a, b, k] = found
-  const dt = b.t - a.t
   return {
     hipY: lerp(a.hipY, b.hipY, k),
     kneeAngle: lerp(a.kneeAngle, b.kneeAngle, k),
     trunkLean: lerp(a.trunkLean, b.trunkLean, k),
-    // y grows downwards: a falling hipY is the body rising.
-    riseSpeed: dt > 0 ? Math.max(0, (a.hipY - b.hipY) / dt) : 0,
   }
+}
+
+/**
+ * Upward speed of the hip at `t`, in frame-heights per second; 0 while lowering.
+ *
+ * Measured from a moment before to a moment after, and not between two frames in
+ * a row: those are so close together that a point shaking by a hair looks like
+ * speed. In the calibration clips that made "Best" read up to 40% more than
+ * "Faster". Give it the samples of `samplesOfSet`, and both read the same.
+ */
+export function riseSpeedAt(samples: readonly FrameSample[], t: number): number {
+  if (samples.length === 0) return 0
+  const from = Math.max(samples[0].t, t - SPEED_REACH_SECONDS)
+  const to = Math.min(samples[samples.length - 1].t, t + SPEED_REACH_SECONDS)
+  const before = valuesAt(samples, from)
+  const after = valuesAt(samples, to)
+  if (!before || !after || to <= from) return 0
+  // y grows downwards: a falling hipY is the body rising.
+  return Math.max(0, (before.hipY - after.hipY) / (to - from))
 }
 
 export function replayState(review: SetReview, t: number): ReplayState {

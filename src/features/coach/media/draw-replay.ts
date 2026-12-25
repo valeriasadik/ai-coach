@@ -1,6 +1,6 @@
 import { markedJoints } from '../domain/joints'
 import type { Leg } from '../domain/landmarks'
-import { poseAt, replayState, valuesAt } from '../domain/replay'
+import { poseAt, replayState, riseSpeedAt, valuesAt } from '../domain/replay'
 import type { SetReview } from '../domain/review'
 import type { FramePoint, FrameSample, FramingFrame } from '../domain/types'
 import type { ScaleInfo } from '../domain/units'
@@ -61,6 +61,11 @@ export type ReplayFrameInput = {
   review: SetReview
   frames: readonly FramingFrame[]
   samples: readonly FrameSample[]
+  /**
+   * The samples of the set, without the walks: speed and standing height are read
+   * from them. While analysing the set is not known yet, so they are all of them.
+   */
+  setSamples: readonly FrameSample[]
   /** Centimetres per frame-height from the user's height, or null. */
   scale: number | null
   /** Length of the whole clip. While analysing, the samples stop at "now". */
@@ -267,7 +272,7 @@ function drawLive(
   // The big number: rise speed in m/s when the height is known, else the knee angle.
   ctx.fillStyle = C.ink
   if (input.scale && live) {
-    const ms = (live.riseSpeed * input.scale) / 100
+    const ms = (riseSpeedAt(input.setSamples, input.t) * input.scale) / 100
     ctx.font = font(84, 800)
     ctx.fillText(ms.toFixed(2), x0 + 28, y0 + 140)
     ctx.fillStyle = C.inkSoft
@@ -290,7 +295,7 @@ function drawLive(
     ['Trunk', live && Number.isFinite(live.trunkLean) ? `${Math.round(live.trunkLean)}°` : '—'],
   ]
   if (input.scale && live) {
-    const standing = Math.min(...input.samples.map((s) => s.hipY))
+    const standing = Math.min(...input.setSamples.map((s) => s.hipY))
     rows[0] = ['Hip down', `≈ ${Math.round((live.hipY - standing) * input.scale)} cm`]
   }
   ctx.font = font(28, 500)

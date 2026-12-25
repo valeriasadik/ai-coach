@@ -11,6 +11,7 @@ import { HeightSetting } from './components/HeightSetting'
 import { ReplayStage } from './components/ReplayStage'
 import { Step } from './components/StepsCard'
 import { VideoStage } from './components/VideoStage'
+import { samplesOfSet } from './domain/review'
 import { inWindow } from './domain/set-window'
 import { measureScale } from './domain/units'
 import { usePoseLandmarker, type ModelState } from './hooks/usePoseLandmarker'
@@ -96,6 +97,7 @@ export default function CoachPage() {
         review: live.review,
         frames: live.frames,
         samples: live.samples,
+        setSamples: samplesOfSet(live.samples, null),
         scale: scale?.cmPerFrameHeight ?? null,
         duration: video.duration,
         banner: `Analysing · frame ${live.index.toLocaleString('en')} of ${live.total.toLocaleString('en')}`,

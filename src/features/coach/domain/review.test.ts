@@ -302,6 +302,17 @@ describe('chooseFix', () => {
 })
 
 describe('atReviewRate', () => {
+  it('keeps the same moments at either accuracy, also after the body was lost', () => {
+    const every = (step: number) =>
+      Array.from({ length: Math.round(2 / step) + 1 }, (_, i) => ({
+        t: Number((i * step).toFixed(3)),
+      })).filter(({ t }) => t < 0.95 || t > 1.35)
+
+    const best = atReviewRate(every(1 / 30))
+    expect(best).toEqual(atReviewRate(every(1 / 10)))
+    expect(best).toHaveLength(17)
+  })
+
   it('gives the same reps at 30 frames a second as at 10', () => {
     const ten = squatSet()
     const thirty: typeof ten = []
