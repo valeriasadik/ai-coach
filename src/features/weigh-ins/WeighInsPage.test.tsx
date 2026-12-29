@@ -3,6 +3,8 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '../../test/render-app'
+// The page loads its chart on demand. Loading it here keeps that wait out of the tests' time limit.
+import './components/WeightChart'
 import { InMemoryWeighInRepository } from './data/in-memory-weigh-in-repository'
 import type { WeighIn } from './domain/types'
 
