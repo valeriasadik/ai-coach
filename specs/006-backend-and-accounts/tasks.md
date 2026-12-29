@@ -5,7 +5,7 @@ Spec: `spec.md`. Plan: `plan.md`. One task at a time, one commit per task, and
 
 ## Slice 0. Trial
 - [x] **T01** Server skeleton: `GET /api/health`, one shape for errors, tests, inside `npm run check`
-- [ ] **T02** On a preview address: the site, "Explain" and FastAPI answer together, in Frankfurt (risks 1 and 2)
+- [x] **T02** On a preview address: the site, "Explain" and FastAPI answer together, in Frankfurt (risks 1 and 2)
 - [ ] **T03** Database and sign-in created (**me, in Vercel's panel**). Measure how long it takes to wake up (risk 3)
 - [ ] **T04** Sign-in through `/auth/*` tried on a real iPhone, from the home screen
 

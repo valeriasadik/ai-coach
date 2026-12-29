@@ -137,4 +137,19 @@ catalogue. Otherwise an older server would refuse an exercise the site has just 
 - `uvicorn`, to run the API on my computer from slice 1. It was not in the approved list.
 - `httpx2` instead of `httpx`: FastAPI and Starlette now ask for it in the tests. Until then
   `httpx` stays below 0.29 and its warning is silenced.
-- The folder `api/` with FastAPI is the older way; Services is the plan B (spec, risk 2).
+
+## 11. What the trial showed
+
+Measured on 2026-12-29 on the preview address, from a laptop.
+
+| Risk | Result |
+|---|---|
+| 1. Vercel stops serving the site | No. The site, its inner addresses and its files answer as before |
+| 2. FastAPI inside `api/` | Works, and receives the address unchanged. Services, the plan B, is not needed |
+| 3. The database takes long to wake up | Not measured yet (T03) |
+
+- FastAPI runs in Frankfurt (`fra1`). `GET /api/health` takes about 100 ms, network included. This is with
+  the server already awake; the first call after a long rest is measured with the database.
+- "Explain" still answers on its own address: 405 to a `GET` and 400 to an empty set. It was not
+  asked for a real text, which costs money.
+- Preview addresses ask for my Vercel account, so nobody else can open them.
