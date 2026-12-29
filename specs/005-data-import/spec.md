@@ -1,6 +1,7 @@
 # 005 — Back up and import data
 
-Status: implemented
+Status: implemented. Version 2 of the format (2026-12-29) adds an optional `trainingPlan`, see
+`../011-training-log/spec.md`. Version 1 files still import.
 
 ## Why
 

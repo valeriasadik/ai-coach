@@ -9,7 +9,7 @@ Spec: `spec.md`. Plan: `plan.md`. One task at a time, one commit per task, and
 - [x] **T01** Muscles and exercise catalogue, 24 exercises
 - [x] **T02** Shared code: versioned document and one list of in-memory repositories. No change in behaviour
 - [x] **T03** Training plan: loads, schema, last usual session, repository
-- [ ] **T04** Backup version 2: import, preview and export the plan (acceptance 1)
+- [x] **T04** Backup version 2: import, preview and export the plan (acceptance 1)
 - [ ] **T05** Workouts tab and workout page, with demo links (acceptance 11)
 - [ ] **T06** My spreadsheet as an import file in `data/private/`; import it and check at 375 px
 

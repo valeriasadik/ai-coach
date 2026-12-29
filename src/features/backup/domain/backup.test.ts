@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { backupFileName, countMerge, createBackup, decimalsOf, parseBackup } from './backup'
+import { DEMO_PLAN } from '../../../test/demo-plan'
+import {
+  backupFileName,
+  countMerge,
+  createBackup,
+  decimalsOf,
+  parseBackup,
+  planChange,
+} from './backup'
 
 const TODAY = '2026-12-20'
 
@@ -69,11 +77,68 @@ describe('parseBackup', () => {
   })
 })
 
+describe('parseBackup, training plan', () => {
+  it('still reads version 1 files, which have no plan (criterion 1)', () => {
+    const result = parseBackup(file({ version: 1 }), TODAY)
+    expect(result.ok && result.backup.trainingPlan).toBeNull()
+  })
+
+  it('reads the plan of a version 2 file', () => {
+    const result = parseBackup(file({ version: 2, trainingPlan: DEMO_PLAN }), TODAY)
+    expect(result.ok && result.backup.trainingPlan).toEqual(DEMO_PLAN)
+  })
+
+  it('rejects a version it does not know', () => {
+    expect(parseBackup(file({ version: 3 }), TODAY)).toEqual({
+      ok: false,
+      problems: ['"version" is not supported (expected 1 or 2).'],
+    })
+  })
+
+  it('says where in the plan each problem is', () => {
+    const [dayA, dayB] = DEMO_PLAN.workouts
+    const [pullUp] = dayB.exercises
+    const trainingPlan = {
+      warmUp: [{ name: '' }],
+      workouts: [
+        dayA,
+        {
+          ...dayB,
+          exercises: [
+            pullUp,
+            {
+              ...pullUp,
+              exerciseId: 'burpee',
+              earlier: [{ number: 1, load: { value: 900, unit: 'kg' }, reps: [8, 101] }],
+            },
+          ],
+        },
+      ],
+    }
+    const result = parseBackup(file({ version: 2, trainingPlan }), TODAY)
+    expect(result.ok ? [] : result.problems).toEqual([
+      'Training plan, warm-up item 1, name is empty.',
+      'Training plan, workout 2, exercise 2, exerciseId "burpee" is not in the exercise catalogue.',
+      'Training plan, workout 2, exercise 2, earlier session 1, load, value must be 0–500.',
+      'Training plan, workout 2, exercise 2, earlier session 1, set 2 must be a whole number, 0–100.',
+    ])
+  })
+})
+
+describe('planChange', () => {
+  it('tells a new plan, the same plan and another one apart', () => {
+    expect(planChange(null, DEMO_PLAN)).toBe('added')
+    expect(planChange(DEMO_PLAN, structuredClone(DEMO_PLAN))).toBe('unchanged')
+    expect(planChange(DEMO_PLAN, { ...DEMO_PLAN, warmUp: [] })).toBe('replaced')
+  })
+})
+
 describe('createBackup', () => {
   it('round-trips through parseBackup', () => {
     const backup = createBackup(
       [{ date: '2026-12-01', weightKg: 81 }],
       [{ date: '2026-12-04', values: { waistHigh: 79 } }],
+      DEMO_PLAN,
       new Date('2026-12-20T10:00:00Z'),
     )
     expect(parseBackup(JSON.stringify(backup), TODAY)).toEqual({ ok: true, backup })

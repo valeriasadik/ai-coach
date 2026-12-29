@@ -9,9 +9,12 @@ import {
 } from '../../measurements/domain/types'
 import { MAX_WEIGHT_DECIMALS, MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../../weigh-ins/domain/constants'
 import type { WeighIn } from '../../weigh-ins/domain/types'
+import { trainingPlanSchema, type TrainingPlan } from '../../workouts/domain/training-plan'
 
 export const BACKUP_FORMAT = 'ai-coach-backup'
-export const BACKUP_VERSION = 1
+/** Version 2 added the training plan. */
+export const BACKUP_VERSION = 2
+const READABLE_VERSIONS: readonly number[] = [1, BACKUP_VERSION]
 
 export type Backup = {
   format: typeof BACKUP_FORMAT
@@ -19,6 +22,8 @@ export type Backup = {
   exportedAt: string
   weighIns: WeighIn[]
   measurements: MeasurementSession[]
+  /** `null` when the file has none, and then importing leaves the current plan alone. */
+  trainingPlan: TrainingPlan | null
 }
 
 /** Decimals of a number as it would be typed: 79.75 has 2. */
@@ -62,10 +67,13 @@ function createBackupSchema(today: IsoDate) {
 
   return z.object({
     format: z.literal(BACKUP_FORMAT, { error: `is not "${BACKUP_FORMAT}"` }),
-    version: z.literal(BACKUP_VERSION, { error: `is not supported (expected ${BACKUP_VERSION})` }),
+    version: z.number().refine((version) => READABLE_VERSIONS.includes(version), {
+      error: `is not supported (expected ${READABLE_VERSIONS.join(' or ')})`,
+    }),
     exportedAt: z.string(),
     weighIns: z.array(z.strictObject({ date, weightKg: kilograms }, { error: unknownField })),
     measurements: z.array(z.strictObject({ date, values }, { error: unknownField })),
+    trainingPlan: trainingPlanSchema.nullish(),
   })
 }
 
@@ -120,7 +128,7 @@ export function parseBackup(text: string, today: IsoDate): ParseResult {
     }
   }
 
-  const { weighIns, measurements, exportedAt } = result.data
+  const { weighIns, measurements, trainingPlan, exportedAt } = result.data
   return {
     ok: true,
     backup: {
@@ -129,21 +137,46 @@ export function parseBackup(text: string, today: IsoDate): ParseResult {
       exportedAt,
       weighIns: [...weighIns].sort(byDate),
       measurements: [...measurements].sort(byDate),
+      trainingPlan: trainingPlan ?? null,
     },
   }
 }
 
-/** `["weighIns", 3, "weightKg"]` becomes "Weigh-in 4, weightKg". */
+/** What one item of each list in the file is called. */
+const ITEM_NAMES: Record<string, string> = {
+  weighIns: 'weigh-in',
+  measurements: 'measurement session',
+  warmUp: 'warm-up item',
+  workouts: 'workout',
+  exercises: 'exercise',
+  earlier: 'earlier session',
+  reps: 'set',
+}
+
+/**
+ * `["weighIns", 3, "weightKg"]` becomes "Weigh-in 4, weightKg", and
+ * `["trainingPlan", "workouts", 0, "exercises", 2, "sets"]` becomes
+ * "Training plan, workout 1, exercise 3, sets".
+ */
 function describePath(path: readonly PropertyKey[]): string {
-  const [section, index, ...rest] = path
-  const names: Record<string, string> = {
-    weighIns: 'Weigh-in',
-    measurements: 'Measurement session',
-  }
-  if (typeof section !== 'string') return 'The file'
-  if (!(section in names)) return `"${section}"`
-  if (typeof index !== 'number') return `"${section}"`
-  return [`${names[section]} ${index + 1}`, ...rest.map(String)].join(', ')
+  if (path.length === 0) return 'The file'
+  const [section, ...inside] = path
+  if (section !== 'trainingPlan' && typeof inside[0] !== 'number') return `"${String(section)}"`
+
+  const steps =
+    section === 'trainingPlan' ? ['training plan', ...describeSteps(inside)] : describeSteps(path)
+  const text = steps.join(', ')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** A list name followed by a position reads as one step, counted from 1 as people do. */
+function describeSteps(path: readonly PropertyKey[]): string[] {
+  return path.flatMap((step, index) => {
+    if (typeof step === 'number') return []
+    const position = path[index + 1]
+    if (typeof position !== 'number') return [String(step)]
+    return [`${ITEM_NAMES[String(step)] ?? String(step)} ${position + 1}`]
+  })
 }
 
 function byDate(a: { date: string }, b: { date: string }): number {
@@ -153,6 +186,7 @@ function byDate(a: { date: string }, b: { date: string }): number {
 export function createBackup(
   weighIns: readonly WeighIn[],
   measurements: readonly MeasurementSession[],
+  trainingPlan: TrainingPlan | null,
   now: Date,
 ): Backup {
   return {
@@ -161,6 +195,7 @@ export function createBackup(
     exportedAt: now.toISOString(),
     weighIns: [...weighIns].sort(byDate),
     measurements: [...measurements].sort(byDate),
+    trainingPlan,
   }
 }
 
@@ -183,6 +218,14 @@ export function countMerge<T extends { date: IsoDate }>(
     else count.replaced += 1
   }
   return count
+}
+
+/** What an import will do to the training plan, which is replaced whole. */
+export type PlanChange = 'added' | 'replaced' | 'unchanged'
+
+export function planChange(existing: TrainingPlan | null, incoming: TrainingPlan): PlanChange {
+  if (!existing) return 'added'
+  return sameRecord(existing, incoming) ? 'unchanged' : 'replaced'
 }
 
 /** Records are plain JSON data; key order is normalised before comparing. */
