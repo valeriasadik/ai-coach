@@ -1,12 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { createMemoryStorage, type KeyValueStorage } from './json-storage'
-import {
-  CORRUPT_SUFFIX,
-  InMemoryDatedRecordRepository,
-  LocalStorageDatedRecordRepository,
-} from './dated-records'
+import { InMemoryDatedRecordRepository, LocalStorageDatedRecordRepository } from './dated-records'
 import { describeDatedRecordContract } from './dated-records.contract'
+import { CORRUPT_SUFFIX } from './versioned-document'
 
 type Note = { date: string; text: string }
 const noteSchema = z.object({ date: z.string(), text: z.string() })

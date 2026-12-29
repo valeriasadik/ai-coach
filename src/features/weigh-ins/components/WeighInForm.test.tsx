@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { InMemoryMeasurementRepository } from '../../measurements/data/in-memory-measurement-repository'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '../../../app/AppProviders'
+import { createInMemoryRepositories } from '../../../app/in-memory-repositories'
 import { createQueryClient } from '../../../app/query-client'
 import { InMemoryWeighInRepository } from '../data/in-memory-weigh-in-repository'
 import type { WeighIn } from '../domain/types'
@@ -19,7 +19,7 @@ function setup({
   const repository = new InMemoryWeighInRepository(entries)
   render(
     <AppProviders
-      repositories={{ weighIns: repository, measurements: new InMemoryMeasurementRepository() }}
+      repositories={createInMemoryRepositories({ weighIns: repository })}
       queryClient={createQueryClient()}
     >
       <WeighInForm entries={entries} today={TODAY} editing={editing} onDone={onDone} />

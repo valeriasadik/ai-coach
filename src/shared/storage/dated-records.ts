@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { IsoDate } from '../dates/iso-date'
 import { isIsoDate } from '../dates/iso-date'
 import type { KeyValueStorage } from './json-storage'
+import { VersionedDocument } from './versioned-document'
 
 /** Anything kept as at most one record per calendar date: a weigh-in, a measurement session. */
 export type DatedRecord = { date: IsoDate }
@@ -76,9 +77,6 @@ export class InMemoryDatedRecordRepository<
   }
 }
 
-export const CORRUPT_SUFFIX = '.corrupt'
-const STORAGE_VERSION = 1
-
 export type LocalStorageDatedRecordOptions<T extends DatedRecord> = {
   /** Versioned key, for example `ai-coach.weigh-ins.v1`. */
   key: string
@@ -88,29 +86,22 @@ export type LocalStorageDatedRecordOptions<T extends DatedRecord> = {
   onCorruptData?: () => void
 }
 
-/**
- * Records in `localStorage`, as one versioned JSON document.
- *
- * Data that does not match the schema is never overwritten in place: it is
- * copied to `<key>.corrupt` first, so a bug or a manual edit cannot silently
- * destroy months of entries.
- */
+/** Records in `localStorage`, as one versioned JSON document. */
 export class LocalStorageDatedRecordRepository<
   T extends DatedRecord,
 > implements DatedRecordRepository<T> {
-  private readonly storage: KeyValueStorage
-  private readonly options: LocalStorageDatedRecordOptions<T>
-  private readonly documentSchema: z.ZodType<{ version: number; entries: T[] }>
+  private readonly document: VersionedDocument<{ entries: T[] }>
 
-  constructor(storage: KeyValueStorage, options: LocalStorageDatedRecordOptions<T>) {
-    this.storage = storage
-    this.options = options
-    this.documentSchema = z.object({
-      version: z.literal(STORAGE_VERSION),
+  constructor(
+    storage: KeyValueStorage,
+    { key, itemSchema, onCorruptData }: LocalStorageDatedRecordOptions<T>,
+  ) {
+    const schema = z.object({
       entries: z.array(
-        options.itemSchema.refine((item) => isIsoDate(item.date), { error: 'Invalid date' }),
+        itemSchema.refine((item) => isIsoDate(item.date), { error: 'Invalid date' }),
       ),
     })
+    this.document = new VersionedDocument(storage, { key, schema, onCorruptData })
   }
 
   async list(): Promise<T[]> {
@@ -130,36 +121,10 @@ export class LocalStorageDatedRecordRepository<
   }
 
   private read(): T[] {
-    const raw = this.storage.getItem(this.options.key)
-    if (raw === null) return []
-
-    const parsed = this.documentSchema.safeParse(parseJson(raw))
-    if (parsed.success) return sortByDate(parsed.data.entries)
-
-    this.setAside(raw)
-    return []
-  }
-
-  private setAside(raw: string): void {
-    this.storage.setItem(this.options.key + CORRUPT_SUFFIX, raw)
-    this.storage.removeItem(this.options.key)
-    this.options.onCorruptData?.()
+    return sortByDate(this.document.read()?.entries ?? [])
   }
 
   private write(entries: T[]): void {
-    const document = { version: STORAGE_VERSION, entries }
-    try {
-      this.storage.setItem(this.options.key, JSON.stringify(document))
-    } catch (cause) {
-      throw new Error('Could not save on this device. Storage may be full or blocked.', { cause })
-    }
-  }
-}
-
-function parseJson(raw: string): unknown {
-  try {
-    return JSON.parse(raw)
-  } catch {
-    return undefined
+    this.document.write({ entries })
   }
 }

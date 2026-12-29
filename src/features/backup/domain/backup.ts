@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isIsoDate, type IsoDate } from '../../../shared/dates/iso-date'
+import { unknownField } from '../../../shared/validation/unknown-field'
 import { MAX_CM, MAX_CM_DECIMALS, MIN_CM } from '../../measurements/domain/constants'
 import {
   MEASUREMENT_TYPES,
@@ -66,11 +67,6 @@ function createBackupSchema(today: IsoDate) {
     weighIns: z.array(z.strictObject({ date, weightKg: kilograms }, { error: unknownField })),
     measurements: z.array(z.strictObject({ date, values }, { error: unknownField })),
   })
-}
-
-function unknownField(issue: { code?: string; keys?: string[] }): string | undefined {
-  if (issue.code !== 'unrecognized_keys') return undefined
-  return `has an unknown field "${(issue.keys ?? []).join('", "')}"`
 }
 
 /**
