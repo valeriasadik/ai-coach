@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { exerciseById, type ExerciseId } from '../domain/exercises'
 import type { SessionPoint } from '../domain/timeline'
 import { formatTarget, type PlannedExercise } from '../domain/training-plan'
@@ -17,9 +18,16 @@ export function ExerciseHeader({ exerciseId, planned, last }: ExerciseHeaderProp
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <h3 className="m-0 text-body font-semibold">{exercise.name}</h3>
+        <h3 className="m-0 text-body font-semibold">
+          <Link
+            to={`/workouts/exercises/${exerciseId}`}
+            className="flex min-h-11 items-center text-ink underline decoration-dot underline-offset-4"
+          >
+            {exercise.name}
+          </Link>
+        </h3>
         {planned && (
-          <p className="m-0 mt-0.5 text-label text-ink-soft tabular-nums">
+          <p className="m-0 text-label text-ink-soft tabular-nums">
             {formatTarget(planned)}
             {planned.tempo && ` · tempo ${planned.tempo}`}
           </p>

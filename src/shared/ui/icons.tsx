@@ -21,6 +21,7 @@ const PATHS = {
   ),
   dumbbell: <path d="M6.5 7v10M17.5 7v10M3 9.5v5M21 9.5v5M6.5 12h11" />,
   play: <path d="M8 5.5v13l10.5-6.5z" />,
+  chevronDown: <path d="m6 9 6 6 6-6" />,
   plus: <path d="M12 5v14M5 12h14" />,
 } as const
 

@@ -16,6 +16,8 @@ export const chartTheme = {
   lineStrokeWidth: 3,
   pointRadius: 5,
   pointStrokeWidth: 3,
+  /** Thinner, for points that are not part of the line. */
+  loosePointStrokeWidth: 1.5,
   dotRadius: 3,
   gridStrokeWidth: 1,
   tickFontSize: 11,

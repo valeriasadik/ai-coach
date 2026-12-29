@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../../shared/ui/Button'
 import { Field } from '../../../shared/ui/Field'
+import { Icon } from '../../../shared/ui/icons'
 import { Select } from '../../../shared/ui/Select'
 import { exerciseById } from '../domain/exercises'
 import { LOAD_UNITS } from '../domain/load'
@@ -86,10 +87,13 @@ function SetupAndNote({
   const [note, setNote] = useState(exercise.note ?? '')
 
   return (
-    <details>
-      <summary className="flex min-h-11 cursor-pointer items-center text-label font-medium text-ink-soft">
+    <details className="group">
+      <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 text-label font-medium text-ink-soft">
         Unit, machine and note
         <span className="sr-only"> of {name}</span>
+        <span className="transition duration-150 group-open:rotate-180">
+          <Icon name="chevronDown" size={18} />
+        </span>
       </summary>
       <div className="flex flex-col gap-3 pb-1">
         <Select
