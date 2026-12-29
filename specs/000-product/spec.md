@@ -40,7 +40,7 @@ built to sell.
 - **Menus, approach B (later):** an LLM proposes combinations from a validated food
   catalog; deterministic code computes macros and rejects anything off target.
   Implemented as a second `MealPlanGenerator`; nothing else changes.
-- **Routine:** one fixed Fullbody routine (sets, reps, weekly progression, deload, exercise videos). It is reviewed about every 3 months and is **not** adapted automatically for now.
+- **Routine:** one fixed routine, now four workouts: Push 1, Pull 1, Push 2 and Pull 2 (spec 011). It is reviewed about every 3 months and is **not** adapted automatically for now.
 
 ### 4.4 Biweekly review (later)
 - Every 15 days the app reviews the trend and adjusts the **menu, kcal and daily steps target**. It does not touch the routine.
@@ -64,6 +64,9 @@ The flow:
 4. "Save this progress?" They enter the weight on the bar and save.
 5. From the second set on, the app compares: "5 kg more than last time, same depth".
 6. At the fifth set of the same exercise, it makes a reel of the improvement.
+
+The training log (spec 011) goes before step 2, decided 2026-12-29: I train again on 2 January,
+and a saved set needs a workout to belong to.
 
 Order. Each step gets its own spec, and each one is useful even if the next never comes:
 
