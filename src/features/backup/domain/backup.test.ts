@@ -24,10 +24,10 @@ function file(overrides: Record<string, unknown> = {}): string {
     version: 1,
     exportedAt: '2026-12-20T10:00:00.000Z',
     weighIns: [
-      { date: '2026-10-02', weightKg: 70.15 },
-      { date: '2026-10-01', weightKg: 70.4 },
+      { date: '2025-10-02', weightKg: 70.15 },
+      { date: '2025-10-01', weightKg: 70.4 },
     ],
-    measurements: [{ date: '2026-10-05', values: { chest: 95, neck: 33 } }],
+    measurements: [{ date: '2025-10-05', values: { chest: 95, neck: 33 } }],
     ...overrides,
   })
 }
@@ -37,7 +37,7 @@ describe('parseBackup', () => {
     const result = parseBackup(file(), TODAY)
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(result.backup.weighIns.map((w) => w.date)).toEqual(['2026-10-01', '2026-10-02'])
+    expect(result.backup.weighIns.map((w) => w.date)).toEqual(['2025-10-01', '2025-10-02'])
     expect(result.backup.measurements[0].values).toEqual({ chest: 95, neck: 33 })
   })
 
@@ -57,14 +57,14 @@ describe('parseBackup', () => {
     const result = parseBackup(
       file({
         weighIns: [
-          { date: '2026-10-01', weightKg: 8 },
+          { date: '2025-10-01', weightKg: 8 },
           { date: '2026-02-30', weightKg: 80 },
           { date: '2026-12-21', weightKg: 80.123 },
-          { date: '2026-10-01', weightKg: 80 },
+          { date: '2025-10-01', weightKg: 80 },
         ],
         measurements: [
-          { date: '2026-10-05', values: {} },
-          { date: '2026-10-06', values: { chest: 95.25, ears: 3 } },
+          { date: '2025-10-05', values: {} },
+          { date: '2025-10-06', values: { chest: 95.25, ears: 3 } },
         ],
       }),
       TODAY,
@@ -79,7 +79,7 @@ describe('parseBackup', () => {
       'Measurement session 1, values has no measurements.',
       'Measurement session 2, values, chest has more than 1 decimal.',
       'Measurement session 2, values has an unknown field "ears".',
-      'Weigh-in 4 repeats the date 2026-10-01.',
+      'Weigh-in 4 repeats the date 2025-10-01.',
     ])
   })
 })
@@ -170,8 +170,8 @@ describe('createBackup', () => {
   it('round-trips through parseBackup', () => {
     const backup = createBackup(
       {
-        weighIns: [{ date: '2026-12-01', weightKg: 81 }],
-        measurements: [{ date: '2026-12-04', values: { waistHigh: 79 } }],
+        weighIns: [{ date: '2025-12-01', weightKg: 81 }],
+        measurements: [{ date: '2025-12-04', values: { waistHigh: 79 } }],
         trainingPlan: DEMO_PLAN,
         workouts: [WORKOUT],
       },
@@ -184,21 +184,21 @@ describe('createBackup', () => {
 describe('countMerge', () => {
   it('counts new, replaced and identical dates', () => {
     const existing = [
-      { date: '2026-10-01', weightKg: 70.4 },
-      { date: '2026-10-02', weightKg: 70 },
+      { date: '2025-10-01', weightKg: 70.4 },
+      { date: '2025-10-02', weightKg: 70 },
       { date: '2026-12-19', weightKg: 78 },
     ]
     const incoming = [
-      { date: '2026-10-01', weightKg: 70.4 },
-      { date: '2026-10-02', weightKg: 70.15 },
-      { date: '2026-10-03', weightKg: 69.8 },
+      { date: '2025-10-01', weightKg: 70.4 },
+      { date: '2025-10-02', weightKg: 70.15 },
+      { date: '2025-10-03', weightKg: 69.8 },
     ]
     expect(countMerge(existing, incoming)).toEqual({ added: 1, replaced: 1, unchanged: 1 })
   })
 
   it('treats the same values in another key order as identical', () => {
-    const existing = [{ date: '2026-10-05', values: { neck: 33, chest: 95 } }]
-    const incoming = [{ date: '2026-10-05', values: { chest: 95, neck: 33 } }]
+    const existing = [{ date: '2025-10-05', values: { neck: 33, chest: 95 } }]
+    const incoming = [{ date: '2025-10-05', values: { chest: 95, neck: 33 } }]
     expect(countMerge(existing, incoming)).toEqual({ added: 0, replaced: 0, unchanged: 1 })
   })
 })

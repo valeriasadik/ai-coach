@@ -131,8 +131,9 @@ video.
 ## 9. For 2 January
 
 - **Needed at the gym:** A, B, and C with the demo link. **Can follow days later:** D.
-- **The app must open on the phone.** It has to be published as a plain website; that is
-  slice 1 of `../006-backend-and-accounts/spec.md` and needs no backend or accounts.
+- **The app must open on the phone.** The site is already on Vercel, which publishes `main`:
+  merging this branch is enough, with no backend or accounts. My data does not travel with
+  the site; I import my file once on the phone.
 - **Until there is a backend, the data lives in the phone's browser.** iPhones may delete a
   website's data after some days without use. Adding it to the home screen and downloading a
   backup each week lowers the risk.

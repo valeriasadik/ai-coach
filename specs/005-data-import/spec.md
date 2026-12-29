@@ -31,8 +31,8 @@ gitignored. Real data is never committed.
   "format": "ai-coach-backup",
   "version": 1,
   "exportedAt": "2026-12-20T14:30:00.000Z",
-  "weighIns": [{ "date": "2026-10-01", "weightKg": 70.4 }],
-  "measurements": [{ "date": "2026-10-05", "values": { "chest": 95 } }]
+  "weighIns": [{ "date": "2025-10-01", "weightKg": 70.4 }],
+  "measurements": [{ "date": "2025-10-05", "values": { "chest": 95 } }]
 }
 ```
 

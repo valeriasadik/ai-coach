@@ -19,7 +19,8 @@ const NAV_ITEMS: readonly NavItem[] = [
 const WORKOUT_PATH = /^\/workouts\/[^/]+$/
 
 function scrollKey({ pathname, key }: Location): string {
-  return WORKOUT_PATH.test(pathname) ? pathname : key
+  // The key alone is not enough: every page opened from outside the app has the same one.
+  return WORKOUT_PATH.test(pathname) ? pathname : `${pathname} ${key}`
 }
 
 export function AppShell() {
