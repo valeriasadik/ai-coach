@@ -80,8 +80,8 @@ Order. Each step gets its own spec, and each one is useful even if the next neve
 **January 2027 MVP: steps 1 to 3, for three people.** The reel follows in February: at one
 recorded set a week, nobody has five sets before then. Before the first person uses it:
 - The whole flow works on a real phone, iPhone and Android.
-- It says clearly that it is for adults, that it is not medical advice, and that videos
-  and data stay on the phone.
+- It says clearly that it is for adults, that it is not medical advice, that videos stay on
+  the phone, and that data does too unless they sign in and agree (spec 006).
 - Decide whether "Explain" is on for them: it sends numbers to an LLM, and it costs money.
 
 Not now: the deadlift (own rep counter and checks) and live analysis (the phone may not

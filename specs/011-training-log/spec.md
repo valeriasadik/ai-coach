@@ -93,8 +93,8 @@ weight of a plate machine.
 8. The muscles are general anatomy, chosen by hand and marked as such. They are not measured
    on me.
 9. Limits: load 0–500 with at most 2 decimals; reps 0–100; no future dates.
-10. Notes may hold health details (an ache, an injury). They stay on the device and are
-    never sent to an LLM.
+10. Notes may hold health details (an ache, an injury). They stay on the device, or
+    on our own server for people who sign in and agree (spec 006), and are never sent to an LLM.
 
 ## 6. Data and content
 

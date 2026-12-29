@@ -25,7 +25,7 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 ## Next (from 2026-12-20)
 1. **Spec 004, calm design**: tokens, components and every screen in the new look (done 2026-12-20).
 2. **Import my real data** from the trainer's spreadsheets. Own spec. Real data never in git.
-3. **Backend with Supabase** (M4, brought forward): same `DatedRecordRepository` contract, EU region, sign-in, one-time upload of what is in localStorage.
+3. **Backend with FastAPI on Vercel and Postgres on Neon** (M4, brought forward, spec 006 approved 2026-12-29): same `DatedRecordRepository` contract, EU region, sign-in, first upload of what is in localStorage.
 4. **Use it on my phone**: deploy, sign in, daily use; note what bothers me.
 5. **Put more energy into the coach video** — the strongest part of the product: more exercises beyond the squat, link an analysis to a workout, evolution over time, a shareable result. Order and rules: `spec.md` 4.6 (2026-12-23): reliable squat, record and save, compare with last time, reel at the fifth set. Deadlift and live analysis wait.
 6. Later: global dark mode switch, installable PWA.
@@ -47,7 +47,7 @@ Specs: 001 weigh-ins and 002 body measurements, both implemented 2026-12-18. M1 
 - Set up: GitHub Actions running `npm run check`.
 
 ## M4: Backend, auth, data protection (brought forward, next after M1)
-- Choose backend: Supabase (fast, auth + Postgres + storage) vs FastAPI (more portfolio value, I know it). Decide here, not before.
+- Backend chosen on 2026-12-29: FastAPI, not Supabase (more portfolio value, I know it). Reasons and trade-offs in `../006-backend-and-accounts/spec.md`.
 - Swap repository implementations; the UI should not change.
 - Before any other user: minimum age 18, exclusions (pregnancy, breastfeeding, eating disorders) or referral, non-medical disclaimer, GDPR consent, deletion, security review.
 - Add: Playwright e2e, MSW for API mocks.
