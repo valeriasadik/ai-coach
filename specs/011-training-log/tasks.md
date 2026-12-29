@@ -15,7 +15,7 @@ Spec: `spec.md`. Plan: `plan.md`. One task at a time, one commit per task, and
 
 ## B. Log a workout
 - [x] **T07** Workout session: schema, repository, backup
-- [ ] **T08** Log sets, with the last comparable load filled in and saved at once (acceptance 2, 3, 7)
+- [x] **T08** Log sets, with the last comparable load filled in and saved at once (acceptance 2, 3, 7)
 - [ ] **T09** Edit, delete, and suggest the next workout (acceptance 8)
 
 ## C. One exercise

@@ -1,65 +1,98 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { formatShortDate } from '../../shared/dates/format'
+import type { IsoDate } from '../../shared/dates/iso-date'
+import { useToday } from '../../shared/dates/useToday'
 import { EmptyBlock } from '../../shared/ui/EmptyBlock'
 import { Notice } from '../../shared/ui/Notice'
 import { Panel } from '../../shared/ui/Panel'
+import { BackLink } from './components/BackLink'
 import { PlannedExerciseItem } from './components/PlannedExerciseItem'
 import { WarmUp } from './components/WarmUp'
+import { WorkoutLog } from './components/WorkoutLog'
+import { lastUsual, timelineFor } from './domain/timeline'
 import { findWorkout, type TrainingPlan, type Workout } from './domain/training-plan'
+import { countDoneSets, type WorkoutSession } from './domain/workout-session'
 import { useTrainingPlanQuery } from './hooks/useTrainingPlan'
+import { useWorkoutSessionsQuery } from './hooks/useWorkoutSessions'
 
+/** Today's workout: what to do, and the rows to log it. */
 export function WorkoutPage() {
   const { workoutId } = useParams()
-  const query = useTrainingPlanQuery()
-  const plan = query.data ?? null
+  const today = useToday()
+  const planQuery = useTrainingPlanQuery()
+  const sessionsQuery = useWorkoutSessionsQuery()
+  const plan = planQuery.data ?? null
   const workout = plan && findWorkout(plan, workoutId)
 
   return (
     <main className="mx-auto flex max-w-measure flex-col gap-4 px-6 pt-6 pb-10 sm:pt-8">
-      <Link
-        to="/workouts"
-        className="inline-flex min-h-11 items-center self-start text-label font-semibold text-accent no-underline"
-      >
-        <span aria-hidden="true">‹&nbsp;</span>
-        All workouts
-      </Link>
-
-      {query.isError && (
-        <Notice>Could not load your training plan. Reload the page to try again.</Notice>
+      <BackLink />
+      {(planQuery.isError || sessionsQuery.isError) && (
+        <Notice>Could not load your workouts. Reload the page to try again.</Notice>
       )}
-      {query.isSuccess && !workout && (
+      {planQuery.isSuccess && !workout && (
         <EmptyBlock title="Workout not found">It is not in your training plan.</EmptyBlock>
       )}
-      {plan && workout && <WorkoutDetail plan={plan} workout={workout} />}
+      {plan && workout && sessionsQuery.data && (
+        <TodaysWorkout
+          key={`${workout.id} ${today}`}
+          plan={plan}
+          workout={workout}
+          sessions={sessionsQuery.data}
+          today={today}
+        />
+      )}
     </main>
   )
 }
 
-function WorkoutDetail({ plan, workout }: { plan: TrainingPlan; workout: Workout }) {
-  const hasEarlierLoads = workout.exercises.some((planned) => planned.earlier.length > 0)
-  const hasTempo = workout.exercises.some((planned) => planned.tempo)
+type TodaysWorkoutProps = {
+  plan: TrainingPlan
+  workout: Workout
+  sessions: readonly WorkoutSession[]
+  today: IsoDate
+}
+
+function TodaysWorkout({ plan, workout, sessions, today }: TodaysWorkoutProps) {
+  const other = sessions.find(
+    (session) =>
+      session.date === today && session.workoutId !== workout.id && countDoneSets(session) > 0,
+  )
 
   return (
     <>
-      <h1 className="m-0 text-title font-bold tracking-title">{workout.name}</h1>
-      {hasEarlierLoads && (
-        <Notice variant="info">
-          These loads come from sessions without a date. After a break, take them as a reference,
-          not as a target.
-        </Notice>
-      )}
+      <header>
+        <h1 className="m-0 text-title font-bold tracking-title">{workout.name}</h1>
+        <p className="m-0 mt-1 text-ink-soft">Today, {formatShortDate(today)}</p>
+      </header>
       <WarmUp items={plan.warmUp} />
-      <Panel title="Exercises">
-        <ol className="m-0 list-none p-0">
-          {workout.exercises.map((planned) => (
-            <PlannedExerciseItem key={planned.exerciseId} planned={planned} />
-          ))}
-        </ol>
-        {hasTempo && (
-          <p className="m-0 mt-2 text-caption text-ink-soft">
-            Tempo is in seconds: at the start, lowering, at the bottom, rising.
-          </p>
-        )}
-      </Panel>
+      {other ? (
+        <>
+          <Notice variant="info">
+            Today already has {findWorkout(plan, other.workoutId)?.name ?? other.workoutId}. The app
+            keeps one workout per day, so this one is only to read.
+          </Notice>
+          <Panel title="Exercises">
+            <ol className="m-0 list-none p-0">
+              {workout.exercises.map((planned) => (
+                <PlannedExerciseItem
+                  key={planned.exerciseId}
+                  planned={planned}
+                  last={lastUsual(timelineFor(planned.exerciseId, plan, sessions))}
+                />
+              ))}
+            </ol>
+          </Panel>
+        </>
+      ) : (
+        <WorkoutLog
+          plan={plan}
+          workoutId={workout.id}
+          date={today}
+          items={workout.exercises.map((planned) => ({ exerciseId: planned.exerciseId, planned }))}
+          sessions={sessions}
+        />
+      )}
     </>
   )
 }

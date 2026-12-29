@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_PLAN } from '../../../test/demo-plan'
-import {
-  findWorkout,
-  formatTarget,
-  lastUsualSession,
-  trainingPlanSchema,
-  type EarlierSession,
-} from './training-plan'
+import { findWorkout, formatTarget, trainingPlanSchema } from './training-plan'
 
 const SQUAT = DEMO_PLAN.workouts[0].exercises[0]
 
@@ -51,30 +45,6 @@ describe('trainingPlanSchema', () => {
     const [dayA] = DEMO_PLAN.workouts
     const result = trainingPlanSchema.safeParse({ warmUp: [], workouts: [dayA, dayA] })
     expect(result.error?.issues[0].message).toBe('repeats a workout id')
-  })
-})
-
-describe('lastUsualSession', () => {
-  const session = (number: number, value: number, differentSetup?: true): EarlierSession => ({
-    number,
-    load: { value, unit: 'kg' },
-    ...(differentSetup && { differentSetup }),
-  })
-
-  it('takes the newest one, whatever the order in the file', () => {
-    expect(lastUsualSession([session(3, 45), session(1, 40)])?.load.value).toBe(45)
-  })
-
-  it('skips a different setup (criterion 3)', () => {
-    expect(lastUsualSession([session(1, 40), session(2, 70, true)])?.load.value).toBe(40)
-  })
-
-  it('falls back to a different setup when there is nothing else', () => {
-    expect(lastUsualSession([session(1, 60, true), session(2, 70, true)])?.load.value).toBe(70)
-  })
-
-  it('is null for an exercise never done', () => {
-    expect(lastUsualSession([])).toBeNull()
   })
 })
 

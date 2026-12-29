@@ -31,7 +31,8 @@ Four parts, in this order. Each one is useful without the next.
 
 ### B. Log a workout
 1. For each exercise: one row per planned set, with load and reps. The load starts filled in
-   with the last comparable one, reps start empty. Sets can be added or left out.
+   with the last comparable one, reps start empty. Sets can be added or left out. A new load
+   also goes to the next sets that are still to be done.
 2. Per exercise: "Different machine" and an optional short note.
 3. Every change is saved at once, so a closed browser loses nothing.
 4. A logged workout can be edited, or deleted after confirmation.
@@ -79,7 +80,7 @@ weight of a plate machine.
 2. **Plates are never turned into kg.** Each machine's plate weighs something different.
 3. **Assistance is not load.** On the assisted pull-up a smaller number is harder. The chart
    says so on its axis, and the change reads "10 kg less assistance".
-4. A point is the heaviest set of that session. Its reps are always shown beside it: the same
+4. A point is the hardest set of that session: the heaviest, or the one with least assistance. Its reps are always shown beside it: the same
    load with more reps is also a change.
 5. The chart shows earlier sessions by number first, then logged ones by date, with a visible
    break between them.

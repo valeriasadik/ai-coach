@@ -113,16 +113,6 @@ export function hasNoRepeats(values: readonly string[]): boolean {
   return new Set(values).size === values.length
 }
 
-/**
- * The last session with the usual setup. A load from another machine says
- * little about what to put on this one. When every session was elsewhere, the
- * last of them is still better than nothing.
- */
-export function lastUsualSession(earlier: readonly EarlierSession[]): EarlierSession | null {
-  const newestFirst = [...earlier].sort((a, b) => b.number - a.number)
-  return newestFirst.find((session) => !session.differentSetup) ?? newestFirst[0] ?? null
-}
-
 export function findWorkout(plan: TrainingPlan, id: string | undefined): Workout | null {
   return plan.workouts.find((workout) => workout.id === id) ?? null
 }
