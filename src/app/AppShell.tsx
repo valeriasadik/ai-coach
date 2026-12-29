@@ -1,5 +1,5 @@
 import { clsx } from 'clsx'
-import { Outlet, useLocation } from 'react-router'
+import { Outlet, ScrollRestoration, useLocation, type Location } from 'react-router'
 import { Nav, type NavItem } from '../shared/ui/Nav'
 import { Notice } from '../shared/ui/Notice'
 import { useStorageStatus } from './repository-context'
@@ -10,6 +10,17 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/workouts', label: 'Workouts', icon: 'dumbbell' },
   { to: '/coach', label: 'Coach', icon: 'video' },
 ]
+
+/**
+ * A page opens at its top, and the browser's back button returns to where you
+ * were. A workout keeps its place however you come back to it, because between
+ * sets you go to an exercise and return.
+ */
+const WORKOUT_PATH = /^\/workouts\/[^/]+$/
+
+function scrollKey({ pathname, key }: Location): string {
+  return WORKOUT_PATH.test(pathname) ? pathname : key
+}
 
 export function AppShell() {
   const storage = useStorageStatus()
@@ -35,6 +46,7 @@ export function AppShell() {
         </div>
       )}
       <Outlet />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   )
 }

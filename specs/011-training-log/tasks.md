@@ -23,8 +23,8 @@ Spec: `spec.md`. Plan: `plan.md`. One task at a time, one commit per task, and
 - [x] **T11** Exercise page: demo, chart and table
 
 ## D. The body figure
-- [ ] **T12** Body figure, front and back, with the same information as text (acceptance 10)
-- [ ] **T13** Tap a muscle to see its exercises (acceptance 9)
+- [x] **T12** Body figure, front and back, with the same information as text (acceptance 10)
+- [x] **T13** Tap a muscle to see its exercises (acceptance 9)
 
 ## Close
 - [ ] **T14** Acceptance walk-through on a real phone (acceptance 12)

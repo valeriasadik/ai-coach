@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { InMemoryTrainingPlanRepository } from '../features/workouts/data/in-memory-training-plan-repository'
+import { DEMO_PLAN } from '../test/demo-plan'
 import { renderApp } from '../test/render-app'
 import { AppShell } from './AppShell'
 import { createInMemoryRepositories } from './in-memory-repositories'
@@ -22,6 +25,24 @@ describe('app shell', () => {
     expect(screen.getByRole('link', { name: 'Measures' })).toHaveAttribute('href', '/measurements')
     expect(screen.getByRole('link', { name: 'Workouts' })).toHaveAttribute('href', '/workouts')
     expect(screen.getByRole('link', { name: 'Coach' })).toHaveAttribute('href', '/coach')
+  })
+
+  it('opens a page at its top, and a workout where it was left', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockReturnValue()
+    const { router } = renderApp('/workouts/day-a', {
+      trainingPlan: new InMemoryTrainingPlanRepository(DEMO_PLAN),
+    })
+    const exercise = await screen.findByRole('link', { name: 'Dumbbell row' })
+    vi.stubGlobal('scrollY', 640)
+    await userEvent.click(exercise)
+    await screen.findByRole('heading', { name: 'Dumbbell row', level: 1 })
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+
+    await userEvent.click(screen.getByRole('link', { name: 'Day A' }))
+    expect(router.state.location.pathname).toBe('/workouts/day-a')
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 640)
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
   it('sends unknown paths to weigh-ins', async () => {

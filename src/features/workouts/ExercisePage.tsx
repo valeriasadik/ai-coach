@@ -5,6 +5,7 @@ import { Panel } from '../../shared/ui/Panel'
 import { BackLink } from './components/BackLink'
 import { DemoLink } from './components/DemoLink'
 import { EvolutionPanel } from './components/EvolutionPanel'
+import { MusclesPanel } from './components/MusclesPanel'
 import { SessionTable } from './components/SessionTable'
 import { exerciseById, isExerciseId, type ExerciseId } from './domain/exercises'
 import { timelineFor } from './domain/timeline'
@@ -76,12 +77,13 @@ function ExerciseDetail({ exerciseId, plan, sessions }: ExerciseDetailProps) {
           Log this exercise in a workout to see how it changes.
         </EmptyBlock>
       ) : (
-        <>
-          <EvolutionPanel exerciseId={exerciseId} timeline={timeline} />
-          <Panel title="Sessions">
-            <SessionTable timeline={timeline} />
-          </Panel>
-        </>
+        <EvolutionPanel exerciseId={exerciseId} timeline={timeline} />
+      )}
+      <MusclesPanel exerciseId={exerciseId} plan={plan} />
+      {timeline.length > 0 && (
+        <Panel title="Sessions">
+          <SessionTable timeline={timeline} />
+        </Panel>
       )}
     </>
   )

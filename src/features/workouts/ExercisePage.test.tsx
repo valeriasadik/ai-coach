@@ -104,6 +104,57 @@ describe('ExercisePage', () => {
     expect(await rows()).toEqual(['session 230 kg–', 'session 113 plates–'])
   })
 
+  it('names what every muscle does, so the figure can be read without seeing it (10)', async () => {
+    renderExercise('barbell-squat')
+    const front = await screen.findByRole('group', { name: 'Body, front' })
+    const back = screen.getByRole('group', { name: 'Body, back' })
+    const names = [front, back].flatMap((side) =>
+      within(side)
+        .getAllByRole('button')
+        .map((muscle) => muscle.getAttribute('aria-label')),
+    )
+    expect(names).toHaveLength(16)
+    expect(names).toContain('Quads, main muscle')
+    expect(names).toContain('Lower back, helps')
+    expect(names).toContain('Biceps, not trained here')
+
+    const main = screen.getByRole('group', { name: 'Main muscles' })
+    expect(
+      within(main)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Quads', 'Glutes'])
+  })
+
+  it('lists the exercises that train a muscle, main ones first (criterion 9)', async () => {
+    const { router } = renderExercise('assisted-pull-up')
+    await userEvent.click(await screen.findByRole('button', { name: 'Upper back, helps' }))
+    const list = screen.getByRole('heading', { name: 'Upper back', level: 3 }).parentElement!
+    expect(
+      within(list)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Dumbbell rowMain', 'High cable face pullMain', 'Assisted pull-up (this one)Helps'])
+
+    await userEvent.click(within(list).getByRole('link', { name: 'Dumbbell row' }))
+    expect(router.state.location.pathname).toBe('/workouts/exercises/dumbbell-row')
+    expect(await screen.findByText(/Tap a muscle to see/)).toBeInTheDocument()
+  })
+
+  it('works with the keyboard (criterion 10)', async () => {
+    renderExercise('barbell-squat')
+    const calves = await screen.findByRole('button', { name: 'Calves, not trained here' })
+    calves.focus()
+    await userEvent.keyboard(' ')
+    expect(calves).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('No exercise of your plan trains it.')).toBeInTheDocument()
+
+    screen.getByRole('button', { name: 'Glutes, main muscle' }).focus()
+    await userEvent.keyboard('{Enter}')
+    expect(calves).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('heading', { name: 'Glutes', level: 3 })).toBeInTheDocument()
+  })
+
   it('says what to do when there are no sessions, and when the exercise does not exist', async () => {
     const { unmount } = renderExercise('face-pull')
     expect(await screen.findByText('No sessions yet')).toBeInTheDocument()
