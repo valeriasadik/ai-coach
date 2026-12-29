@@ -87,6 +87,11 @@
     outline-offset: 2px;
   }
 
+  /* Browsers also outline a tapped SVG part, which they do not do with buttons. */
+  :where(svg [tabindex]):focus:not(:focus-visible) {
+    outline: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
