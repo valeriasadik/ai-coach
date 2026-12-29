@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Sign-in trial</title>
+    <style>
+      body { font: 17px/1.5 system-ui; max-width: 26rem; margin: 2rem auto; padding: 0 1rem }
+      input, button { font: inherit; width: 100%; box-sizing: border-box; padding: 0.7rem; margin: 0.3rem 0 }
+      #result { white-space: pre-wrap; background: #eee; padding: 1rem; border-radius: 0.5rem }
+    </style>
+  </head>
+  <body>
+    <h1>Sign-in trial</h1>
+    <p id="result" role="status">Checking…</p>
+    <form id="ask"><label>Email <input id="email" type="email" autocomplete="email" required /></label><button>Send me a code</button></form>
+    <form id="enter"><label>Code <input id="code" inputmode="numeric" autocomplete="one-time-code" required /></label><button>Sign in</button></form>
+    <button id="out">Sign out</button>
+    <script type="module">
+      const show = (text) => (document.querySelector('#result').textContent = text)
+      const post = (path, body) =>
+        fetch(`/auth${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      const problem = async (answer) => {
+        const { code, message } = await answer.json().catch(() => ({}))
+        return `Did not work: ${answer.status} ${code ?? ''} ${message ?? ''}`
+      }
+      const claims = (token) => JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+
+      async function check() {
+        const answer = await fetch('/auth/get-session')
+        if (!answer.ok) return show(await problem(answer))
+        const session = await answer.json()
+        if (!session) return show('Not signed in.')
+        const token = answer.headers.get('set-auth-jwt')
+        const { iss, aud, exp, iat } = token ? claims(token) : {}
+        show(`SIGNED IN.\nToken received: ${token ? 'yes' : 'no'}\nIssuer: ${iss}\nAudience: ${aud}\nLasts: ${(exp - iat) / 60} min\n\nClose this and open it again: it should still say SIGNED IN.`)
+      }
+      document.querySelector('#ask').addEventListener('submit', async (event) => {
+        event.preventDefault()
+        const answer = await post('/email-otp/send-verification-otp', { email: document.querySelector('#email').value, type: 'sign-in' })
+        show(answer.ok ? 'Code sent. Look at your email.' : await problem(answer))
+      })
+      document.querySelector('#enter').addEventListener('submit', async (event) => {
+        event.preventDefault()
+        const answer = await post('/sign-in/email-otp', { email: document.querySelector('#email').value, otp: document.querySelector('#code').value.trim() })
+        if (answer.ok) await check()
+        else show(await problem(answer))
+      })
+      document.querySelector('#out').addEventListener('click', async () => { await post('/sign-out', {}); await check() })
+      await check()
+    </script>
+  </body>
+</html>
