@@ -1,0 +1,51 @@
+[project]
+name = "ai-coach-api"
+version = "0.0.0"
+description = "Stores what each person logs. It never calculates and never holds video."
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.170.3,<0.171",
+]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28.1,<0.29",
+  "pytest>=9.2",
+  "ruff>=0.17.8",
+]
+
+[tool.uv]
+# An application, not a library: nothing to build or install.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["server"]
+pythonpath = ["."]
+addopts = "--strict-markers"
+filterwarnings = [
+  "error",
+  # Starlette is moving to httpx2. Until that change is approved, httpx still works.
+  "ignore:Using .httpx. with .starlette.testclient. is deprecated",
+]
+
+[tool.ruff]
+line-length = 100
+include = ["pyproject.toml", "server/**/*.py", "api/**/*.py"]
+
+[tool.ruff.lint]
+select = [
+  "E", "F", "W", # style and unused code
+  "I",           # import order
+  "N",           # names
+  "UP",          # current syntax
+  "B", "SIM", "RET", "C4", # likely bugs, early returns, simpler code
+  "ANN",         # every function says its types
+  "S",           # security
+  "T20",         # no print: it would end up in the logs
+  "ERA",         # no commented-out code
+  "PT", "RUF",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# `assert` is how pytest checks.
+"**/test_*.py" = ["S101"]

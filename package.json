@@ -15,7 +15,8 @@
     "typecheck": "tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "check": "tsc -b && oxlint && prettier --check . && vitest run"
+    "check": "tsc -b && oxlint && prettier --check . && vitest run && npm run check:server",
+    "check:server": "uv run --locked ruff check && uv run --locked ruff format --check && uv run --locked pytest -q"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0",

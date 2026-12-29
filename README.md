@@ -41,5 +41,14 @@ npm install     # also copies the MediaPipe WASM runtime into public/wasm
 npm run dev
 ```
 
+The API is Python (FastAPI) and lives in `server/`. It needs [uv](https://docs.astral.sh/uv/),
+which also installs the right Python:
+
+```bash
+uv sync                 # Python and the packages, in .venv
+npm run check:server    # its lint, format and tests
+npm run check           # everything, site and server
+```
+
 The 29 MB WASM runtime is a build artifact: it is gitignored and copied out of
 `node_modules` by `scripts/copy-wasm.mjs` on every install.
