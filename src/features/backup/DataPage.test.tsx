@@ -18,14 +18,14 @@ const VALID = {
   version: 1,
   exportedAt: '2026-12-18T09:00:00.000Z',
   weighIns: [
-    { date: '2026-09-03', weightKg: 80.3 },
-    { date: '2026-09-04', weightKg: 79.75 },
+    { date: '2026-10-01', weightKg: 70.4 },
+    { date: '2026-10-02', weightKg: 70.15 },
   ],
-  measurements: [{ date: '2026-09-08', values: { chest: 92, waistHigh: 88 } }],
+  measurements: [{ date: '2026-10-05', values: { chest: 95, waistHigh: 76 } }],
 }
 
 function renderPage(plan: TrainingPlan | null = null) {
-  const weighIns = new InMemoryWeighInRepository([{ date: '2026-09-04', weightKg: 79 }])
+  const weighIns = new InMemoryWeighInRepository([{ date: '2026-10-02', weightKg: 70 }])
   const measurements = new InMemoryMeasurementRepository()
   const trainingPlan = new InMemoryTrainingPlanRepository(plan)
   renderApp('/data', { weighIns, measurements, trainingPlan })
@@ -51,7 +51,7 @@ describe('DataPage', () => {
     const preview = await screen.findByRole('region', { name: 'Import preview' })
     expect(within(preview).getByText('1 new · 1 replace · 0 unchanged')).toBeInTheDocument()
     expect(within(preview).getByText('1 new · 0 replace · 0 unchanged')).toBeInTheDocument()
-    expect(await weighIns.list()).toEqual([{ date: '2026-09-04', weightKg: 79 }])
+    expect(await weighIns.list()).toEqual([{ date: '2026-10-02', weightKg: 70 }])
 
     await user.click(within(preview).getByRole('button', { name: 'Import' }))
 
@@ -71,7 +71,7 @@ describe('DataPage', () => {
 
     await user.upload(
       screen.getByLabelText('Choose a file'),
-      backupFile({ ...VALID, weighIns: [{ date: '2026-09-03', weightKg: 800 }] }, 'bad.json'),
+      backupFile({ ...VALID, weighIns: [{ date: '2026-10-01', weightKg: 800 }] }, 'bad.json'),
     )
 
     expect(await screen.findByText('bad.json was not imported.')).toBeInTheDocument()
