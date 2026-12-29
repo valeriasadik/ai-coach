@@ -3,9 +3,8 @@ import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { AppProviders } from '../../../app/AppProviders'
+import { createInMemoryRepositories } from '../../../app/in-memory-repositories'
 import { createQueryClient } from '../../../app/query-client'
-import { InMemoryWeighInRepository } from '../../weigh-ins/data/in-memory-weigh-in-repository'
-import { InMemoryMeasurementRepository } from '../data/in-memory-measurement-repository'
 import {
   useMeasurementsQuery,
   useRemoveMeasurement,
@@ -16,13 +15,7 @@ import {
 describe('measurement hooks', () => {
   it('load, save, update and remove, refreshing the list each time', async () => {
     const wrapper = ({ children }: { children: ReactNode }) => (
-      <AppProviders
-        repositories={{
-          weighIns: new InMemoryWeighInRepository(),
-          measurements: new InMemoryMeasurementRepository(),
-        }}
-        queryClient={createQueryClient()}
-      >
+      <AppProviders repositories={createInMemoryRepositories()} queryClient={createQueryClient()}>
         {children}
       </AppProviders>
     )

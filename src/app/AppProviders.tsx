@@ -2,6 +2,7 @@ import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { LocalStorageMeasurementRepository } from '../features/measurements/data/local-storage-measurement-repository'
 import { LocalStorageWeighInRepository } from '../features/weigh-ins/data/local-storage-weigh-in-repository'
+import { LocalStorageTrainingPlanRepository } from '../features/workouts/data/local-storage-training-plan-repository'
 import { getBrowserStorage } from '../shared/storage/json-storage'
 import { createInMemoryRepositories } from './in-memory-repositories'
 import { createQueryClient } from './query-client'
@@ -48,6 +49,7 @@ function createBrowserRepositories(onCorruptData: () => void): {
     repositories: {
       weighIns: new LocalStorageWeighInRepository(storage, { onCorruptData }),
       measurements: new LocalStorageMeasurementRepository(storage, { onCorruptData }),
+      trainingPlan: new LocalStorageTrainingPlanRepository(storage, { onCorruptData }),
     },
     persistent: true,
   }

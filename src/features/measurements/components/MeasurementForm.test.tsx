@@ -3,8 +3,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { AppProviders } from '../../../app/AppProviders'
+import { createInMemoryRepositories } from '../../../app/in-memory-repositories'
 import { createQueryClient } from '../../../app/query-client'
-import { InMemoryWeighInRepository } from '../../weigh-ins/data/in-memory-weigh-in-repository'
 import { InMemoryMeasurementRepository } from '../data/in-memory-measurement-repository'
 import type { MeasurementSession } from '../domain/types'
 import { MeasurementForm } from './MeasurementForm'
@@ -19,7 +19,7 @@ function setup({
   const onDone = vi.fn()
   render(
     <AppProviders
-      repositories={{ weighIns: new InMemoryWeighInRepository(), measurements: repository }}
+      repositories={createInMemoryRepositories({ measurements: repository })}
       queryClient={createQueryClient()}
     >
       <MeasurementForm sessions={sessions} today={TODAY} editing={editing} onDone={onDone} />
