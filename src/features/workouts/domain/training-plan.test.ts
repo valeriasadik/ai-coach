@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_PLAN } from '../../../test/demo-plan'
-import { lastUsualSession, trainingPlanSchema, type EarlierSession } from './training-plan'
+import {
+  findWorkout,
+  formatTarget,
+  lastUsualSession,
+  trainingPlanSchema,
+  type EarlierSession,
+} from './training-plan'
 
 const SQUAT = DEMO_PLAN.workouts[0].exercises[0]
 
@@ -69,5 +75,18 @@ describe('lastUsualSession', () => {
 
   it('is null for an exercise never done', () => {
     expect(lastUsualSession([])).toBeNull()
+  })
+})
+
+describe('reading a plan', () => {
+  it('finds a workout by id', () => {
+    expect(findWorkout(DEMO_PLAN, 'day-b')?.name).toBe('Day B')
+    expect(findWorkout(DEMO_PLAN, 'leg-day')).toBeNull()
+    expect(findWorkout(DEMO_PLAN, undefined)).toBeNull()
+  })
+
+  it('writes the target of an exercise', () => {
+    expect(formatTarget(SQUAT)).toBe('3 × 8')
+    expect(formatTarget({ ...SQUAT, sets: 2, reps: 12, perSide: true })).toBe('2 × 12 per side')
   })
 })

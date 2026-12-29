@@ -20,6 +20,7 @@ describe('app shell', () => {
     expect(nav).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Weigh-ins' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: 'Measures' })).toHaveAttribute('href', '/measurements')
+    expect(screen.getByRole('link', { name: 'Workouts' })).toHaveAttribute('href', '/workouts')
     expect(screen.getByRole('link', { name: 'Coach' })).toHaveAttribute('href', '/coach')
   })
 

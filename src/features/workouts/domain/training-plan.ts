@@ -114,3 +114,12 @@ export function lastUsualSession(earlier: readonly EarlierSession[]): EarlierSes
   const newestFirst = [...earlier].sort((a, b) => b.number - a.number)
   return newestFirst.find((session) => !session.differentSetup) ?? newestFirst[0] ?? null
 }
+
+export function findWorkout(plan: TrainingPlan, id: string | undefined): Workout | null {
+  return plan.workouts.find((workout) => workout.id === id) ?? null
+}
+
+/** "3 × 8", "2 × 12 per side" */
+export function formatTarget({ sets, reps, perSide }: PlannedExercise): string {
+  return `${sets} × ${reps}${perSide ? ' per side' : ''}`
+}

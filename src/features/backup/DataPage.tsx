@@ -165,6 +165,15 @@ export function DataPage() {
               <Link to="/measurements" className="font-semibold underline">
                 Measurements
               </Link>
+              {chosen.backup.trainingPlan && (
+                <>
+                  {' '}
+                  and{' '}
+                  <Link to="/workouts" className="font-semibold underline">
+                    Workouts
+                  </Link>
+                </>
+              )}
               .
             </Notice>
           </div>
