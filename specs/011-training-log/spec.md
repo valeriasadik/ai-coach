@@ -76,7 +76,8 @@ weight of a plate machine.
 ## 5. Rules
 
 1. **Only comparable loads are compared**: same exercise, same unit, not marked as a
-   different setup. The others appear as hollow points, not joined to the line.
+   different setup. Another setup appears as hollow points, not joined to the line. Another unit has its own
+   chart, with a switch between them: 13 plates has no place on an axis of kg.
 2. **Plates are never turned into kg.** Each machine's plate weighs something different.
 3. **Assistance is not load.** On the assisted pull-up a smaller number is harder. The chart
    says so on its axis, and the change reads "10 kg less assistance".

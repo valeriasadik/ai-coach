@@ -1,4 +1,5 @@
 import { differenceInCalendarDays } from 'date-fns'
+import { formatDate } from '../../../shared/dates/format'
 import { parseIsoDate, type IsoDate } from '../../../shared/dates/iso-date'
 import { exerciseById, type ExerciseId, type LoadMeaning } from './exercises'
 import type { Load } from './load'
@@ -7,6 +8,11 @@ import { countDoneSets, doneSets, type DoneSet, type WorkoutSession } from './wo
 
 /** A number for sessions from before the app, which have no date, and a date for logged ones. */
 export type When = { number: number } | { date: IsoDate }
+
+/** "session 3", "2 Jan 2027", to use inside a sentence. */
+export function formatWhen(when: When): string {
+  return 'number' in when ? `session ${when.number}` : formatDate(when.date)
+}
 
 /** What was lifted in one session of one exercise. */
 export type SessionPoint = {

@@ -19,7 +19,7 @@ Spec: `spec.md`. Plan: `plan.md`. One task at a time, one commit per task, and
 - [x] **T09** Edit, delete, and suggest the next workout (acceptance 8)
 
 ## C. One exercise
-- [ ] **T10** Timeline and change: what is comparable, assistance, reps (acceptance 4, 5, 6)
+- [x] **T10** Timeline and change: what is comparable, assistance, reps (acceptance 4, 5, 6)
 - [ ] **T11** Exercise page: demo, chart and table
 
 ## D. The body figure
