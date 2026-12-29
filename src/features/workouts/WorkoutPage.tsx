@@ -9,8 +9,9 @@ import { BackLink } from './components/BackLink'
 import { PlannedExerciseItem } from './components/PlannedExerciseItem'
 import { WarmUp } from './components/WarmUp'
 import { WorkoutLog } from './components/WorkoutLog'
-import { lastUsual, timelineFor } from './domain/timeline'
-import { findWorkout, type TrainingPlan, type Workout } from './domain/training-plan'
+import { itemsToLog } from './domain/schedule'
+import { isAfterBreak, lastUsual, timelineFor } from './domain/timeline'
+import { findWorkout, workoutName, type TrainingPlan, type Workout } from './domain/training-plan'
 import { countDoneSets, type WorkoutSession } from './domain/workout-session'
 import { useTrainingPlanQuery } from './hooks/useTrainingPlan'
 import { useWorkoutSessionsQuery } from './hooks/useWorkoutSessions'
@@ -59,18 +60,28 @@ function TodaysWorkout({ plan, workout, sessions, today }: TodaysWorkoutProps) {
       session.date === today && session.workoutId !== workout.id && countDoneSets(session) > 0,
   )
 
+  const hasLoads = workout.exercises.some(
+    ({ exerciseId }) => timelineFor(exerciseId, plan, sessions).length > 0,
+  )
+
   return (
     <>
       <header>
         <h1 className="m-0 text-title font-bold tracking-title">{workout.name}</h1>
         <p className="m-0 mt-1 text-ink-soft">Today, {formatShortDate(today)}</p>
       </header>
+      {hasLoads && isAfterBreak(workout.id, sessions, today) && (
+        <Notice variant="info">
+          The last loads are more than two weeks old, or have no date. Take them as a reference, not
+          as a target.
+        </Notice>
+      )}
       <WarmUp items={plan.warmUp} />
       {other ? (
         <>
           <Notice variant="info">
-            Today already has {findWorkout(plan, other.workoutId)?.name ?? other.workoutId}. The app
-            keeps one workout per day, so this one is only to read.
+            Today already has {workoutName(plan, other.workoutId)}. The app keeps one workout per
+            day, so this one is only to read.
           </Notice>
           <Panel title="Exercises">
             <ol className="m-0 list-none p-0">
@@ -89,7 +100,7 @@ function TodaysWorkout({ plan, workout, sessions, today }: TodaysWorkoutProps) {
           plan={plan}
           workoutId={workout.id}
           date={today}
-          items={workout.exercises.map((planned) => ({ exerciseId: planned.exerciseId, planned }))}
+          items={itemsToLog(workout, null)}
           sessions={sessions}
         />
       )}

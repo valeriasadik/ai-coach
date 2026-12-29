@@ -21,7 +21,7 @@ describe('WorkoutsPage', () => {
     const { router } = renderWithPlan('/workouts')
     const cards = await screen.findAllByRole('link', { name: /^Day/ })
     expect(cards.map((card) => card.textContent)).toEqual([
-      'Day A2 exercisesBarbell squat · Dumbbell row',
+      'Day ANext2 exercisesBarbell squat · Dumbbell row',
       'Day B2 exercisesAssisted pull-up · High cable face pull',
     ])
 

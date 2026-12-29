@@ -2,18 +2,16 @@ import { useState } from 'react'
 import type { IsoDate } from '../../../shared/dates/iso-date'
 import { Notice } from '../../../shared/ui/Notice'
 import { Panel } from '../../../shared/ui/Panel'
-import type { ExerciseId } from '../domain/exercises'
 import { logExercise, startExercise } from '../domain/logging'
-import { isAfterBreak, lastUsual, timelineFor } from '../domain/timeline'
-import type { PlannedExercise, TrainingPlan } from '../domain/training-plan'
+import type { LogItem } from '../domain/schedule'
+import { lastUsual, timelineFor } from '../domain/timeline'
+import type { TrainingPlan } from '../domain/training-plan'
 import type { LoggedExercise, WorkoutSession } from '../domain/workout-session'
 import { useSaveWorkoutSession } from '../hooks/useWorkoutSessions'
 import { ExerciseLog } from './ExerciseLog'
 
 /** Rows for an exercise that is no longer in the plan and had none stored. */
 const DEFAULT_SETS = 1
-
-export type LogItem = { exerciseId: ExerciseId; planned: PlannedExercise | null }
 
 type WorkoutLogProps = {
   plan: TrainingPlan | null
@@ -43,7 +41,6 @@ export function WorkoutLog({ plan, workoutId, date, items, sessions }: WorkoutLo
       exercise: stored ?? startExercise(exerciseId, planned?.sets ?? DEFAULT_SETS, last),
     }
   })
-  const showsOldLoads = rows.some((row) => row.last) && isAfterBreak(workoutId, before, date)
 
   function handleChange(exercise: LoggedExercise) {
     const next = logExercise(session, { date, workoutId }, exercise)
@@ -53,12 +50,6 @@ export function WorkoutLog({ plan, workoutId, date, items, sessions }: WorkoutLo
 
   return (
     <>
-      {showsOldLoads && (
-        <Notice variant="info">
-          The last loads are more than two weeks old, or have no date. Take them as a reference, not
-          as a target.
-        </Notice>
-      )}
       {save.isError && (
         <Notice>
           The last change was not saved: {save.error.message} Change it again to retry.

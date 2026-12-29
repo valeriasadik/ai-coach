@@ -117,6 +117,11 @@ export function findWorkout(plan: TrainingPlan, id: string | undefined): Workout
   return plan.workouts.find((workout) => workout.id === id) ?? null
 }
 
+/** The name in the plan, or the id when a newer plan no longer has that workout. */
+export function workoutName(plan: TrainingPlan | null, id: string): string {
+  return (plan && findWorkout(plan, id)?.name) ?? id
+}
+
 /** "3 × 8", "2 × 12 per side" */
 export function formatTarget({ sets, reps, perSide }: PlannedExercise): string {
   return `${sets} × ${reps}${perSide ? ' per side' : ''}`
