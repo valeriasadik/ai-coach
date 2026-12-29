@@ -10,20 +10,26 @@ import {
 import { MAX_WEIGHT_DECIMALS, MAX_WEIGHT_KG, MIN_WEIGHT_KG } from '../../weigh-ins/domain/constants'
 import type { WeighIn } from '../../weigh-ins/domain/types'
 import { trainingPlanSchema, type TrainingPlan } from '../../workouts/domain/training-plan'
+import { workoutSessionSchema, type WorkoutSession } from '../../workouts/domain/workout-session'
 
 export const BACKUP_FORMAT = 'ai-coach-backup'
-/** Version 2 added the training plan. */
+/** Version 2 added the training plan and the logged workouts. */
 export const BACKUP_VERSION = 2
 const READABLE_VERSIONS: readonly number[] = [1, BACKUP_VERSION]
 
-export type Backup = {
-  format: typeof BACKUP_FORMAT
-  version: typeof BACKUP_VERSION
-  exportedAt: string
+/** Everything the app stores, which is what a complete backup holds. */
+export type BackupContent = {
   weighIns: WeighIn[]
   measurements: MeasurementSession[]
   /** `null` when the file has none, and then importing leaves the current plan alone. */
   trainingPlan: TrainingPlan | null
+  workouts: WorkoutSession[]
+}
+
+export type Backup = BackupContent & {
+  format: typeof BACKUP_FORMAT
+  version: typeof BACKUP_VERSION
+  exportedAt: string
 }
 
 /** Decimals of a number as it would be typed: 79.75 has 2. */
@@ -74,6 +80,7 @@ function createBackupSchema(today: IsoDate) {
     weighIns: z.array(z.strictObject({ date, weightKg: kilograms }, { error: unknownField })),
     measurements: z.array(z.strictObject({ date, values }, { error: unknownField })),
     trainingPlan: trainingPlanSchema.nullish(),
+    workouts: z.array(workoutSessionSchema.extend({ date })).optional(),
   })
 }
 
@@ -85,7 +92,7 @@ function createBackupSchema(today: IsoDate) {
 function findDuplicateDates(json: unknown): string[] {
   if (!json || typeof json !== 'object') return []
   const problems: string[] = []
-  for (const section of ['weighIns', 'measurements'] as const) {
+  for (const section of ['weighIns', 'measurements', 'workouts'] as const) {
     const records: unknown = (json as Record<string, unknown>)[section]
     if (!Array.isArray(records)) continue
     const seen = new Set<unknown>()
@@ -128,7 +135,7 @@ export function parseBackup(text: string, today: IsoDate): ParseResult {
     }
   }
 
-  const { weighIns, measurements, trainingPlan, exportedAt } = result.data
+  const { weighIns, measurements, trainingPlan, workouts = [], exportedAt } = result.data
   return {
     ok: true,
     backup: {
@@ -138,6 +145,7 @@ export function parseBackup(text: string, today: IsoDate): ParseResult {
       weighIns: [...weighIns].sort(byDate),
       measurements: [...measurements].sort(byDate),
       trainingPlan: trainingPlan ?? null,
+      workouts: [...workouts].sort(byDate),
     },
   }
 }
@@ -151,6 +159,7 @@ const ITEM_NAMES: Record<string, string> = {
   exercises: 'exercise',
   earlier: 'earlier session',
   reps: 'set',
+  sets: 'set',
 }
 
 /**
@@ -183,19 +192,15 @@ function byDate(a: { date: string }, b: { date: string }): number {
   return a.date.localeCompare(b.date)
 }
 
-export function createBackup(
-  weighIns: readonly WeighIn[],
-  measurements: readonly MeasurementSession[],
-  trainingPlan: TrainingPlan | null,
-  now: Date,
-): Backup {
+export function createBackup(content: BackupContent, now: Date): Backup {
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: now.toISOString(),
-    weighIns: [...weighIns].sort(byDate),
-    measurements: [...measurements].sort(byDate),
-    trainingPlan,
+    weighIns: [...content.weighIns].sort(byDate),
+    measurements: [...content.measurements].sort(byDate),
+    trainingPlan: content.trainingPlan,
+    workouts: [...content.workouts].sort(byDate),
   }
 }
 

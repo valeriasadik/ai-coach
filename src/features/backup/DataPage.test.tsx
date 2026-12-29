@@ -7,6 +7,8 @@ import { renderApp } from '../../test/render-app'
 import { InMemoryMeasurementRepository } from '../measurements/data/in-memory-measurement-repository'
 import { InMemoryWeighInRepository } from '../weigh-ins/data/in-memory-weigh-in-repository'
 import type { TrainingPlan } from '../workouts/domain/training-plan'
+import type { WorkoutSession } from '../workouts/domain/workout-session'
+import { InMemoryWorkoutRepository } from '../workouts/data/in-memory-workout-repository'
 import { InMemoryTrainingPlanRepository } from '../workouts/data/in-memory-training-plan-repository'
 
 function backupFile(content: unknown, name = 'backup.json'): File {
@@ -28,8 +30,9 @@ function renderPage(plan: TrainingPlan | null = null) {
   const weighIns = new InMemoryWeighInRepository([{ date: '2026-10-02', weightKg: 70 }])
   const measurements = new InMemoryMeasurementRepository()
   const trainingPlan = new InMemoryTrainingPlanRepository(plan)
-  renderApp('/data', { weighIns, measurements, trainingPlan })
-  return { weighIns, measurements, trainingPlan, user: userEvent.setup() }
+  const workouts = new InMemoryWorkoutRepository()
+  renderApp('/data', { weighIns, measurements, trainingPlan, workouts })
+  return { weighIns, measurements, trainingPlan, workouts, user: userEvent.setup() }
 }
 
 describe('DataPage', () => {
@@ -119,6 +122,26 @@ describe('DataPage', () => {
     const preview = await screen.findByRole('region', { name: 'Import preview' })
     expect(preview).toHaveTextContent('Replaces the plan on this device')
     expect(within(preview).getByRole('button', { name: 'Import' })).toBeEnabled()
+  })
+
+  it('brings logged workouts in, and says how many there are', async () => {
+    const workout: WorkoutSession = {
+      date: '2026-12-17',
+      workoutId: 'day-a',
+      exercises: [{ exerciseId: 'barbell-squat', unit: 'kg', sets: [{ value: 45, reps: 8 }] }],
+    }
+    const { workouts, user } = renderPage()
+    await screen.findByText(/1 weigh-in/)
+    await user.upload(
+      screen.getByLabelText('Choose a file'),
+      backupFile({ ...VALID, version: 2, workouts: [workout] }),
+    )
+    const preview = await screen.findByRole('region', { name: 'Import preview' })
+    expect(preview).toHaveTextContent('Logged workouts1 new · 0 replace · 0 unchanged')
+
+    await user.click(within(preview).getByRole('button', { name: 'Import' }))
+    expect(await screen.findByText(/1 logged workout on this device/)).toBeVisible()
+    expect(await workouts.list()).toEqual([workout])
   })
 
   it('cancels a preview', async () => {

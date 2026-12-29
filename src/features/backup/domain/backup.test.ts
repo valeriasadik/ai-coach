@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEMO_PLAN } from '../../../test/demo-plan'
+import type { WorkoutSession } from '../../workouts/domain/workout-session'
 import {
   backupFileName,
   countMerge,
@@ -10,6 +11,12 @@ import {
 } from './backup'
 
 const TODAY = '2026-12-20'
+
+const WORKOUT: WorkoutSession = {
+  date: '2026-12-19',
+  workoutId: 'day-a',
+  exercises: [{ exerciseId: 'barbell-squat', unit: 'kg', sets: [{ value: 45, reps: 8 }] }],
+}
 
 function file(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
@@ -125,6 +132,32 @@ describe('parseBackup, training plan', () => {
   })
 })
 
+describe('parseBackup, logged workouts', () => {
+  it('reads them, oldest first, and a file without them has none', () => {
+    const later = { ...WORKOUT, date: '2026-12-20' }
+    const result = parseBackup(file({ version: 2, workouts: [later, WORKOUT] }), TODAY)
+    expect(result.ok && result.backup.workouts).toEqual([WORKOUT, later])
+
+    const without = parseBackup(file({ version: 2 }), TODAY)
+    expect(without.ok && without.backup.workouts).toEqual([])
+  })
+
+  it('says where each problem is', () => {
+    const [squat] = WORKOUT.exercises
+    const workouts = [
+      WORKOUT,
+      { ...WORKOUT, date: '2026-12-21' },
+      { ...WORKOUT, exercises: [{ ...squat, sets: [{ value: 45 }, { value: 600, reps: 8 }] }] },
+    ]
+    const result = parseBackup(file({ version: 2, workouts }), TODAY)
+    expect(result.ok ? [] : result.problems).toEqual([
+      'Workout 2, date is in the future.',
+      'Workout 3, exercise 1, set 2, value must be 0–500.',
+      'Workout 3 repeats the date 2026-12-19.',
+    ])
+  })
+})
+
 describe('planChange', () => {
   it('tells a new plan, the same plan and another one apart', () => {
     expect(planChange(null, DEMO_PLAN)).toBe('added')
@@ -136,9 +169,12 @@ describe('planChange', () => {
 describe('createBackup', () => {
   it('round-trips through parseBackup', () => {
     const backup = createBackup(
-      [{ date: '2026-12-01', weightKg: 81 }],
-      [{ date: '2026-12-04', values: { waistHigh: 79 } }],
-      DEMO_PLAN,
+      {
+        weighIns: [{ date: '2026-12-01', weightKg: 81 }],
+        measurements: [{ date: '2026-12-04', values: { waistHigh: 79 } }],
+        trainingPlan: DEMO_PLAN,
+        workouts: [WORKOUT],
+      },
       new Date('2026-12-20T10:00:00Z'),
     )
     expect(parseBackup(JSON.stringify(backup), TODAY)).toEqual({ ok: true, backup })

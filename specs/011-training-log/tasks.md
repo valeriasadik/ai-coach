@@ -14,7 +14,7 @@ Spec: `spec.md`. Plan: `plan.md`. One task at a time, one commit per task, and
 - [x] **T06** My spreadsheet as an import file in `data/private/`; import it and check at 375 px
 
 ## B. Log a workout
-- [ ] **T07** Workout session: schema, repository, backup
+- [x] **T07** Workout session: schema, repository, backup
 - [ ] **T08** Log sets, with the last comparable load filled in and saved at once (acceptance 2, 3, 7)
 - [ ] **T09** Edit, delete, and suggest the next workout (acceptance 8)
 

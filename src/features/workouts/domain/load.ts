@@ -16,7 +16,7 @@ export const MAX_LOAD = 500
 /** Micro plates weigh 0.25 kg, so two decimals. */
 export const MAX_LOAD_DECIMALS = 2
 
-const loadNumber = z
+export const loadNumberSchema = z
   .number()
   .min(MIN_LOAD, { error: `must be ${MIN_LOAD}–${MAX_LOAD}` })
   .max(MAX_LOAD, { error: `must be ${MIN_LOAD}–${MAX_LOAD}` })
@@ -26,10 +26,10 @@ const loadNumber = z
 
 export const loadSchema = z.strictObject(
   {
-    value: loadNumber,
+    value: loadNumberSchema,
     unit: z.enum(LOAD_UNITS, { error: `must be one of: ${LOAD_UNITS.join(', ')}` }),
     /** The small add-on weight some plate machines have. */
-    extraKg: loadNumber.optional(),
+    extraKg: loadNumberSchema.optional(),
   },
   { error: unknownField },
 )

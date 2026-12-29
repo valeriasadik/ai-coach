@@ -10,6 +10,7 @@ import { Panel } from '../../shared/ui/Panel'
 import { useMeasurementsQuery } from '../measurements/hooks/useMeasurements'
 import { useWeighInsQuery } from '../weigh-ins/hooks/useWeighIns'
 import { useTrainingPlanQuery } from '../workouts/hooks/useTrainingPlan'
+import { useWorkoutSessionsQuery } from '../workouts/hooks/useWorkoutSessions'
 import { ImportPreview } from './components/ImportPreview'
 import { downloadJson } from './data/download-file'
 import {
@@ -19,6 +20,7 @@ import {
   parseBackup,
   planChange,
   type Backup,
+  type BackupContent,
 } from './domain/backup'
 import { useImportBackup } from './hooks/useImportBackup'
 
@@ -33,19 +35,20 @@ export function DataPage() {
   const weighIns = useWeighInsQuery()
   const measurements = useMeasurementsQuery()
   const trainingPlan = useTrainingPlanQuery()
+  const workouts = useWorkoutSessionsQuery()
   const importBackup = useImportBackup()
   const [chosen, setChosen] = useState<Chosen>({ state: 'none' })
 
-  const storedWeighIns = weighIns.data ?? []
-  const storedSessions = measurements.data ?? []
-  const storedPlan = trainingPlan.data ?? null
-  const loaded = weighIns.isSuccess && measurements.isSuccess && trainingPlan.isSuccess
+  const stored: BackupContent = {
+    weighIns: weighIns.data ?? [],
+    measurements: measurements.data ?? [],
+    trainingPlan: trainingPlan.data ?? null,
+    workouts: workouts.data ?? [],
+  }
+  const loaded = [weighIns, measurements, trainingPlan, workouts].every((query) => query.isSuccess)
 
   function exportAll() {
-    downloadJson(
-      backupFileName(today),
-      createBackup(storedWeighIns, storedSessions, storedPlan, new Date()),
-    )
+    downloadJson(backupFileName(today), createBackup(stored, new Date()))
   }
 
   async function chooseFile(event: React.ChangeEvent<HTMLInputElement>) {
@@ -79,7 +82,7 @@ export function DataPage() {
       <Panel title="Back up">
         <p className="m-0 mb-4 text-ink-soft">
           {loaded
-            ? `${describeContent(storedWeighIns.length, storedSessions.length, storedPlan !== null)} on this device.`
+            ? `${describeContent(stored)} on this device.`
             : 'Reading what is on this device…'}
         </p>
         <Button fullWidth onClick={exportAll} disabled={!loaded}>
@@ -98,10 +101,12 @@ export function DataPage() {
           <ImportPreview
             fileName={chosen.fileName}
             backup={chosen.backup}
-            weighIns={countMerge(storedWeighIns, chosen.backup.weighIns)}
-            measurements={countMerge(storedSessions, chosen.backup.measurements)}
+            weighIns={countMerge(stored.weighIns, chosen.backup.weighIns)}
+            measurements={countMerge(stored.measurements, chosen.backup.measurements)}
+            workouts={countMerge(stored.workouts, chosen.backup.workouts)}
             planChange={
-              chosen.backup.trainingPlan && planChange(storedPlan, chosen.backup.trainingPlan)
+              chosen.backup.trainingPlan &&
+              planChange(stored.trainingPlan, chosen.backup.trainingPlan)
             }
             busy={importBackup.isPending}
             onConfirm={() => confirmImport(chosen.backup)}
@@ -151,13 +156,7 @@ export function DataPage() {
         {chosen.state === 'imported' && (
           <div className="mt-4">
             <Notice variant="info">
-              Imported{' '}
-              {describeContent(
-                chosen.backup.weighIns.length,
-                chosen.backup.measurements.length,
-                chosen.backup.trainingPlan !== null,
-              )}
-              . See them in{' '}
+              Imported {describeContent(chosen.backup)}. See them in{' '}
               <Link to="/weigh-ins" className="font-semibold underline">
                 Weight
               </Link>{' '}
@@ -183,8 +182,20 @@ export function DataPage() {
   )
 }
 
-/** "2 weigh-ins and 1 measurement session", plus the plan when there is one. */
-function describeContent(weighIns: number, sessions: number, hasPlan: boolean): string {
-  const records = [plural(weighIns, 'weigh-in'), plural(sessions, 'measurement session')]
-  return hasPlan ? `${records.join(', ')} and a training plan` : records.join(' and ')
+const listFormat = new Intl.ListFormat('en-GB')
+
+/** "2 weigh-ins and 1 measurement session", plus workouts and the plan when there are any. */
+function describeContent({
+  weighIns,
+  measurements,
+  workouts,
+  trainingPlan,
+}: BackupContent): string {
+  const parts = [
+    plural(weighIns.length, 'weigh-in'),
+    plural(measurements.length, 'measurement session'),
+  ]
+  if (workouts.length > 0) parts.push(plural(workouts.length, 'logged workout'))
+  if (trainingPlan) parts.push('a training plan')
+  return listFormat.format(parts)
 }

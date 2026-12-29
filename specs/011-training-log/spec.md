@@ -66,8 +66,8 @@ from the spreadsheet.
 `EarlierSession`: `number` (1, 2, 3…), `load`, optional `reps`, `differentSetup` and `note`.
 **The spreadsheet has no dates**, so these are numbered, never given an invented date.
 
-`WorkoutSession`: `date`, `workoutId`, and per exercise its sets (`load`, `reps`),
-`differentSetup` and `note`. One per date, so it fits the existing `DatedRecordRepository`.
+`WorkoutSession`: `date`, `workoutId`, and per exercise its `unit`, its sets (load and `reps`,
+either of which can be empty while I train), `differentSetup` and `note`. One per date, so it fits the existing `DatedRecordRepository`.
 
 `Load`: `value` and `unit`: `kg`, `lb` or `plates`, plus `extraKg` for the small add-on
 weight of a plate machine.

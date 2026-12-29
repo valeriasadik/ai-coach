@@ -9,6 +9,7 @@ type ImportPreviewProps = {
   backup: Backup
   weighIns: MergeCount
   measurements: MergeCount
+  workouts: MergeCount
   /** `null` when the file has no training plan. */
   planChange: PlanChange | null
   busy: boolean
@@ -22,15 +23,19 @@ export function ImportPreview({
   backup,
   weighIns,
   measurements,
+  workouts,
   planChange,
   busy,
   onConfirm,
   onCancel,
 }: ImportPreviewProps) {
-  const dates = [...backup.weighIns, ...backup.measurements].map((record) => record.date).sort()
+  const dates = [...backup.weighIns, ...backup.measurements, ...backup.workouts]
+    .map((record) => record.date)
+    .sort()
   const changesPlan = planChange === 'added' || planChange === 'replaced'
-  const changesRecords =
-    weighIns.added + weighIns.replaced + measurements.added + measurements.replaced > 0
+  const changesRecords = [weighIns, measurements, workouts].some(
+    ({ added, replaced }) => added + replaced > 0,
+  )
   const nothingToImport = !changesPlan && !changesRecords
 
   return (
@@ -48,6 +53,12 @@ export function ImportPreview({
         <dd className="m-0 text-ink-soft">{describeCount(weighIns)}</dd>
         <dt className="font-medium">Measurements</dt>
         <dd className="m-0 text-ink-soft">{describeCount(measurements)}</dd>
+        {backup.workouts.length > 0 && (
+          <>
+            <dt className="font-medium">Logged workouts</dt>
+            <dd className="m-0 text-ink-soft">{describeCount(workouts)}</dd>
+          </>
+        )}
         {backup.trainingPlan && planChange && (
           <>
             <dt className="font-medium">Training plan</dt>

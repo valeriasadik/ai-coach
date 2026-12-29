@@ -10,7 +10,8 @@ const SETS_MESSAGE = `must be a whole number, 1–${MAX_SETS}`
 const REPS_MESSAGE = `must be a whole number, 0–${MAX_REPS}`
 
 const text = z.string().trim().min(1, { error: 'is empty' })
-const reps = z
+export const noteSchema = text
+export const repsSchema = z
   .int({ error: REPS_MESSAGE })
   .min(0, { error: REPS_MESSAGE })
   .max(MAX_REPS, { error: REPS_MESSAGE })
@@ -27,7 +28,7 @@ const earlierSessionSchema = z.strictObject(
     number: z.int({ error: 'must be a whole number' }).min(1, { error: 'must be 1 or more' }),
     load: loadSchema,
     /** Reps of each set, when they were written down. */
-    reps: z.array(reps).optional(),
+    reps: z.array(repsSchema).optional(),
     /** Another machine or gym: the load does not compare with the usual one. */
     differentSetup: z.literal(true, { error: 'must be true or left out' }).optional(),
     note: text.optional(),
@@ -35,16 +36,23 @@ const earlierSessionSchema = z.strictObject(
   { error: unknownField },
 )
 
+export const exerciseIdSchema = z.custom<ExerciseId>(
+  (id) => typeof id === 'string' && isExerciseId(id),
+  { error: (issue) => `"${String(issue.input)}" is not in the exercise catalogue` },
+)
+
+export const workoutIdSchema = z
+  .string()
+  .regex(/^[a-z0-9-]+$/, { error: 'must be lower case letters, digits and "-"' })
+
 const plannedExerciseSchema = z.strictObject(
   {
-    exerciseId: z.custom<ExerciseId>((id) => typeof id === 'string' && isExerciseId(id), {
-      error: (issue) => `"${String(issue.input)}" is not in the exercise catalogue`,
-    }),
+    exerciseId: exerciseIdSchema,
     sets: z
       .int({ error: SETS_MESSAGE })
       .min(1, { error: SETS_MESSAGE })
       .max(MAX_SETS, { error: SETS_MESSAGE }),
-    reps,
+    reps: repsSchema,
     perSide: z.literal(true, { error: 'must be true or left out' }).optional(),
     /** Seconds at the start, lowering, at the bottom and rising, for example "1-2-0-1". */
     tempo: z
@@ -59,12 +67,12 @@ const plannedExerciseSchema = z.strictObject(
 
 const workoutSchema = z.strictObject(
   {
-    id: z.string().regex(/^[a-z0-9-]+$/, { error: 'must be lower case letters, digits and "-"' }),
+    id: workoutIdSchema,
     name: text,
     exercises: z
       .array(plannedExerciseSchema)
       .min(1, { error: 'is empty' })
-      .refine((items) => allDifferent(items.map((item) => item.exerciseId)), {
+      .refine((items) => hasNoRepeats(items.map((item) => item.exerciseId)), {
         error: 'repeats an exercise',
       }),
   },
@@ -88,7 +96,7 @@ export const trainingPlanSchema = z.strictObject(
     workouts: z
       .array(workoutSchema)
       .min(1, { error: 'is empty' })
-      .refine((items) => allDifferent(items.map((item) => item.id)), {
+      .refine((items) => hasNoRepeats(items.map((item) => item.id)), {
         error: 'repeats a workout id',
       }),
   },
@@ -101,7 +109,7 @@ export type Workout = z.infer<typeof workoutSchema>
 export type WarmUpItem = z.infer<typeof warmUpItemSchema>
 export type TrainingPlan = z.infer<typeof trainingPlanSchema>
 
-function allDifferent(values: readonly string[]): boolean {
+export function hasNoRepeats(values: readonly string[]): boolean {
   return new Set(values).size === values.length
 }
 

@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { LocalStorageMeasurementRepository } from '../features/measurements/data/local-storage-measurement-repository'
 import { LocalStorageWeighInRepository } from '../features/weigh-ins/data/local-storage-weigh-in-repository'
 import { LocalStorageTrainingPlanRepository } from '../features/workouts/data/local-storage-training-plan-repository'
+import { LocalStorageWorkoutRepository } from '../features/workouts/data/local-storage-workout-repository'
 import { getBrowserStorage } from '../shared/storage/json-storage'
 import { createInMemoryRepositories } from './in-memory-repositories'
 import { createQueryClient } from './query-client'
@@ -50,6 +51,7 @@ function createBrowserRepositories(onCorruptData: () => void): {
       weighIns: new LocalStorageWeighInRepository(storage, { onCorruptData }),
       measurements: new LocalStorageMeasurementRepository(storage, { onCorruptData }),
       trainingPlan: new LocalStorageTrainingPlanRepository(storage, { onCorruptData }),
+      workouts: new LocalStorageWorkoutRepository(storage, { onCorruptData }),
     },
     persistent: true,
   }

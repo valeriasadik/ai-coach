@@ -3,6 +3,7 @@ import { useRepositories } from '../../../app/repository-context'
 import { MEASUREMENTS_QUERY_KEY } from '../../measurements/hooks/useMeasurements'
 import { WEIGH_INS_QUERY_KEY } from '../../weigh-ins/hooks/useWeighIns'
 import { TRAINING_PLAN_QUERY_KEY } from '../../workouts/hooks/useTrainingPlan'
+import { WORKOUT_SESSIONS_QUERY_KEY } from '../../workouts/hooks/useWorkoutSessions'
 import type { Backup } from '../domain/backup'
 
 /**
@@ -12,7 +13,7 @@ import type { Backup } from '../domain/backup'
  * plan is replaced whole, and only if the file has one.
  */
 export function useImportBackup() {
-  const { weighIns, measurements, trainingPlan } = useRepositories()
+  const { weighIns, measurements, trainingPlan, workouts } = useRepositories()
   const queryClient = useQueryClient()
 
   return useMutation({
@@ -20,12 +21,14 @@ export function useImportBackup() {
       for (const entry of backup.weighIns) await weighIns.save(entry)
       for (const session of backup.measurements) await measurements.save(session)
       if (backup.trainingPlan) await trainingPlan.save(backup.trainingPlan)
+      for (const session of backup.workouts) await workouts.save(session)
     },
     onSettled: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: WEIGH_INS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: MEASUREMENTS_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: TRAINING_PLAN_QUERY_KEY }),
+        queryClient.invalidateQueries({ queryKey: WORKOUT_SESSIONS_QUERY_KEY }),
       ]),
   })
 }
