@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vercel.ts", "vite.config.ts", "vitest.config.ts", "vitest.calibrate.config.ts", "api"]
+  "include": ["vite.config.ts", "vitest.config.ts", "vitest.calibrate.config.ts", "api"]
 }

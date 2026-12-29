@@ -5,6 +5,7 @@ description = "Stores what each person logs. It never calculates and never holds
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "fastapi>=0.170.3,<0.171",
+  "httpx>=0.28.1,<0.29",
   "psycopg[binary]>=3.3.11,<3.4",
 ]
 

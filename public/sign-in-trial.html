@@ -20,7 +20,7 @@
     <script type="module">
       const show = (text) => (document.querySelector('#result').textContent = text)
       const post = (path, body) =>
-        fetch(`/auth${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        fetch(`/api/auth${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       const problem = async (answer) => {
         const { code, message } = await answer.json().catch(() => ({}))
         return `Did not work: ${answer.status} ${code ?? ''} ${message ?? ''}`
@@ -28,7 +28,7 @@
       const claims = (token) => JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
 
       async function check() {
-        const answer = await fetch('/auth/get-session')
+        const answer = await fetch('/api/auth/get-session')
         if (!answer.ok) return show(await problem(answer))
         const session = await answer.json()
         if (!session) return show('Not signed in.')
